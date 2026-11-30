@@ -634,7 +634,7 @@ void EntityDraw::FlushRootEntity()
 							if(itemDataDoc.ParseInsitu(src.data()).HasParseError())
 								HyGuiLog("ExtrapolateProperties() - failed to parse HyPanel node file data", LOGTYPE_Error);
 
-							m_pRootEntity = new HyGui(eRootGuiOrientation, HyUiPanelInit(), this);
+							m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit, this);
 							HyType eNodeType = HyGlobal::ConvertItemType(pNodeItemData->GetType());
 							static_cast<HyGui *>(m_pRootEntity)->panel.GuiOverridePanelNodeData(panelInit.m_eNodeType, itemDataDoc.GetObject(), true, m_pRootEntity);
 						}
