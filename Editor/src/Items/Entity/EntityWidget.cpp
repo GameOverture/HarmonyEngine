@@ -621,6 +621,12 @@ void EntityWidget::SetExtrapolatedProperties()
 				else
 					ui->propertyTree->setRowHidden(iTimelineCategoryIndex, QModelIndex(), true);
 			}
+
+			int iPanelCategoryIndex = static_cast<PropertiesTreeModel *>(ui->propertyTree->model())->FindCategoryIndex("Panel");
+			if(iPanelCategoryIndex >= 0)
+			{
+				ui->propertyTree->setRowHidden(iPanelCategoryIndex, QModelIndex(), eCurBaseClassType != ENTBASECLASS_HyGui);
+			}
 		}
 
 		// Hide/Show Tween Properties based on whether AnimStates are enabled

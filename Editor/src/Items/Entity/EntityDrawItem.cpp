@@ -63,40 +63,63 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 	QUuid referencedItemUuid = m_pEntityTreeItemData->GetReferencedItemUuid();
 	TreeModelItemData *pReferencedItemData = projectRef.FindItemData(referencedItemUuid);
 
-	if(m_pEntityTreeItemData->GetEntType() == ENTTYPE_FusedItem && m_pEntityTreeItemData->GetType() == ITEM_ActorMover)
+	if(m_pEntityTreeItemData->GetEntType() == ENTTYPE_FusedItem)
 	{
-		// SPECIAL CASE: HyActor fused item (show as capsule)
-		m_pChild = new HyPrimitive2d(pParent);
-
-		float fWidth = 0.0f;
-		float fHeight = 0.0f;
-		EntityModel &entModelRef = m_pEntityTreeItemData->GetEntityModel();
-		EntityTreeItemData *pRootItem = entModelRef.GetTreeModel().GetRootTreeItemData();
-		if(entModelRef.GetCtorKeyFramesMap().contains(pRootItem))
+		if(m_pEntityTreeItemData->GetType() == ITEM_UiLayout)
 		{
-			QJsonObject ctorObj = entModelRef.GetCtorKeyFramesMap()[pRootItem];
-			if(ctorObj.contains(ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d]))
+			m_pChild = new HyPrimitive2d(pParent);
+
+			//float fWidth = 0.0f;
+			//float fHeight = 0.0f;
+			//EntityModel &entModelRef = m_pEntityTreeItemData->GetEntityModel();
+			//EntityTreeItemData *pRootItem = entModelRef.GetTreeModel().GetRootTreeItemData();
+			//QJsonObject ctorObj = entModelRef.GetCtorKeyFramesMap()[pRootItem];
+			//if(ctorObj.contains("Panel"))
+			//{
+			//	QJsonObject actorObj = ctorObj[ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d]].toObject();
+			//	if(actorObj.contains("Size"))
+			//	{
+			//		QJsonArray sizeArray = actorObj["Size"].toArray();
+			//		fWidth = sizeArray[0].toDouble();
+			//		fHeight = sizeArray[1].toDouble();
+			//	}
+			//}
+		}
+		if(m_pEntityTreeItemData->GetType() == ITEM_ActorMover)
+		{
+			// SPECIAL CASE: HyActor fused item (show as capsule)
+			m_pChild = new HyPrimitive2d(pParent);
+
+			float fWidth = 0.0f;
+			float fHeight = 0.0f;
+			EntityModel &entModelRef = m_pEntityTreeItemData->GetEntityModel();
+			EntityTreeItemData *pRootItem = entModelRef.GetTreeModel().GetRootTreeItemData();
+			if(entModelRef.GetCtorKeyFramesMap().contains(pRootItem))
 			{
-				QJsonObject actorObj = ctorObj[ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d]].toObject();
-				if(actorObj.contains("Size"))
+				QJsonObject ctorObj = entModelRef.GetCtorKeyFramesMap()[pRootItem];
+				if(ctorObj.contains(ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d]))
 				{
-					QJsonArray sizeArray = actorObj["Size"].toArray();
-					fWidth = sizeArray[0].toDouble();
-					fHeight = sizeArray[1].toDouble();
+					QJsonObject actorObj = ctorObj[ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d]].toObject();
+					if(actorObj.contains("Size"))
+					{
+						QJsonArray sizeArray = actorObj["Size"].toArray();
+						fWidth = sizeArray[0].toDouble();
+						fHeight = sizeArray[1].toDouble();
+					}
 				}
 			}
-		}
 
-		if(entModelRef.GetBaseClassType() == ENTBASECLASS_HyActor2d && GetEntityDraw().GetRootEntity() != nullptr)
-		{
-			static_cast<HyActor2d *>(GetEntityDraw().GetRootEntity())->SetSize(fWidth, fHeight);
-			const b2Capsule &capsuleRef = static_cast<const HyActor2d *>(GetEntityDraw().GetRootEntity())->GetMover();
-			glm::vec2 pt1 = { capsuleRef.center1.x * HyEngine::GetPixelsPerMeter(), capsuleRef.center1.y * HyEngine::GetPixelsPerMeter() };
-			glm::vec2 pt2 = { capsuleRef.center2.x * HyEngine::GetPixelsPerMeter(), capsuleRef.center2.y * HyEngine::GetPixelsPerMeter() };
-			float fRadius = capsuleRef.radius * HyEngine::GetPixelsPerMeter();
+			if(entModelRef.GetBaseClassType() == ENTBASECLASS_HyActor2d && GetEntityDraw().GetRootEntity() != nullptr)
+			{
+				static_cast<HyActor2d *>(GetEntityDraw().GetRootEntity())->SetSize(fWidth, fHeight);
+				const b2Capsule &capsuleRef = static_cast<const HyActor2d *>(GetEntityDraw().GetRootEntity())->GetMover();
+				glm::vec2 pt1 = { capsuleRef.center1.x * HyEngine::GetPixelsPerMeter(), capsuleRef.center1.y * HyEngine::GetPixelsPerMeter() };
+				glm::vec2 pt2 = { capsuleRef.center2.x * HyEngine::GetPixelsPerMeter(), capsuleRef.center2.y * HyEngine::GetPixelsPerMeter() };
+				float fRadius = capsuleRef.radius * HyEngine::GetPixelsPerMeter();
 
-			static_cast<HyPrimitive2d *>(m_pChild)->SetAsCapsule(0, pt1, pt2, fRadius, 0.0f);
-			static_cast<HyPrimitive2d *>(m_pChild)->SetLayerColor(0, HyGlobal::GetEditorColor(EDITORCOLOR_Fixtures));
+				static_cast<HyPrimitive2d *>(m_pChild)->SetAsCapsule(0, pt1, pt2, fRadius, 0.0f);
+				static_cast<HyPrimitive2d *>(m_pChild)->SetLayerColor(0, HyGlobal::GetEditorColor(EDITORCOLOR_Fixtures));
+			}
 		}
 
 		m_pEditView = nullptr;
@@ -1293,7 +1316,7 @@ void ExtrapolateProperties(Project &projectRef,
 				if(layoutObj.contains("Widget Spacing"))
 					pHyGui->SetLayoutWidgetSpacing(layoutObj["Widget Spacing"].toInt(), hCurHandle);
 
-				pHyGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(pThisHyNode), HyEngine::Window().GetCamera2d(0));
+				//pHyGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(pThisHyNode), HyEngine::Window().GetCamera2d(0));
 			}
 			break;
 

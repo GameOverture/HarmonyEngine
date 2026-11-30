@@ -44,6 +44,8 @@ public:
 	virtual void OnMousePressEvent(QMouseEvent *pEvent) override;
 	virtual void OnMouseReleaseEvent(QMouseEvent *pEvent) override;
 
+	virtual void RefreshTransforms() override;
+
 	HyEntity2d *GetRootEntity();
 
 	EditModeState GetEditModeState() const;

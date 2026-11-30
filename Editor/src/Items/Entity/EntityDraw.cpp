@@ -313,6 +313,30 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 	m_eEditModeState = EDITMODE_Idle;
 }
 
+/*virtual*/ void EntityDraw::RefreshTransforms() /*override*/
+{
+	IDrawEx::RefreshTransforms();
+
+	EntityModel *pEntityModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
+	if(pEntityModel->GetBaseClassType() == ENTBASECLASS_HyGui)
+	{
+		HyGui *pRootGui = static_cast<HyGui *>(m_pRootEntity);
+		for(IDrawExItem *pDrawItem : m_ItemList)
+		{
+			EntityTreeItemData *pEntItemData = static_cast<EntityDrawItem *>(pDrawItem)->GetEntityTreeItemData();
+			if(pEntItemData->GetType() == ITEM_UiLayout)
+			{
+				EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntItemData);
+				if(pGuiItem)
+					pRootGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()), HyEngine::Window().GetCamera2d(0), pGuiItem->m_hLayoutHandle);
+
+				static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetVisible(pGuiItem && static_cast<EntityDrawItem *>(pDrawItem)->IsSelected());
+				static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetDisplayOrder(DISPLAYORDER_FixtureSelected);
+			}
+		}
+	}
+}
+
 HyEntity2d *EntityDraw::GetRootEntity()
 {
 	return m_pRootEntity;
@@ -466,8 +490,6 @@ void EntityDraw::SetExtrapolatedProperties()
 						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiLayoutHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
 						pGuiItem->m_hLayoutHandle = pRootGui->InsertLayout(eLayoutOrientation, hParentHandle);
 					}
-
-					pRootGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()), HyEngine::Window().GetCamera2d(0));
 				}
 				else if(pEntItemData->IsWidgetItem())
 				{
@@ -502,7 +524,10 @@ void EntityDraw::SetExtrapolatedProperties()
 	// If entity is a HyGui, call Resize() in order to assemble the widgets in the layout.
 	// This needs to be done before RefreshTransforms();
 	if(static_cast<EntityModel *>(m_pProjItem->GetModel())->GetBaseClassType() == ENTBASECLASS_HyGui)
-		static_cast<HyGui *>(m_pRootEntity)->Resize(static_cast<HyGui *>(m_pRootEntity)->panel.GetWidth(), static_cast<HyGui *>(m_pRootEntity)->panel.GetHeight());
+	{
+		HyGui *pRootGui = static_cast<HyGui *>(m_pRootEntity);
+		pRootGui->Resize(pRootGui->panel.GetWidth(), pRootGui->panel.GetHeight());
+	}
 
 	RefreshTransforms();
 }
@@ -567,12 +592,12 @@ void EntityDraw::FlushRootEntity()
 		if(ctorKeyFrameMap.contains(pEntModel->GetTreeModel().GetRootTreeItemData()))
 		{
 			QJsonObject rootEntityObj = ctorKeyFrameMap[pEntModel->GetTreeModel().GetRootTreeItemData()];
-			if(rootEntityObj.contains(ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyGui]))
+			if(rootEntityObj.contains("Panel"))
 			{
-				QJsonObject guiCategoryObj = rootEntityObj[ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyGui]].toObject();
-				if(guiCategoryObj.contains("Panel Setup"))
+				QJsonObject guiCategoryObj = rootEntityObj["Panel"].toObject();
+				if(guiCategoryObj.contains("Setup"))
 				{
-					QJsonObject panelObj = guiCategoryObj["Panel Setup"].toObject();
+					QJsonObject panelObj = guiCategoryObj["Setup"].toObject();
 					QUuid nodeUuid;
 					panelInit = DlgSetUiPanel::DeserializePanelInit(panelObj, nodeUuid);
 

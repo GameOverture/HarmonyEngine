@@ -310,6 +310,7 @@ void EntityTreeItemData::InitalizePropertyModel()
 	const double fRANGE = 16777215.0f;
 	const double dRANGE = 16777215.0;
 
+	bool bHasPanel = false;
 	const bool bIsBody = GetType() != ITEM_Audio;
 	if(HyGlobal::IsItemType_Project(m_eTYPE) || IsWidgetItem() || m_eTYPE == ITEM_PrimNode || m_eTYPE == ITEM_TileMap)
 	{
@@ -342,15 +343,19 @@ void EntityTreeItemData::InitalizePropertyModel()
 		
 		if(GetEntType() == ENTTYPE_Root)
 		{
+			bHasPanel = true;
+			QString sCategory;
+
 			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// These are base class specific properties that only show when set to the respective base class type.
-			QString sCategory = ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyGui];
-			m_pPropertiesModel->InsertCategory(0, sCategory, QVariant(), false, "The main visual background portion of this container");
-			m_pPropertiesModel->AppendProperty(sCategory, "Panel Setup", PROPERTIESTYPE_UiPanel, QVariant(), "Initializes and setup the main panel of this container", PROPERTIESACCESS_ToggleUnchecked);
-			m_pPropertiesModel->AppendProperty(sCategory, "Panel Visible", PROPERTIESTYPE_bool, Qt::Checked, "Enabled dictates whether this gets drawn and updated", PROPERTIESACCESS_ToggleUnchecked);
-			m_pPropertiesModel->AppendProperty(sCategory, "Panel Alpha", PROPERTIESTYPE_double, 1.0, "A value from 0.0 to 1.0 that indicates how opaque/transparent this item is", PROPERTIESACCESS_ToggleUnchecked, 0.0, 1.0, 0.05);
-			m_pPropertiesModel->AppendProperty(sCategory, "Use Scroll Bars", PROPERTIESTYPE_bool, Qt::Checked, "", PROPERTIESACCESS_ToggleUnchecked);
-
+			
+			//QString sCategory = ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyGui];
+			//m_pPropertiesModel->InsertCategory(0, sCategory, QVariant(), false, "The main visual background portion of this container");
+			//m_pPropertiesModel->AppendProperty(sCategory, "Size", PROPERTIESTYPE_vec2, QPointF(0.0f, 0.0f), "Size of the root layout that arrange the UI widgets", PROPERTIESACCESS_ToggleUnchecked, 0.0f, fRANGE, 1.0f);
+			//m_pPropertiesModel->AppendProperty(sCategory, "Panel Setup", PROPERTIESTYPE_UiPanel, QVariant(), "Initializes and setup the main panel of this container", PROPERTIESACCESS_ToggleUnchecked);
+			//m_pPropertiesModel->AppendProperty(sCategory, "Panel Visible", PROPERTIESTYPE_bool, Qt::Checked, "Enabled dictates whether this gets drawn and updated", PROPERTIESACCESS_ToggleUnchecked);
+			//m_pPropertiesModel->AppendProperty(sCategory, "Panel Alpha", PROPERTIESTYPE_double, 1.0, "A value from 0.0 to 1.0 that indicates how opaque/transparent this item is", PROPERTIESACCESS_ToggleUnchecked, 0.0, 1.0, 0.05);
+			
 			sCategory = ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d];
 			m_pPropertiesModel->InsertCategory(0, sCategory);
 			m_pPropertiesModel->AppendProperty(sCategory, "Jump", PROPERTIESTYPE_bool, Qt::Checked, "Actor attempts to perform a jump", PROPERTIESACCESS_ToggleUnchecked);
@@ -587,21 +592,7 @@ void EntityTreeItemData::InitalizePropertyModel()
 				m_pPropertiesModel->AppendProperty("Bar Meter", "Number Formatting", PROPERTIESTYPE_NumberFormat, HyNumberFormat().Serialize(), "The number formatting to use when displaying the value", PROPERTIESACCESS_ToggleUnchecked);
 			}
 
-			m_pPropertiesModel->InsertCategory(1, "Panel", QVariant(), false, "The main visual background portion of this widget");
-			m_pPropertiesModel->AppendProperty("Panel", "Setup", PROPERTIESTYPE_UiPanel, QVariant(), "Initializes and setup the main panel of this widget", PROPERTIESACCESS_ToggleUnchecked);
-			m_pPropertiesModel->AppendProperty("Panel", "Visible", PROPERTIESTYPE_bool, Qt::Checked, "Enabled dictates whether this gets drawn and updated", PROPERTIESACCESS_ToggleUnchecked);
-			m_pPropertiesModel->AppendProperty("Panel", "Alpha", PROPERTIESTYPE_double, 1.0, "A value from 0.0 to 1.0 that indicates how opaque/transparent this item is", PROPERTIESACCESS_ToggleUnchecked, 0.0, 1.0, 0.05);
-
-			if(GetType() == ITEM_UiBarMeter) // Extra panel properties for Bar Meter
-			{
-				m_pPropertiesModel->AppendProperty("Panel", "Bar Setup", PROPERTIESTYPE_UiPanel, QVariant(), "Initializes and setup the inner bar of this Bar Meter", PROPERTIESACCESS_ToggleUnchecked);
-				m_pPropertiesModel->AppendProperty("Panel", "Bar Offset", PROPERTIESTYPE_ivec2, QPoint(0, 0), "The inner bar's positional offset from the main panel", PROPERTIESACCESS_ToggleUnchecked);
-				// TODO: bool SetBarState(uint32 uiStateIndex);
-				m_pPropertiesModel->AppendProperty("Panel", "Bar Vertical", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the bar will grow vertically instead of rightward, horizontally", PROPERTIESACCESS_ToggleUnchecked);
-				m_pPropertiesModel->AppendProperty("Panel", "Bar Inverted", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the bar will grow from right to left or bottom to top", PROPERTIESACCESS_ToggleUnchecked);
-				m_pPropertiesModel->AppendProperty("Panel", "Bar Stretched", PROPERTIESTYPE_bool, Qt::Unchecked, "When set and the 'Bar Setup' is a Node item, the bar node will be scaled to fit the range of the progress bar. Otherwise, the bar is stenciled/cropped to fit the range (default)", PROPERTIESACCESS_ToggleUnchecked);
-				m_pPropertiesModel->AppendProperty("Panel", "Bar Under Panel", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the bar will be drawn under the main panel instead of over it. Only useful if main panel is a node item with transparent center", PROPERTIESACCESS_ToggleUnchecked);
-			}
+			bHasPanel = true;
 		}
 		else // Is ITEM_UiSlider
 		{
@@ -611,12 +602,36 @@ void EntityTreeItemData::InitalizePropertyModel()
 			m_pPropertiesModel->AppendProperty("Slider", "Vertical", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the slider will be vertical instead of horizontal", PROPERTIESACCESS_ToggleUnchecked);
 			// TODO: SetBarColors(HyColor posColor, HyColor negColor, HyColor strokeColor);
 		}
-
 		break;
 
 	default:
 		HyGuiLog(QString("EntityTreeItem::InitalizePropertiesTree - unsupported type: ") % QString::number(GetType()), LOGTYPE_Error);
 		break;
+	}
+
+	if(bHasPanel)
+	{
+		m_pPropertiesModel->InsertCategory(1, "Panel", QVariant(), false, "The main visual background portion of this widget");
+		m_pPropertiesModel->AppendProperty("Panel", "Setup", PROPERTIESTYPE_UiPanel, QVariant(), "Initializes and setup the main panel of this widget", PROPERTIESACCESS_ToggleUnchecked);
+		m_pPropertiesModel->AppendProperty("Panel", "Visible", PROPERTIESTYPE_bool, Qt::Checked, "Enabled dictates whether this gets drawn and updated", PROPERTIESACCESS_ToggleUnchecked);
+		m_pPropertiesModel->AppendProperty("Panel", "Alpha", PROPERTIESTYPE_double, 1.0, "A value from 0.0 to 1.0 that indicates how opaque/transparent this item is", PROPERTIESACCESS_ToggleUnchecked, 0.0, 1.0, 0.05);
+
+		if(GetEntType() == ENTTYPE_Root) // Extra panel properties for GUI root entity
+		{
+			m_pPropertiesModel->AppendProperty("Panel", "H Scroll Bar", PROPERTIESTYPE_bool, Qt::Checked, "If the root layout's (non-zero) horizontal panel size cannot contain all its widgets, a horizontal scroll bar will appear", PROPERTIESACCESS_ToggleUnchecked);
+			m_pPropertiesModel->AppendProperty("Panel", "V Scroll Bar", PROPERTIESTYPE_bool, Qt::Checked, "If the root layout's (non-zero) vertical panel size cannot contain all its widgets, a vertical scroll bar will appear", PROPERTIESACCESS_ToggleUnchecked);
+		}
+
+		if(GetType() == ITEM_UiBarMeter) // Extra panel properties for Bar Meter
+		{
+			m_pPropertiesModel->AppendProperty("Panel", "Bar Setup", PROPERTIESTYPE_UiPanel, QVariant(), "Initializes and setup the inner bar of this Bar Meter", PROPERTIESACCESS_ToggleUnchecked);
+			m_pPropertiesModel->AppendProperty("Panel", "Bar Offset", PROPERTIESTYPE_ivec2, QPoint(0, 0), "The inner bar's positional offset from the main panel", PROPERTIESACCESS_ToggleUnchecked);
+			// TODO: bool SetBarState(uint32 uiStateIndex);
+			m_pPropertiesModel->AppendProperty("Panel", "Bar Vertical", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the bar will grow vertically instead of rightward, horizontally", PROPERTIESACCESS_ToggleUnchecked);
+			m_pPropertiesModel->AppendProperty("Panel", "Bar Inverted", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the bar will grow from right to left or bottom to top", PROPERTIESACCESS_ToggleUnchecked);
+			m_pPropertiesModel->AppendProperty("Panel", "Bar Stretched", PROPERTIESTYPE_bool, Qt::Unchecked, "When set and the 'Bar Setup' is a Node item, the bar node will be scaled to fit the range of the progress bar. Otherwise, the bar is stenciled/cropped to fit the range (default)", PROPERTIESACCESS_ToggleUnchecked);
+			m_pPropertiesModel->AppendProperty("Panel", "Bar Under Panel", PROPERTIESTYPE_bool, Qt::Unchecked, "When set the bar will be drawn under the main panel instead of over it. Only useful if main panel is a node item with transparent center", PROPERTIESACCESS_ToggleUnchecked);
+		}
 	}
 
 	// TWEENS - Make sure these Category names match HyGlobal's sm_TweenPropNames

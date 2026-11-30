@@ -89,7 +89,7 @@ public:
 	virtual void OnMousePressEvent(QMouseEvent *pEvent) override;
 	virtual void OnMouseReleaseEvent(QMouseEvent *pEvent) override;
 
-	void RefreshTransforms();
+	virtual void RefreshTransforms();
 	void ClearHover();
 
 protected:
