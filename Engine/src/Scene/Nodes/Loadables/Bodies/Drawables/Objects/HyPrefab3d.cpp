@@ -11,17 +11,17 @@
 #include "Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyPrefab3d.h"
 
 HyPrefab3d::HyPrefab3d(HyEntity3d *pParent /*= nullptr*/) :
-	IHyDrawable3d(HYTYPE_Prefab, HyNodePath(), pParent)
+	IHyDrawable3d(HYTYPE_Model, HyNodePath(), pParent)
 {
 }
 
 HyPrefab3d::HyPrefab3d(const HyNodePath &nodePath, HyEntity3d *pParent /*= nullptr*/) :
-	IHyDrawable3d(HYTYPE_Prefab, nodePath, pParent)
+	IHyDrawable3d(HYTYPE_Model, nodePath, pParent)
 {
 }
 
 HyPrefab3d::HyPrefab3d(const char *szPrefix, const char *szName, HyEntity3d *pParent /*= nullptr*/) :
-	IHyDrawable3d(HYTYPE_Prefab, HyNodePath(szPrefix, szName), pParent)
+	IHyDrawable3d(HYTYPE_Model, HyNodePath(szPrefix, szName), pParent)
 {
 }
 

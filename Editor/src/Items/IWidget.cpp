@@ -144,7 +144,7 @@ void IWidget::OnRemoveStateTriggered()
 	case ITEM_Entity:
 		pCmd = new UndoCmd_RemoveState<EntityStateData>("Remove Entity State", m_ItemRef, uiWidget->cmbStates->currentIndex());
 		break;
-	case ITEM_Prefab:
+	case ITEM_Model:
 		pCmd = new UndoCmd_RemoveState<PrefabStateData>("Remove Prefab State", m_ItemRef, uiWidget->cmbStates->currentIndex());
 		break;
 	case ITEM_Audio:
@@ -200,7 +200,7 @@ void IWidget::AppendState(int iCopyFromState)
 	case ITEM_Entity:
 		pCmd = new UndoCmd_AddState<EntityStateData>(sText, m_ItemRef, iCopyFromState);
 		break;
-	case ITEM_Prefab:
+	case ITEM_Model:
 		pCmd = new UndoCmd_AddState<PrefabStateData>(sText, m_ItemRef, iCopyFromState);
 		break;
 	case ITEM_Audio:

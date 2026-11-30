@@ -96,7 +96,7 @@ void ProjectItemData::LoadModel()
 	case ITEM_Entity:
 		m_pModel = new EntityModel(*this, m_ItemFileData);
 		break;
-	case ITEM_Prefab:
+	case ITEM_Model:
 		m_pModel = new PrefabModel(*this, m_ItemFileData);
 		break;
 	case ITEM_Audio:
@@ -258,7 +258,7 @@ void ProjectItemData::WidgetLoad()
 	case ITEM_Entity:
 		m_pWidget = new EntityWidget(*this);
 		break;
-	case ITEM_Prefab:
+	case ITEM_Model:
 		m_pWidget = new PrefabWidget(*this);
 		break;
 	case ITEM_Audio:
@@ -296,7 +296,7 @@ void ProjectItemData::DrawLoad()
 	case ITEM_Entity:
 		m_pDraw = new EntityDraw(this, m_ItemFileData);
 		break;
-	case ITEM_Prefab:
+	case ITEM_Model:
 		m_pDraw = new PrefabDraw(this, m_ItemFileData);
 		break;
 	case ITEM_Audio:

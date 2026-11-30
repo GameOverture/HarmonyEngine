@@ -12,9 +12,11 @@
 
 #include "Afx/HyStdAfx.h"
 #include "Gui/Widgets/IHyWidget.h"
+#include "Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyPrimitive2d.h"
 
 // This class is used internally in HyGui (via ::InsertSpacer()) and are managed indirectly with HySpacerHandle's (via ::SetSpacer())
 class HyGui;
+class HyCamera2d;
 
 class HySpacer : public IHyWidget
 {
@@ -27,9 +29,12 @@ class HySpacer : public IHyWidget
 public:
 	virtual ~HySpacer();
 
+	HyOrientation GetOrientation() const;
 	int32 GetActualSize();
 	void Setup(HySizePolicy eSizePolicy, uint32 uiSizeHint);
 	void SetSize(uint32 uiSizeHint);
+
+	void SetDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera);
 
 protected:
 	virtual glm::ivec2 OnCalcPreferredSize() override;

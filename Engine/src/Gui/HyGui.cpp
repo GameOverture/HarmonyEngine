@@ -340,11 +340,35 @@ uint32 HyGui::GetSpacerSize(HySpacerHandle hSpacer)
 	return 0;
 }
 
-bool HyGui::SetSpacerSize(HySpacerHandle hSpacer, HySizePolicy eSizePolicy, uint32 uiSizeHint)
+bool HyGui::SetSpacerSize(HySpacerHandle hSpacer, uint32 uiSizeHint)
 {
 	if(m_SubSpacerMap.find(hSpacer) != m_SubSpacerMap.end())
 	{
-		m_SubSpacerMap[hSpacer]->Setup(eSizePolicy, uiSizeHint);
+		m_SubSpacerMap[hSpacer]->SetSize(uiSizeHint);
+		return true;
+	}
+	return false;
+}
+
+HySizePolicy HyGui::GetSpacerSizePolicy(HySpacerHandle hSpacer)
+{
+	if(m_SubSpacerMap.find(hSpacer) != m_SubSpacerMap.end())
+	{
+		HyOrientation eOrien = m_SubSpacerMap[hSpacer]->GetOrientation();
+		return m_SubSpacerMap[hSpacer]->GetSizePolicy(eOrien);
+	}
+
+	return HYSIZEPOLICY_Unknown;
+}
+
+bool HyGui::SetSpacerSizePolicy(HySpacerHandle hSpacer, HySizePolicy eSizePolicy)
+{
+	if(m_SubSpacerMap.find(hSpacer) != m_SubSpacerMap.end())
+	{
+		if(m_SubSpacerMap[hSpacer]->GetOrientation() == HYORIENT_Horizontal)
+			m_SubSpacerMap[hSpacer]->SetSizePolicy(eSizePolicy, HYSIZEPOLICY_Fixed);
+		else
+			m_SubSpacerMap[hSpacer]->SetSizePolicy(HYSIZEPOLICY_Fixed, eSizePolicy);
 		return true;
 	}
 	return false;
@@ -433,9 +457,10 @@ bool HyGui::IsLayoutReverseOrder(HyLayoutHandle hLayout /*= HY_UNUSED_HANDLE*/) 
 		return m_RootLayout.IsReverseOrder();
 
 	if(m_SubLayoutMap.find(hLayout) != m_SubLayoutMap.end())
-		return m_SubLayoutMap.at(hLayout)->GetLayoutType();
+		return m_SubLayoutMap.at(hLayout)->IsReverseOrder();
 
-	return HYORIENT_Null;
+	HyLogWarning("HyGui::IsLayoutReverseOrder could not find specified layout: " << hLayout);
+	return false;
 }
 
 bool HyGui::SetLayoutReverseOrder(bool bReverse, HyLayoutHandle hAffectedLayout /*= HY_UNUSED_HANDLE*/)
@@ -466,13 +491,13 @@ bool HyGui::SetLayoutMargins(int16 iLeft, int16 iBottom, int16 iRight, int16 iTo
 {
 	if(hAffectedLayout == HY_UNUSED_HANDLE)
 	{
-		m_RootLayout.SetMargins(iLeft, iBottom, iRight, iTop, m_RootLayout.GetWidgetSpacing());
+		m_RootLayout.SetMargins(iLeft, iBottom, iRight, iTop);
 		SetSizeDirty();
 		return true;
 	}
 	else if(m_SubLayoutMap.find(hAffectedLayout) != m_SubLayoutMap.end())
 	{
-		m_SubLayoutMap[hAffectedLayout]->SetMargins(iLeft, iBottom, iRight, iTop, m_SubLayoutMap[hAffectedLayout]->GetWidgetSpacing());
+		m_SubLayoutMap[hAffectedLayout]->SetMargins(iLeft, iBottom, iRight, iTop);
 		SetSizeDirty();
 		return true;
 	}
@@ -485,21 +510,13 @@ bool HyGui::SetLayoutWidgetSpacing(int32 iWidgetSpacing, HyLayoutHandle hAffecte
 {
 	if(hAffectedLayout == HY_UNUSED_HANDLE)
 	{
-		m_RootLayout.SetMargins(m_RootLayout.GetMargins().left,
-								m_RootLayout.GetMargins().bottom,
-								m_RootLayout.GetMargins().right,
-								m_RootLayout.GetMargins().top,
-								iWidgetSpacing);
+		m_RootLayout.SetWidgetSpacing(iWidgetSpacing);
 		SetSizeDirty();
 		return true;
 	}
 	else if(m_SubLayoutMap.find(hAffectedLayout) != m_SubLayoutMap.end())
 	{
-		m_SubLayoutMap[hAffectedLayout]->SetMargins(m_SubLayoutMap[hAffectedLayout]->GetMargins().left,
-													m_SubLayoutMap[hAffectedLayout]->GetMargins().bottom,
-													m_SubLayoutMap[hAffectedLayout]->GetMargins().right,
-													m_SubLayoutMap[hAffectedLayout]->GetMargins().top,
-													iWidgetSpacing);
+		m_SubLayoutMap[hAffectedLayout]->SetWidgetSpacing(iWidgetSpacing);
 		SetSizeDirty();
 		return true;
 	}
@@ -547,11 +564,7 @@ void HyGui::SetDefaultWidgetSpacing(int32 iSpacing, bool bSetRootLayout)
 	m_iDefaultWidgetSpacing = iSpacing;
 	if(bSetRootLayout)
 	{
-		m_RootLayout.SetMargins(m_RootLayout.GetMargins().left,
-								m_RootLayout.GetMargins().bottom,
-								m_RootLayout.GetMargins().right,
-								m_RootLayout.GetMargins().top,
-								m_iDefaultWidgetSpacing);
+		m_RootLayout.SetWidgetSpacing(m_iDefaultWidgetSpacing);
 	}
 
 	SetSizeDirty();
@@ -629,6 +642,14 @@ void HyGui::CalculateLayoutDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera
 		return;
 
 	m_SubLayoutMap[hLayout]->SetDebugBox(debugBox, pCamera);
+}
+
+void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera, HySpacerHandle hSpacer)
+{
+	if(m_SubSpacerMap.find(hSpacer) == m_SubSpacerMap.end())
+		return;
+
+	m_SubSpacerMap[hSpacer]->SetDebugPrim(debugPrim, pCamera);
 }
 
 /*virtual*/ void HyGui::OnUpdate() /*override final*/

@@ -328,10 +328,22 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 			{
 				EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntItemData);
 				if(pGuiItem)
-					pRootGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()), HyEngine::Window().GetCamera2d(0), pGuiItem->m_hLayoutHandle);
-
-				static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetVisible(pGuiItem && static_cast<EntityDrawItem *>(pDrawItem)->IsSelected());
-				static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetDisplayOrder(DISPLAYORDER_FixtureSelected);
+				{
+					pRootGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()), HyEngine::Window().GetCamera2d(0), pGuiItem->m_hHandle);
+					bool bVisible = pGuiItem->m_Uuid == pEntityModel->GetFusedItem()->GetThisUuid() || // Always show the root layout
+									static_cast<EntityDrawItem *>(pDrawItem)->IsSelected();
+					static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetVisible(bVisible);
+					static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetDisplayOrder(DISPLAYORDER_FixtureSelected);
+				}
+			}
+			else if(pEntItemData->GetType() == ITEM_UiSpacer)
+			{
+				EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntItemData);
+				if(pGuiItem)
+				{
+					pRootGui->CalculateSpacerDebugPrim(*static_cast<HyPrimitive2d *>(static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()), HyEngine::Window().GetCamera2d(0), pGuiItem->m_hHandle);
+					static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetDisplayOrder(DISPLAYORDER_FixtureSelected);
+				}
 			}
 		}
 	}
@@ -475,7 +487,7 @@ void EntityDraw::SetExtrapolatedProperties()
 					if(pGuiItem == nullptr)
 						HyGuiLog("EntityDraw::SetExtrapolatedProperties() - Layout item not found", LOGTYPE_Error);
 
-					pGuiItem->m_hLayoutHandle = HY_UNUSED_HANDLE;
+					pGuiItem->m_hHandle = HY_UNUSED_HANDLE;
 					if(pGuiItem->m_Uuid != pEntityModel->GetFusedItem()->GetThisUuid()) // The root layout is already "fused" in pRootGui
 					{
 						QJsonObject layoutCtorObj = ctorKeyFrameMapRef[pEntItemData];
@@ -487,19 +499,25 @@ void EntityDraw::SetExtrapolatedProperties()
 								eLayoutOrientation = HyGlobal::GetOrientationFromString(layoutObj["Orientation"].toString());
 						}
 
-						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiLayoutHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
-						pGuiItem->m_hLayoutHandle = pRootGui->InsertLayout(eLayoutOrientation, hParentHandle);
+						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
+						pGuiItem->m_hHandle = pRootGui->InsertLayout(eLayoutOrientation, hParentHandle);
 					}
 				}
 				else if(pEntItemData->IsWidgetItem())
 				{
-					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiLayoutHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
+					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
 					pRootGui->InsertWidget(*static_cast<IHyWidget *>(pDrawItem->GetHyNode()), hLayoutHandle);
 				}
 				else if(pEntItemData->GetType() == ITEM_UiSpacer)
 				{
-					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiLayoutHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
-					pRootGui->InsertSpacer(HYSIZEPOLICY_Expanding, 0, hLayoutHandle);
+					EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntItemData);
+					if(pGuiItem == nullptr)
+						HyGuiLog("EntityDraw::SetExtrapolatedProperties() - Layout item not found", LOGTYPE_Error);
+
+					pGuiItem->m_hHandle = HY_UNUSED_HANDLE;
+
+					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
+					pGuiItem->m_hHandle = pRootGui->InsertSpacer(HYSIZEPOLICY_Expanding, 0, hLayoutHandle);
 				}
 			}
 
@@ -739,7 +757,7 @@ void EntityDraw::FlushRootEntity()
 				}
 			}
 			if(bFound == false)
-				HyGuiLog("EntityDraw::OnApplyJsonMeta() - could not find GUI item", LOGTYPE_Error);
+				HyGuiLog("EntityDraw::OnApplyJsonMeta() - could not find GUI item: " % itemUuid.toString(), LOGTYPE_Normal);
 		}
 	}
 

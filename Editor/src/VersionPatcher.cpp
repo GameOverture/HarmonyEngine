@@ -607,7 +607,7 @@
 			iAtlasItemType =ITEM_Spine;
 			break;
 		case ATLASITEM_Prefab:
-			iAtlasItemType = ITEM_Prefab;
+			iAtlasItemType = ITEM_Model;
 			break;
 		default:
 			HyGuiLog("HyGlobal::GetItemFromAtlasItem() could not find the proper item", LOGTYPE_Error);

@@ -56,7 +56,7 @@
 	sm_sItemNames[ITEM_Spine] = "Spine";
 	sm_sItemNames[ITEM_Sprite] = "Sprite";
 	sm_sItemNames[ITEM_Shader] = "Shader";
-	sm_sItemNames[ITEM_Prefab] = "Prefab";
+	sm_sItemNames[ITEM_Model] = "Model";
 	sm_sItemNames[ITEM_Entity] = "Entity";
 	sm_sItemNames[ITEM_Entity3d] = "Entity3d";
 	sm_sItemNames[ITEM_Filter] = "Filter";
@@ -93,7 +93,7 @@
 	sm_sItemNamesPlural[ITEM_Spine] = "Spine";
 	sm_sItemNamesPlural[ITEM_Sprite] = "Sprites";
 	sm_sItemNamesPlural[ITEM_Shader] = "Shaders";
-	sm_sItemNamesPlural[ITEM_Prefab] = "Prefabs";
+	sm_sItemNamesPlural[ITEM_Model] = "Models";
 	sm_sItemNamesPlural[ITEM_Entity] = "Entities";
 	sm_sItemNamesPlural[ITEM_Entity3d] = "Entities3d";
 	sm_sItemNamesPlural[ITEM_Filter] = "Filters";
@@ -124,7 +124,7 @@
 
 	sm_AssetNames[ASSETMAN_Source] = "Source";
 	sm_AssetNames[ASSETMAN_Atlases] = "Atlases";
-	sm_AssetNames[ASSETMAN_Prefabs] = "Prefabs";
+	sm_AssetNames[ASSETMAN_Prefabs] = "Models";
 	sm_AssetNames[ASSETMAN_Audio] = "Audio";
 
 	sm_TileSetShapeNames[TILESETSHAPE_Square] = "Square";
@@ -308,7 +308,7 @@
 	list.append(ITEM_Spine);
 	list.append(ITEM_Sprite);
 	list.append(ITEM_Shader);
-	list.append(ITEM_Prefab);
+	list.append(ITEM_Model);
 	list.append(ITEM_Entity);
 	list.append(ITEM_Entity3d);
 	list.append(ITEM_Filter);
@@ -352,7 +352,7 @@
 	list.append(ITEM_Spine);
 	list.append(ITEM_Sprite);
 	list.append(ITEM_Shader);
-	list.append(ITEM_Prefab);
+	list.append(ITEM_Model);
 	list.append(ITEM_Entity);
 	list.append(ITEM_Entity3d);
 
@@ -781,7 +781,7 @@
 	case ASSETMAN_Atlases:
 		return sm_ItemIcons[ITEM_AtlasFrame][eSubIcon];
 	case ASSETMAN_Prefabs:
-		return sm_ItemIcons[ITEM_Prefab][eSubIcon];
+		return sm_ItemIcons[ITEM_Model][eSubIcon];
 	case ASSETMAN_Audio:
 		return sm_ItemIcons[ITEM_SoundClip][eSubIcon];
 
@@ -1115,7 +1115,7 @@
 	case ITEM_AtlasFrame:	return HYTYPE_TexturedQuad;
 	case ITEM_PrimNode:		return HYTYPE_Primitive;
 	case ITEM_Text:			return HYTYPE_Text;
-	case ITEM_Prefab:		return HYTYPE_Prefab;
+	case ITEM_Model:		return HYTYPE_Model;
 	case ITEM_Entity:		return HYTYPE_Entity;
 	}
 
@@ -1133,7 +1133,7 @@
 	case HYTYPE_TexturedQuad:	return ITEM_AtlasFrame;
 	case HYTYPE_Primitive:		return ITEM_PrimNode;
 	case HYTYPE_Text:			return ITEM_Text;
-	case HYTYPE_Prefab:			return ITEM_Prefab;
+	case HYTYPE_Model:			return ITEM_Model;
 	case HYTYPE_Entity:			return ITEM_Entity;
 	}
 

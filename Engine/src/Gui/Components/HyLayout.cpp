@@ -122,23 +122,27 @@ const HyMargins<int16> &HyLayout::GetMargins() const
 	return m_Margins;
 }
 
-void HyLayout::SetMargins(int16 iLeft, int16 iBottom, int16 iRight, int16 iTop, int32 iWidgetSpacing)
+void HyLayout::SetMargins(int16 iLeft, int16 iBottom, int16 iRight, int16 iTop)
 {
 	m_Margins.Set(iLeft, iBottom, iRight, iTop);
-	m_iWidgetSpacing = iWidgetSpacing;
 	SetSizeDirty();
 }
 
-void HyLayout::SetMargins(const HyMargins<int16> &newMargins, int32 iWidgetSpacing)
+void HyLayout::SetMargins(const HyMargins<int16> &newMargins)
 {
 	m_Margins = newMargins;
-	m_iWidgetSpacing = iWidgetSpacing;
 	SetSizeDirty();
 }
 
-int32 HyLayout::GetWidgetSpacing()
+int32 HyLayout::GetWidgetSpacing() const
 {
 	return m_iWidgetSpacing;
+}
+
+void HyLayout::SetWidgetSpacing(int32 iWidgetSpacing)
+{
+	m_iWidgetSpacing = iWidgetSpacing;
+	SetSizeDirty();
 }
 
 bool HyLayout::RequestWidgetFocus(IHyWidget *pWidget)
@@ -252,9 +256,24 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		uiInverseMargins = m_Margins.left + m_Margins.right;
 	}
 
+	// Figure out how many of the children are spacers (spacers don't use widget spacing)
+	uint32 uiNumSpacers = 0;
+	for(uint32 i = 0; i < static_cast<uint32>(m_ChildList.size()); ++i)
+	{
+		HyAssert(m_ChildList[i]->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnCalcPreferredSize() - m_ChildList contains a non-Gui item");
+		// Children are guaranteed to be IHyGuiBase
+		IHyGuiBase *pItem = static_cast<IHyGuiBase *>(m_ChildList[i]);
+		
+		if((pItem->GetInternalFlags() & NODETYPE_IsGuiSpacer) != 0)
+			uiNumSpacers++;
+	}
+
 	// Figure out vSizeHint while counting size policies
-	vSizeHint[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - 1));
-	vMinSize[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - 1));
+	if(uiNumChildren - uiNumSpacers > 0)
+	{
+		vSizeHint[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - uiNumSpacers - 1));
+		vMinSize[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - uiNumSpacers - 1));
+	}
 	m_uiNumExpandItems = m_uiNumShrinkItems = 0;
 
 	for(uint32 i = 0; i < static_cast<uint32>(m_ChildList.size()); ++i)
@@ -311,6 +330,7 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 	glm::vec2 ptCurPos(m_Margins.left, m_Margins.bottom);
 	int32 iMaxInverse = 0; // Used to determine the m_vActualSize when the inverse dimension was specified as '0'
 	bool bNeedsResize = false;
+	IHyGuiBase *pPrevItem = nullptr;
 
 	auto fpPositionAndResize = [&](IHyNode2d *&pChildItem) // Lambda func used to iterate over 'm_ChildList'
 	{
@@ -318,6 +338,14 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 
 		// Children are guaranteed to be IHyGuiBase
 		IHyGuiBase *pItem = static_cast<IHyGuiBase *>(pChildItem);
+
+		// Pad the widget spacing if the previous item was a non-spacer (widget/layout)
+		if(pPrevItem && 
+			0 == (pPrevItem->GetInternalFlags() & NODETYPE_IsGuiSpacer) &&
+			0 == (pItem->GetInternalFlags() & NODETYPE_IsGuiSpacer))
+		{
+			ptCurPos[eOrientation] += GetWidgetSpacing();
+		}
 
 		// Set item to the ptCurPos
 		pItem->pos.Set(ptCurPos);
@@ -368,7 +396,8 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		if(0 == (pItem->GetInternalFlags() & NODETYPE_IsGuiLayout))
 			pItem->pos.Offset(pItem->GetWidth(0.5f), pItem->GetHeight(0.5f));
 
-		ptCurPos[eOrientation] += vActualItemSize[eOrientation] + GetWidgetSpacing();
+		ptCurPos[eOrientation] += vActualItemSize[eOrientation];
+		pPrevItem = pItem;
 	};
 	if(m_bReverse)
 		std::for_each(m_ChildList.rbegin(), m_ChildList.rend(), fpPositionAndResize);
@@ -383,18 +412,18 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 
 	if(bNeedsResize) // TODO: Investigate this
 	{
-		vTargetSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation] - GetWidgetSpacing());
+		vTargetSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation]);
+		
+		pPrevItem = nullptr;
 		HySetVec(ptCurPos, m_Margins.left, m_Margins.bottom);
-
 		GetDistributedScalingAmts(vTargetSize[eOrientation], GetPreferredSize()[eOrientation], fExpandAmt, fShrinkAmt);
-
 		if(m_bReverse)
 			std::for_each(m_ChildList.rbegin(), m_ChildList.rend(), fpPositionAndResize);
 		else
 			std::for_each(m_ChildList.begin(), m_ChildList.end(), fpPositionAndResize);
 	}
 
-	m_vActualSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation] - GetWidgetSpacing());
+	m_vActualSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation]);
 	m_vActualSize[eInverseOrien] = vTargetSize[eInverseOrien];
 
 	if(vTargetSize[eOrientation] > m_vActualSize[eOrientation])

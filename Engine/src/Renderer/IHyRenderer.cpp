@@ -91,7 +91,7 @@ void IHyRenderer::PrepareBuffers(float fExtrapolatePercent)
 
 void IHyRenderer::AppendDrawable3d(uint32 uiId, IHyDrawable3d &instanceRef, HyCameraMask uiCameraMask, float fExtrapolatePercent)
 {
-	if(instanceRef.GetType() != HYTYPE_Prefab)
+	if(instanceRef.GetType() != HYTYPE_Model)
 	{
 		HyError("IHyRenderer::AppendDrawable3d - Unknown instance type");
 		return;
@@ -141,7 +141,7 @@ HyShaderHandle IHyRenderer::GetDefaultShaderHandle(HyType eType)
 	case HYTYPE_Spine:
 		return m_pShaderSpine->GetHandle();
 
-	case HYTYPE_Prefab:
+	case HYTYPE_Model:
 		return HYTYPE_Unknown; // TODO: write proper shader
 
 	default:

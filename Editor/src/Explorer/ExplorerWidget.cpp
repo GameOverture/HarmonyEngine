@@ -465,7 +465,7 @@ void ExplorerWidget::OnContextMenu(const QPoint &pos)
 		case ITEM_Source:
 		case ITEM_Header:
 		case ITEM_Entity:
-		case ITEM_Prefab:
+		case ITEM_Model:
 		case ITEM_Prefix:
 			if(Harmony::GetProject() != &pContextExplorerItem->GetProject())
 			{
@@ -588,7 +588,7 @@ void ExplorerWidget::on_treeView_doubleClicked(QModelIndex index)
 	case ITEM_Source:
 	case ITEM_Header:
 	case ITEM_Entity:
-	case ITEM_Prefab:
+	case ITEM_Model:
 		MainWindow::OpenItem(static_cast<ProjectItemData *>(pItem));
 		break;
 		

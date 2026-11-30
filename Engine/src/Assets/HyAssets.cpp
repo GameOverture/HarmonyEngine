@@ -265,7 +265,7 @@ void HyAssets::AcquireNodeData(IHyLoadable *pLoadable, const IHyNodeData *&pData
 	case HYTYPE_Spine:
 		pDataOut = m_SpineFactory.GetData(pLoadable->GetPath());
 		break;
-	case HYTYPE_Prefab:
+	case HYTYPE_Model:
 		pDataOut = m_PrefabFactory.GetData(pLoadable->GetPath());
 		break;
 	

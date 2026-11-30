@@ -288,7 +288,7 @@ void MainWindow::SetCurrentProject(Project *pProject)
 	ui->tabWidgetAssetManager->clear();
 	ui->tabWidgetAssetManager->addTab(pProject->GetSourceWidget(), QIcon(":/icons16x16/code.png"), "Code");
 	ui->tabWidgetAssetManager->addTab(pProject->GetAtlasWidget(), QIcon(":/icons16x16/atlas-file.png"), "Atlases");
-	//ui->tabWidgetAssetManager->addTab(pProject->GetGltfWidget(), HyGlobal::ItemIcon(ITEM_Prefab, SUBICON_None), "Prefabs");
+	//ui->tabWidgetAssetManager->addTab(pProject->GetGltfWidget(), HyGlobal::ItemIcon(ITEM_Model, SUBICON_None), "Prefabs");
 	ui->tabWidgetAssetManager->addTab(pProject->GetAudioWidget(), QIcon(":/icons16x16/audio-manager.png"), "Audio");
 
 	// Restore asset manager widgets to their previous state
@@ -901,7 +901,7 @@ void MainWindow::on_actionNewText_triggered()
 
 void MainWindow::on_actionNewPrefab_triggered()
 {
-	NewItem(ITEM_Prefab);
+	NewItem(ITEM_Model);
 }
 
 void MainWindow::on_actionNewEntity3d_triggered()

@@ -59,7 +59,7 @@ DlgNewProjectItem::DlgNewProjectItem(Project *pItemProject, ItemType eItem, QStr
 	
 	ui->txtName->selectAll();
 
-	bool bImportDlgType = (eItem == ITEM_Prefab || eItem == ITEM_Spine);
+	bool bImportDlgType = (eItem == ITEM_Model || eItem == ITEM_Spine);
 	if(bImportDlgType == false)
 		ui->grpImport->hide();
 
@@ -232,7 +232,7 @@ void DlgNewProjectItem::on_btnImportBrowse_clicked()
 	QString sCaption;
 	QString sFilters;
 	QString sSelectedFilter;
-	if(m_eItemType == ITEM_Prefab)
+	if(m_eItemType == ITEM_Model)
 	{
 		sCaption = "Import new 3d asset";
 		sFilters = tr("All files (*.*);;FBX (*.fbx)");

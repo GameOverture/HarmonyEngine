@@ -873,7 +873,7 @@ void ManagerWidget::OnContextMenu(const QPoint &pos)
 		{
 			if(selectedAssetsList[i]->GetType() == ITEM_Text ||
 			   selectedAssetsList[i]->GetType() == ITEM_Spine ||
-			   selectedAssetsList[i]->GetType() == ITEM_Prefab)
+			   selectedAssetsList[i]->GetType() == ITEM_Model)
 			{
 				bHasGeneratedAssets = true;
 				break;

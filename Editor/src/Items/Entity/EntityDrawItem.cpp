@@ -771,7 +771,7 @@ void SubEntity::CtorInitJsonObj(QMap<QUuid, IHyLoadable2d *> &uuidChildMapRef, c
 		static_cast<HySprite2d *>(pNewChild)->GuiOverrideData<HySpriteData>(itemDataDoc.GetObject());
 		break; }
 
-	case ITEM_Prefab:
+	case ITEM_Model:
 		HyGuiLog("SubEntity ctor - Prefab not implemented", LOGTYPE_Error);
 		break;
 
@@ -1303,7 +1303,7 @@ void ExtrapolateProperties(Project &projectRef,
 				HyGui *pHyGui = static_cast<HyGui *>(pEntityDraw->GetRootEntity());
 
 				QUuid layoutUuid = pEntityTreeItemData->GetThisUuid();
-				HyLayoutHandle hCurHandle = pEntityTreeItemData->GetEntityModel().GetTreeModel().GetGuiLayoutHandle(layoutUuid);
+				HyLayoutHandle hCurHandle = pEntityTreeItemData->GetEntityModel().GetTreeModel().GetGuiHandle(layoutUuid);
 
 				QJsonObject layoutObj = propsObj["Layout"].toObject();
 				if(layoutObj.contains("Reverse"))
@@ -1321,6 +1321,23 @@ void ExtrapolateProperties(Project &projectRef,
 			break;
 
 		case ITEM_UiSpacer:
+			if(propsObj.contains("Spacer"))
+			{
+				EntityDraw *pEntityDraw = static_cast<EntityDraw *>(pEntityTreeItemData->GetEntityModel().GetItem().GetDraw());
+				HyGui *pHyGui = static_cast<HyGui *>(pEntityDraw->GetRootEntity());
+
+				HySpacerHandle hCurHandle = pEntityTreeItemData->GetEntityModel().GetTreeModel().GetGuiHandle(pEntityTreeItemData->GetThisUuid());
+
+				QJsonObject spacerObj = propsObj["Spacer"].toObject();
+				if(spacerObj.contains("Size Policy"))
+				{
+					pHyGui->SetSpacerSizePolicy(hCurHandle, HyGlobal::GetSizePolicyFromString(spacerObj["Size Policy"].toString()));
+				}
+				if(spacerObj.contains("Size"))
+				{
+					pHyGui->SetSpacerSize(hCurHandle, spacerObj["Size"].toInt());
+				}
+			}
 			break;
 
 		case ITEM_UiLabel:

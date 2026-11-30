@@ -48,11 +48,11 @@ public:
 	{
 		QUuid												m_Uuid;						// References a widget, or a layout/spacer
 		QList<GuiItem>										m_ChildList;				// Only used when type is ITEM_UiLayout
-		HyLayoutHandle										m_hLayoutHandle;			// Only used when type is ITEM_UiLayout and gets reset on FlushRootEntity()
+		HyLayoutHandle										m_hHandle;					// Only used when type is ITEM_UiLayout or ITEM_UiSpacer and gets reset on FlushRootEntity()
 
-		GuiItem(QUuid uuid) : m_Uuid(uuid), m_hLayoutHandle(HY_UNUSED_HANDLE)
+		GuiItem(QUuid uuid) : m_Uuid(uuid), m_hHandle(HY_UNUSED_HANDLE)
 		{ }
-		GuiItem(QJsonObject serializedObj) : m_hLayoutHandle(HY_UNUSED_HANDLE)
+		GuiItem(QJsonObject serializedObj) : m_hHandle(HY_UNUSED_HANDLE)
 		{
 			if(serializedObj.isEmpty())
 				return;
@@ -112,7 +112,7 @@ public:
 	void RefreshGuiLayout(); // Take the current heirarchy in the model and set it as m_GuiLayout
 
 	GuiItem &GetGuiRootLayout();
-	HyLayoutHandle GetGuiLayoutHandle(QUuid layoutUuid);
+	uint32 GetGuiHandle(QUuid uuid); // Returns either a HyLayoutHandle or HySpacerHandle
 	QJsonObject SerializeGuiLayout() const;
 
 	// Does not retrieve the root entity data. childListOut contains the fused items

@@ -92,7 +92,7 @@ enum HyType
 	HYTYPE_TexturedQuad,
 	HYTYPE_Primitive,
 	HYTYPE_Text,
-	HYTYPE_Prefab,
+	HYTYPE_Model,
 	HYTYPE_Entity,
 	HYTYPE_Camera,
 

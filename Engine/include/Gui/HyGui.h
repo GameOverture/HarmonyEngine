@@ -85,7 +85,9 @@ public:
 
 	HySpacerHandle InsertSpacer(HySizePolicy eSizePolicy = HYSIZEPOLICY_Expanding, uint32 uiSizeHint = 0, HyLayoutHandle hInsertInto = HY_UNUSED_HANDLE);
 	uint32 GetSpacerSize(HySpacerHandle hSpacer);
-	bool SetSpacerSize(HySpacerHandle hSpacer, HySizePolicy eSizePolicy, uint32 uiSizeHint);
+	bool SetSpacerSize(HySpacerHandle hSpacer, uint32 uiSizeHint);
+	HySizePolicy GetSpacerSizePolicy(HySpacerHandle hSpacer);
+	bool SetSpacerSizePolicy(HySpacerHandle hSpacer, HySizePolicy eSizePolicy);
 	bool RemoveSpacer(HySpacerHandle hSpacer);
 
 	HyLayoutHandle InsertLayout(HyOrientation eNewLayoutType, HyLayoutHandle hInsertInto = HY_UNUSED_HANDLE);
@@ -111,6 +113,7 @@ public:
 	void ScrollTo(float fVertScrollPos, float fHorzScrollPos);
 
 	void CalculateLayoutDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera, HyLayoutHandle hLayout = HY_UNUSED_HANDLE);
+	void CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera, HySpacerHandle hSpacer);
 
 protected:
 	virtual void OnUpdate() override final;

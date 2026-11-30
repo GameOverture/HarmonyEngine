@@ -47,7 +47,7 @@ PrefabModel::PrefabModel(ProjectItemData &itemRef, const FileDataPair &itemFileD
 	m_PropertiesModel(&itemRef, itemRef.GetUndoStack(), 0, 0, this)
 {
 	//// Ensure the destination directory exists (<DataDir>/Prefabs/<prefix>/)
-	//QDir dataDir(itemRef.GetProject().GetAssetsAbsPath() % HyGlobal::ItemName(ITEM_Prefab, true));
+	//QDir dataDir(itemRef.GetProject().GetAssetsAbsPath() % HyGlobal::ItemName(ITEM_Model, true));
 	//if(false == dataDir.mkpath(itemRef.GetPrefix()))
 	//{
 	//	HyGuiLog("PrefabModel::PrefabModel() - Creating directory path failed: " % itemRef.GetPrefix(), LOGTYPE_Error);
@@ -135,7 +135,7 @@ PrefabModel::PrefabModel(ProjectItemData &itemRef, const FileDataPair &itemFileD
 	//			{
 	//				QFileInfo fileInfo(sImageFilePaths[i]);
 	//				QImage newImage(fileInfo.absoluteFilePath());
-	//				newlyImportedAtlasFrameList.append(itemRef.GetProject().GetAtlasModel().ImportImage(fileInfo.baseName(), newImage, uiAtlasGrpId, ITEM_Prefab, nullptr));
+	//				newlyImportedAtlasFrameList.append(itemRef.GetProject().GetAtlasModel().ImportImage(fileInfo.baseName(), newImage, uiAtlasGrpId, ITEM_Model, nullptr));
 	//			}
 	//			
 	//			// Repack the affected atlas group to generate the final textures and finish setting the AtlasFrames' data

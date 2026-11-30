@@ -391,7 +391,7 @@ EntityTreeModel::GuiItem &EntityTreeModel::GetGuiRootLayout()
 	return m_GuiLayout;
 }
 
-HyLayoutHandle EntityTreeModel::GetGuiLayoutHandle(QUuid layoutUuid)
+HyLayoutHandle EntityTreeModel::GetGuiHandle(QUuid uuid)
 {
 	QStack<GuiItem *> guiItemStack;
 	guiItemStack.push(&m_GuiLayout);
@@ -400,8 +400,8 @@ HyLayoutHandle EntityTreeModel::GetGuiLayoutHandle(QUuid layoutUuid)
 	while(guiItemStack.empty() == false)
 	{
 		pCurGuiItem = guiItemStack.pop();
-		if(pCurGuiItem->m_Uuid == layoutUuid)
-			return pCurGuiItem->m_hLayoutHandle;
+		if(pCurGuiItem->m_Uuid == uuid)
+			return pCurGuiItem->m_hHandle;
 
 		for(GuiItem &guiItem : pCurGuiItem->m_ChildList)
 			guiItemStack.push(&guiItem);

@@ -251,7 +251,7 @@ void HyDiagnostics::DumpNodeUsage()
 		case HYTYPE_TexturedQuad:	uiNumTextureQuad2d++;	break;
 		case HYTYPE_Primitive:		uiNumPrimitive2d++;		break;
 		case HYTYPE_Text:			uiNumText2d++;			break;
-		case HYTYPE_Prefab:			uiNumPrefab3d++;		break;
+		case HYTYPE_Model:			uiNumPrefab3d++;		break;
 
 		default:
 			break;

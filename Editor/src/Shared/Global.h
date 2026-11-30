@@ -98,7 +98,7 @@ enum ItemType
 	ITEM_Spine,
 	ITEM_Sprite,
 	ITEM_Shader,
-	ITEM_Prefab,
+	ITEM_Model,
 	ITEM_Entity,
 	ITEM_Entity3d, // TODO: Determine whether to remove this
 	// Asset items
