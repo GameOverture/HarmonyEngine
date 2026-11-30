@@ -236,15 +236,20 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		return vMinSize;
 
 	HyOrientation eOrientation, eInverseOrien;
+	int32 uiInverseMargins = 0;
 	if(m_eLayoutType == HYORIENT_Horizontal)
 	{
 		eOrientation = HYORIENT_Horizontal;
 		eInverseOrien = HYORIENT_Vertical;
+
+		uiInverseMargins = m_Margins.bottom + m_Margins.top;
 	}
 	else
 	{
 		eOrientation = HYORIENT_Vertical;
 		eInverseOrien = HYORIENT_Horizontal;
+
+		uiInverseMargins = m_Margins.left + m_Margins.right;
 	}
 
 	// Figure out vSizeHint while counting size policies
@@ -262,14 +267,14 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 
 		glm::ivec2 vItemMinSize = pItem->GetMinSize();
 		vMinSize[eOrientation] += vItemMinSize[eOrientation];
-		vMinSize[eInverseOrien] = HyMath::Max(vMinSize[eInverseOrien], vItemMinSize[eInverseOrien]);
+		vMinSize[eInverseOrien] = HyMath::Max(vMinSize[eInverseOrien], vItemMinSize[eInverseOrien] + uiInverseMargins);
 
 		m_uiNumExpandItems += (pItem->GetSizePolicy(eOrientation) & HY_SIZEFLAG_EXPAND);		// Adds 1 or 0
 		m_uiNumShrinkItems += ((pItem->GetSizePolicy(eOrientation) & HY_SIZEFLAG_SHRINK) >> 1);	// Adds 1 or 0
 
 		glm::ivec2 vItemSizeHint = pItem->GetPreferredSize();
 		vSizeHint[eOrientation] += vItemSizeHint[eOrientation];
-		vSizeHint[eInverseOrien] = HyMath::Max(vSizeHint[eInverseOrien], vItemSizeHint[eInverseOrien]);
+		vSizeHint[eInverseOrien] = HyMath::Max(vSizeHint[eInverseOrien], vItemSizeHint[eInverseOrien] + uiInverseMargins);
 	}
 
 	SetMinSize(vMinSize.x, vMinSize.y);
