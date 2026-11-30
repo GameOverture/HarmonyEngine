@@ -194,6 +194,15 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 	pt3 = { ptTranslation.x + (fWidth * glm::cos(dRotation)) - (fHeight * glm::sin(dRotation)), ptTranslation.y + (fWidth * glm::sin(dRotation)) + (fHeight * glm::cos(dRotation)) };
 	pt4 = { ptTranslation.x - (fHeight * glm::sin(dRotation)), ptTranslation.y + (fHeight * glm::cos(dRotation)) };
 
+	if(m_bIsRootLayout)
+	{
+		glm::vec2 vOffset(fWidth * 0.5f, fHeight * 0.5f);
+		pt1 -= vOffset;
+		pt2 -= vOffset;
+		pt3 -= vOffset;
+		pt4 -= vOffset;
+	}
+
 	glm::vec2 vDir1 = glm::normalize(pt2 - pt1); // left-right
 	glm::vec2 vDir2 = glm::normalize(pt4 - pt1); // up-down
 	glm::vec2 ptMargin1, ptMargin2, ptMargin3, ptMargin4;
@@ -430,6 +439,17 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		m_vActualSize[eOrientation] = vTargetSize[eOrientation];
 	if(vTargetSize[eInverseOrien] > m_vActualSize[eInverseOrien])
 		m_vActualSize[eInverseOrien] = vTargetSize[eInverseOrien];
+
+	// If this is the root layout, offset all the children by half of m_vActualSize to center everything
+	if(m_bIsRootLayout)
+	{
+		glm::vec2 vOffset(m_vActualSize.x * 0.5f, m_vActualSize.y * 0.5f);
+		std::for_each(m_ChildList.begin(), m_ChildList.end(), 
+			[vOffset](IHyNode2d *pNode)
+			{
+				pNode->pos.Offset(-vOffset.x, -vOffset.y);
+			});
+	}
 
 	return m_vActualSize;
 }

@@ -133,7 +133,8 @@ HyPanel::HyPanel(HyEntity2d *pParent) :
 	m_pParent(pParent),
 	m_eNodeType(HYTYPE_Unknown),
 	m_Size(0.0f, 0.0f),
-	m_pNode(nullptr)
+	m_pNode(nullptr),
+	m_ptPosition(0.0f, 0.0f)
 {
 	HyAssert(m_pParent != nullptr, "HyPanel::HyPanel 'm_pParent' cannot be null");
 }
@@ -142,7 +143,8 @@ HyPanel::HyPanel(const HyUiPanelInit &initRef, HyEntity2d *pParent) :
 	m_pParent(pParent),
 	m_eNodeType(HYTYPE_Unknown),
 	m_Size(0.0f, 0.0f),
-	m_pNode(nullptr)
+	m_pNode(nullptr),
+	m_ptPosition(0.0f, 0.0f)
 {
 	HyAssert(m_pParent != nullptr, "HyPanel::HyPanel 'm_pParent' cannot be null");
 	Setup(initRef);
