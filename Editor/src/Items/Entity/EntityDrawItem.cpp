@@ -292,7 +292,7 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 
 /*virtual*/ void EntityDrawItem::RefreshTransform() /*override*/
 {
-	if(m_pEntityTreeItemData->GetType() == ITEM_PrimLayer)
+	if(m_pEntityTreeItemData->GetType() == ITEM_PrimLayer || m_pEntityTreeItemData->IsLayoutItem())
 		m_Transform.Hide();
 	else
 		IDrawExItem::RefreshTransform();
@@ -305,6 +305,13 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 
 /*virtual*/ void EntityDrawItem::ExtractTransform(HyShape2d &boundingShapeOut, glm::mat4 &transformMtxOut) /*override*/
 {
+	if(m_pEntityTreeItemData->IsLayoutItem())
+	{
+		boundingShapeOut.SetAsNothing();
+		transformMtxOut = glm::mat4(1.0f);
+		return;
+	}
+
 	//if(m_pEntityTreeItemData->GetType() == ITEM_PrimNode)
 	//{
 	//	std::vector<EntityTreeItemData *> primLayerList = m_pEntityTreeItemData->GetEntityModel().GetTreeModel().FindPrimLayers(m_pEntityTreeItemData);

@@ -35,8 +35,8 @@ const HyColor HyColor::Orange(0xFA5A0A);
 const HyColor HyColor::Brown(0x802600);
 const HyColor HyColor::PanelContainer(0x2D2D2D);
 const HyColor HyColor::FrameContainer(0x202020);// 0x3F3F46);
-const HyColor HyColor::PanelWidget(0x3F3F46);
-const HyColor HyColor::FrameWidget(0x777777);
+const HyColor HyColor::PanelWidget(0x777777);
+const HyColor HyColor::FrameWidget(0x3F3F46);
 const HyColor HyColor::_InternalUse(0xDEADBE);
 
 void HySetVec(glm::vec2 &vecOut, float fX, float fY)

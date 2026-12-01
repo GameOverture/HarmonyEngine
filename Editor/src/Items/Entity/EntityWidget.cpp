@@ -141,6 +141,9 @@ EntityWidget::EntityWidget(ProjectItemData &itemRef, QWidget *pParent /*= nullpt
 	new QShortcut(QKeySequence(Qt::Key_Escape), this, SLOT(OnKeyEsc()));
 
 	SetAnimStatesEnabled(static_cast<EntityModel *>(m_ItemRef.GetModel())->IsAnimStatesEnabled());
+	EntityBaseClassType eCurBaseClassType = static_cast<EntityModel *>(m_ItemRef.GetModel())->GetBaseClassType();
+	ui->lblShowLayouts->setVisible(eCurBaseClassType == ENTBASECLASS_HyGui);
+	ui->cmbShowLayouts->setVisible(eCurBaseClassType == ENTBASECLASS_HyGui);
 	UpdateActions();
 }
 
@@ -531,6 +534,11 @@ void EntityWidget::RequestSelectedItemChange(EntityTreeItemData *pTreeItemData, 
 	index = index.sibling(index.row(), EntityTreeModel::COLUMN_ItemPath); // Using 'index', get the next column over
 	flags = QItemSelectionModel::Select;
 	ui->nodeTree->selectionModel()->select(index, flags);
+}
+
+ShowLayoutsSetting EntityWidget::GetShowLayoutsSetting() const
+{
+	return static_cast<ShowLayoutsSetting>(ui->cmbShowLayouts->currentIndex());
 }
 
 QUuid EntityWidget::FindLayoutItemFromSelected() const
@@ -957,10 +965,15 @@ void EntityWidget::OnKeyEsc()
 
 void EntityWidget::on_cmbBaseClass_activated(int iIndex)
 {
-	if(static_cast<EntityModel *>(GetItem().GetModel())->GetBaseClassType() == static_cast<EntityBaseClassType>(iIndex))
+	EntityBaseClassType eBaseClassType = static_cast<EntityBaseClassType>(iIndex);
+
+	if(static_cast<EntityModel *>(GetItem().GetModel())->GetBaseClassType() == eBaseClassType)
 		return;
 
-	EntityUndoCmd_BaseClass *pCmd = new EntityUndoCmd_BaseClass(GetItem(), static_cast<EntityBaseClassType>(iIndex));
+	ui->lblShowLayouts->setVisible(eBaseClassType == ENTBASECLASS_HyGui);
+	ui->cmbShowLayouts->setVisible(eBaseClassType == ENTBASECLASS_HyGui);
+
+	EntityUndoCmd_BaseClass *pCmd = new EntityUndoCmd_BaseClass(GetItem(), eBaseClassType);
 	m_ItemRef.GetUndoStack()->push(pCmd);
 }
 
@@ -1373,6 +1386,15 @@ void EntityWidget::on_actionAddSlider_triggered()
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
 	QUndoCommand *pCmd = new EntityUndoCmd_AddGuiItem(m_ItemRef, ITEM_UiSlider, uuidLayoutParent, defaultPropsObj);
 	m_ItemRef.GetUndoStack()->push(pCmd);
+}
+
+void EntityWidget::on_cmbShowLayouts_activated(int iIndex)
+{
+	EntityDraw *pEntityDraw = static_cast<EntityDraw *>(m_ItemRef.GetDraw());
+	if(pEntityDraw == nullptr)
+		return;
+
+	pEntityDraw->RefreshTransforms();
 }
 
 void EntityWidget::on_actionOrderChildrenUp_triggered()

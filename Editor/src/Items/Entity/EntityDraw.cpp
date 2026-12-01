@@ -316,6 +316,10 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 /*virtual*/ void EntityDraw::RefreshTransforms() /*override*/
 {
 	IDrawEx::RefreshTransforms();
+	if(m_pProjItem->GetWidget() == nullptr)
+		return;
+
+	ShowLayoutsSetting eShowLayoutsSetting = static_cast<EntityWidget *>(m_pProjItem->GetWidget())->GetShowLayoutsSetting();
 
 	EntityModel *pEntityModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
 	if(pEntityModel->GetBaseClassType() == ENTBASECLASS_HyGui)
@@ -330,8 +334,29 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 				if(pGuiItem)
 				{
 					pRootGui->CalculateLayoutDebugBox(*static_cast<HyPrimitive2d *>(static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()), HyEngine::Window().GetCamera2d(0), pGuiItem->m_hHandle);
-					bool bVisible = pGuiItem->m_Uuid == pEntityModel->GetFusedItem()->GetThisUuid() || // Always show the root layout
-									static_cast<EntityDrawItem *>(pDrawItem)->IsSelected();
+
+					bool bIsRoot = pGuiItem->m_Uuid == pEntityModel->GetFusedItem()->GetThisUuid();
+					bool bVisible = false;
+					switch(eShowLayoutsSetting)
+					{
+					case SHOWLAYOUTS_All:
+						bVisible = true;
+						break;
+					case SHOWLAYOUTS_RootPlusSelected:
+						bVisible = bIsRoot || static_cast<EntityDrawItem *>(pDrawItem)->IsSelected();
+						break;
+					case SHOWLAYOUTS_RootOnly:
+						bVisible = bIsRoot;
+						break;
+					case SHOWLAYOUTS_SelectedOnly:
+						bVisible = static_cast<EntityDrawItem *>(pDrawItem)->IsSelected();
+					case SHOWLAYOUTS_None:
+						break;
+					default:
+						HyGuiLog("EntityDraw::RefreshTransforms - Unhandled ShowLayoutsSetting", LOGTYPE_Error);
+						break;
+					}
+
 					static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetVisible(bVisible);
 					static_cast<EntityDrawItem *>(pDrawItem)->GetHyNode()->SetDisplayOrder(DISPLAYORDER_FixtureSelected);
 				}

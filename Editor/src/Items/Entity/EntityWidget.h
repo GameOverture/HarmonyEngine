@@ -22,6 +22,15 @@ class EntityWidget;
 
 class PropertiesTreeMultiModel;
 
+enum ShowLayoutsSetting
+{
+	SHOWLAYOUTS_All = 0,
+	SHOWLAYOUTS_RootPlusSelected,
+	SHOWLAYOUTS_RootOnly,
+	SHOWLAYOUTS_SelectedOnly,
+	SHOWLAYOUTS_None
+};
+
 class EntityWidget : public IWidget
 {
 	Q_OBJECT
@@ -52,6 +61,7 @@ public:
 	void RequestSelectedItems(QList<QUuid> uuidList); // Will clear and select only what 'uuidList' contains
 	void RequestSelectedItemChange(EntityTreeItemData *pTreeItemData, QItemSelectionModel::SelectionFlags flags);
 
+	ShowLayoutsSetting GetShowLayoutsSetting() const;
 	QUuid FindLayoutItemFromSelected() const;
 
 	void ExpandAllGuiLayouts();
@@ -125,6 +135,8 @@ private Q_SLOTS:
 	void on_actionAddTextField_triggered();
 	void on_actionAddComboBox_triggered();
 	void on_actionAddSlider_triggered();
+
+	void on_cmbShowLayouts_activated(int iIndex);
 
 	void on_actionOrderChildrenUp_triggered();
 	void on_actionOrderChildrenDown_triggered();
