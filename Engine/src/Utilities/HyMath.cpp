@@ -33,11 +33,11 @@ const HyColor HyColor::DarkGray(0x222222);
 const HyColor HyColor::LightGray(0xc0c0c0);
 const HyColor HyColor::Orange(0xFA5A0A);
 const HyColor HyColor::Brown(0x802600);
-const HyColor HyColor::PanelContainer(0x2D2D2D);
-const HyColor HyColor::FrameContainer(0x202020);// 0x3F3F46);
-const HyColor HyColor::PanelWidget(0x777777);
-const HyColor HyColor::FrameWidget(0x3F3F46);
-const HyColor HyColor::_InternalUse(0xDEADBE);
+const HyColor HyColor::WidgetPanel(0x777777);
+const HyColor HyColor::WidgetStroke(0x3F3F46);
+const HyColor HyColor::WidgetTertiary(HyColor::Orange);
+const HyColor HyColor::GuiPanel(0x2D2D2D);
+const HyColor HyColor::GuiStroke(0x202020);// 0x3F3F46);
 
 void HySetVec(glm::vec2 &vecOut, float fX, float fY)
 {

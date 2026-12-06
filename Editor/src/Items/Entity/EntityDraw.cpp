@@ -621,7 +621,7 @@ void EntityDraw::FlushRootEntity()
 
 		// HyGui requires a HyOrientation and HyPanelInit to be instanciated (look in 'ctorKeyFrameMap' for initial values)
 		HyOrientation eRootGuiOrientation = HYORIENT_Horizontal;
-		HyUiPanelInit panelInit;
+		HyPanelInit panelInit;
 
 		// Initialize 'eRootGuiOrientation' using HyGui fused item (m_RootLayout)
 		if(ctorKeyFrameMap.contains(pEntModel->GetFusedItem()))

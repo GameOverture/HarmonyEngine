@@ -318,7 +318,7 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 
 	//	transformMtxOut = GetHyNode()->GetSceneTransform(0.0f);
 
-	//	// Combine all the layers to get an encompassing bounding shape
+	//	// Combine all the layers to get an encompassing bounding shape 
 	//	b2AABB localAABB;
 	//	HyMath::InvalidateAABB(localAABB);
 
@@ -1401,7 +1401,7 @@ void ExtrapolateProperties(Project &projectRef,
 					QJsonObject setupObj = panelObj["Setup"].toObject();
 
 					QUuid panelNodeUuid;
-					HyUiPanelInit panelInit = DlgSetUiPanel::DeserializePanelInit(setupObj, panelNodeUuid);
+					HyPanelInit panelInit = DlgSetUiPanel::DeserializePanelInit(setupObj, panelNodeUuid);
 					static_cast<HyLabel *>(pThisHyNode)->Setup(panelInit);
 
 					previewComponentRef.m_CurrentWidgetPanelNodeUuid = QUuid(setupObj["nodeUuid"].toString());
@@ -1428,14 +1428,14 @@ void ExtrapolateProperties(Project &projectRef,
 				{
 					QJsonObject barSetupObj = panelObj["Bar Setup"].toObject();
 
-					HyUiPanelInit barPanelInit;
+					HyPanelInit barPanelInit;
 					barPanelInit.m_eNodeType = HyGlobal::ConvertItemType(HyGlobal::GetTypeFromString(barSetupObj["nodeType"].toString()));
-					barPanelInit.m_uiWidth = barSetupObj["width"].toInt(0);
-					barPanelInit.m_uiHeight = barSetupObj["height"].toInt(0);
+					barPanelInit.m_fWidth = barSetupObj["width"].toDouble(0.0);
+					barPanelInit.m_fHeight = barSetupObj["height"].toDouble(0.0);
 					barPanelInit.m_NodePath.Set("");
-					barPanelInit.m_uiFrameSize = barSetupObj["frameSize"].toInt();
+					barPanelInit.m_fStrokeSize = barSetupObj["strokeSize"].toDouble();
 					barPanelInit.m_PanelColor = HyColor(barSetupObj["panelColor"].toInt());
-					barPanelInit.m_FrameColor = HyColor(barSetupObj["frameColor"].toInt());
+					barPanelInit.m_StrokeColor = HyColor(barSetupObj["strokeColor"].toInt());
 					barPanelInit.m_TertiaryColor = HyColor(barSetupObj["tertiaryColor"].toInt());
 					static_cast<HyBarMeter *>(pThisHyNode)->SetupBar(barPanelInit);
 

@@ -18,13 +18,13 @@ HyBarMeter::HyBarMeter(HyEntity2d *pParent /*= nullptr*/) :
 	m_iMaximum(0),
 	m_iValue(0),
 	m_BarMask(this),
-	m_Bar(HyUiPanelInit(), this),
+	m_Bar(HyPanelInit(), this),
 	m_BarProgressAmt(*this, 0)
 {
 	m_NumberFormat.SetFractionPrecision(0, 1);
 }
 
-HyBarMeter::HyBarMeter(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit, HyEntity2d *pParent /*= nullptr*/) :
+HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(pParent),
 	m_iMinimum(0),
 	m_iMaximum(0),
@@ -37,7 +37,7 @@ HyBarMeter::HyBarMeter(const HyUiPanelInit &panelInit, const HyUiPanelInit &barI
 	Setup(panelInit, barInit);
 }
 
-HyBarMeter::HyBarMeter(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(pParent),
 	m_iMinimum(0),
 	m_iMaximum(0),
@@ -92,19 +92,19 @@ HyBarMeter::HyBarMeter(const HyUiPanelInit &panelInit, const HyUiPanelInit &barI
 	HyLabel::SetText(sUtf8Text);
 }
 
-void HyBarMeter::Setup(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit)
+void HyBarMeter::Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit)
 {
 	m_Bar.Setup(barInit);
 	HyLabel::Setup(panelInit);
 }
 
-void HyBarMeter::Setup(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit, const HyUiTextInit &textInit)
+void HyBarMeter::Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit)
 {
 	m_Bar.Setup(barInit);
 	HyLabel::Setup(panelInit, textInit);
 }
 
-void HyBarMeter::SetupBar(const HyUiPanelInit &barInit)
+void HyBarMeter::SetupBar(const HyPanelInit &barInit)
 {
 	m_Bar.Setup(barInit);
 	
@@ -275,7 +275,7 @@ void HyBarMeter::SetNumFormat(HyNumberFormat format)
 	AdjustProgress(0.0f);
 }
 
-HyUiPanelInit HyBarMeter::CloneBarPanelInit() const
+HyPanelInit HyBarMeter::CloneBarPanelInit() const
 {
 	return m_Bar.ClonePanelInit();
 }

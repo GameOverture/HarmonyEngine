@@ -350,7 +350,7 @@ PropertiesDelegate::PropertiesDelegate(PropertiesTreeView *pTableView, QObject *
 		QJsonObject panelObj = origValue.toJsonObject();
 
 		QUuid nodeUuid;
-		HyUiPanelInit init = DlgSetUiPanel::DeserializePanelInit(panelObj, nodeUuid);
+		HyPanelInit init = DlgSetUiPanel::DeserializePanelInit(panelObj, nodeUuid);
 
 		Project &projectRef = static_cast<PropertiesTreeModel *>(m_pTableView->model())->GetProjItem()->GetProject();
 		DlgSetUiPanel *pDlg = new DlgSetUiPanel(projectRef, "Setup Widget Panel", init, nodeUuid, pParent);

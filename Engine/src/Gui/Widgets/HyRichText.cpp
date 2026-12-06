@@ -23,7 +23,7 @@ HyRichLabel::HyRichLabel(HyEntity2d *pParent /*= nullptr*/) :
 {
 }
 
-HyRichLabel::HyRichLabel(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyRichLabel::HyRichLabel(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(panelInit, textInit, pParent),
 	m_vTextDimensions(0.0f)
 {

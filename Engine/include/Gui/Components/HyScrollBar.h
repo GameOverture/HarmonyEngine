@@ -56,7 +56,7 @@ class HyScrollBar : public HyEntity2d
 
 	HyOrientation				m_eOrientation;
 
-	uint32						m_uiDiameter;
+	float						m_fDiameter;
 	bool						m_bIsDragging;
 	glm::vec2					m_ptDragPos;
 
@@ -78,16 +78,16 @@ class HyScrollBar : public HyEntity2d
 	void *						m_pCallbackData;
 
 public:
-	HyScrollBar(HyOrientation eOrientation, uint32 uiDiameter, HyEntity2d *pParent);
-	HyScrollBar(HyOrientation eOrientation, const HyUiPanelInit &posBtnInit, const HyUiPanelInit &negBtnInit, const HyUiPanelInit &barInit, const HyUiPanelInit &handleInit, HyEntity2d *pParent);
+	HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d *pParent);
+	HyScrollBar(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit, HyEntity2d *pParent);
 	virtual ~HyScrollBar();
 
-	void Setup(HyOrientation eOrientation, uint32 uiDiameter);
-	void Setup(HyOrientation eOrientation, const HyUiPanelInit &posBtnInit, const HyUiPanelInit &negBtnInit, const HyUiPanelInit &barInit, const HyUiPanelInit &handleInit);
+	void Setup(HyOrientation eOrientation, float fDiameter);
+	void Setup(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit);
 
 	HyOrientation GetOrientation() const;
 
-	uint32 GetDiameter() const;
+	float GetDiameter() const;
 
 	float GetLineScrollAmt() const;
 	void SetLineScrollAmt(float fLineScrollAmt);

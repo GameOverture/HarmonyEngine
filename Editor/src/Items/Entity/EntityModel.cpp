@@ -1732,15 +1732,15 @@ QString EntityModel::DeserializeTextInitAsRuntimeCode(QUuid textItemUuid, HyMarg
 QString EntityModel::DeserializePanelInitAsRuntimeCode(QJsonObject panelInitObj) const
 {
 	if(panelInitObj.isEmpty())
-		return "HyUiPanelInit()";
+		return "HyPanelInit()";
 	
-	QString sSrc = "HyUiPanelInit(";
+	QString sSrc = "HyPanelInit(";
 
 	ItemType eType = HyGlobal::GetTypeFromString(panelInitObj["nodeType"].toString());
 	if(eType == ITEM_Entity)
-		sSrc += QString::number(panelInitObj["width"].toInt()) + ", " + QString::number(panelInitObj["height"].toInt());
+		sSrc += QString::number(panelInitObj["width"].toDouble(), 'f') + "f, " + QString::number(panelInitObj["height"].toDouble(), 'f') + "f";
 	else if(eType == ITEM_PrimNode)
-		sSrc += QString::number(panelInitObj["width"].toInt()) + ", " + QString::number(panelInitObj["height"].toInt()) + ", " + QString::number(panelInitObj["frameSize"].toInt()) + ", HyColor(" + QString::number(panelInitObj["panelColor"].toInt()) + "), HyColor(" + QString::number(panelInitObj["frameColor"].toInt()) + "), HyColor(" + QString::number(panelInitObj["tertiaryColor"].toInt()) + ")";
+		sSrc += QString::number(panelInitObj["width"].toDouble(), 'f') + "f, " + QString::number(panelInitObj["height"].toDouble(), 'f') + "f, " + QString::number(panelInitObj["strokeSize"].toDouble(), 'f') + "f, HyColor(" + QString::number(panelInitObj["panelColor"].toInt()) + "), HyColor(" + QString::number(panelInitObj["strokeColor"].toInt()) + "), HyColor(" + QString::number(panelInitObj["tertiaryColor"].toInt()) + ")";
 	else
 	{
 		QUuid panelUuid(panelInitObj["nodeUuid"].toString());

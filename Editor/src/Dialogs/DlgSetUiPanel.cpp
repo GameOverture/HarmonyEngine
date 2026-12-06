@@ -14,7 +14,7 @@
 
 #include <QColorDialog>
 
-DlgSetUiPanel::DlgSetUiPanel(Project &projectRef, QString sTitle, HyUiPanelInit &init, QUuid nodeUuid, QWidget *parent /*= nullptr*/) :
+DlgSetUiPanel::DlgSetUiPanel(Project &projectRef, QString sTitle, HyPanelInit &init, QUuid nodeUuid, QWidget *parent /*= nullptr*/) :
 	QDialog(parent),
 	m_ProjectRef(projectRef),
 	m_Init(init),
@@ -24,13 +24,8 @@ DlgSetUiPanel::DlgSetUiPanel(Project &projectRef, QString sTitle, HyUiPanelInit 
 	ui->setupUi(this);
 	setWindowTitle(sTitle);
 
-
-	ui->vsbBoundingVolumeSize->Init(SPINBOXTYPE_Double2d, static_cast<float>(-MAX_INT_RANGE), static_cast<float>(MAX_INT_RANGE));
-	connect(ui->vsbBoundingVolumeSize, SIGNAL(ValueChanged(QVariant)), this, SLOT(OnSizeChanged(QVariant)));
-	ui->vsbPrimSize->Init(SPINBOXTYPE_Double2d, static_cast<float>(-MAX_INT_RANGE), static_cast<float>(MAX_INT_RANGE));
-	connect(ui->vsbPrimSize, SIGNAL(ValueChanged(QVariant)), this, SLOT(OnSizeChanged(QVariant)));
-	ui->vsbNodeSize->Init(SPINBOXTYPE_Double2d, static_cast<float>(-MAX_INT_RANGE), static_cast<float>(MAX_INT_RANGE));
-	connect(ui->vsbNodeSize, SIGNAL(ValueChanged(QVariant)), this, SLOT(OnSizeChanged(QVariant)));
+	ui->vsbSpecifySize->Init(SPINBOXTYPE_Double2d, static_cast<float>(-MAX_INT_RANGE), static_cast<float>(MAX_INT_RANGE));
+	connect(ui->vsbSpecifySize, SIGNAL(ValueChanged(QVariant)), this, SLOT(OnSizeChanged(QVariant)));
 
 	if(m_Init.m_eNodeType == HYTYPE_Unknown)
 		m_Init.m_eNodeType = HYTYPE_Primitive;
@@ -44,7 +39,7 @@ DlgSetUiPanel::~DlgSetUiPanel()
 	delete ui;
 }
 
-HyUiPanelInit DlgSetUiPanel::GetPanelInit()
+HyPanelInit DlgSetUiPanel::GetPanelInit()
 {
 	return m_Init;
 }
@@ -54,31 +49,31 @@ QUuid DlgSetUiPanel::GetNodeUuid()
 	return m_NodeUuid;
 }
 
-/*static*/ QVariant DlgSetUiPanel::SerializePanelInit(const HyUiPanelInit &init, QUuid nodeUuid)
+/*static*/ QVariant DlgSetUiPanel::SerializePanelInit(const HyPanelInit &init, QUuid nodeUuid)
 {
 	QJsonObject serializedObj;
 	serializedObj.insert("nodeType", HyGlobal::ItemName(HyGlobal::ConvertHyType(init.m_eNodeType), false));
-	serializedObj.insert("width", QJsonValue(static_cast<qint64>(init.m_uiWidth)));
-	serializedObj.insert("height", QJsonValue(static_cast<qint64>(init.m_uiHeight)));
+	serializedObj.insert("width", QJsonValue(static_cast<double>(init.m_fWidth)));
+	serializedObj.insert("height", QJsonValue(static_cast<double>(init.m_fHeight)));
 	serializedObj.insert("nodeUuid", nodeUuid.toString(QUuid::WithoutBraces));
-	serializedObj.insert("frameSize", QJsonValue(static_cast<qint64>(init.m_uiFrameSize)));
+	serializedObj.insert("strokeSize", QJsonValue(static_cast<double>(init.m_fStrokeSize)));
 	serializedObj.insert("panelColor", QJsonValue(static_cast<qint64>(init.m_PanelColor.GetAsHexCode())));
-	serializedObj.insert("frameColor", QJsonValue(static_cast<qint64>(init.m_FrameColor.GetAsHexCode())));
+	serializedObj.insert("strokeColor", QJsonValue(static_cast<qint64>(init.m_StrokeColor.GetAsHexCode())));
 	serializedObj.insert("tertiaryColor", QJsonValue(static_cast<qint64>(init.m_TertiaryColor.GetAsHexCode())));
 
 	return QVariant(serializedObj);
 }
 
-/*static*/ HyUiPanelInit DlgSetUiPanel::DeserializePanelInit(const QJsonObject &serializedObj, QUuid &nodeUuidOut)
+/*static*/ HyPanelInit DlgSetUiPanel::DeserializePanelInit(const QJsonObject &serializedObj, QUuid &nodeUuidOut)
 {
-	HyUiPanelInit init;
+	HyPanelInit init;
 	init.m_eNodeType = HyGlobal::ConvertItemType(HyGlobal::GetTypeFromString(serializedObj["nodeType"].toString()));
-	init.m_uiWidth = serializedObj["width"].toInt();
-	init.m_uiHeight = serializedObj["height"].toInt();
+	init.m_fWidth = serializedObj["width"].toDouble();
+	init.m_fHeight = serializedObj["height"].toDouble();
 	init.m_NodePath.Clear();
-	init.m_uiFrameSize = serializedObj["frameSize"].toInt();
+	init.m_fStrokeSize = serializedObj["strokeSize"].toDouble();
 	init.m_PanelColor = serializedObj["panelColor"].toVariant().toUInt();
-	init.m_FrameColor = serializedObj["frameColor"].toVariant().toUInt();
+	init.m_StrokeColor = serializedObj["strokeColor"].toVariant().toUInt();
 	init.m_TertiaryColor = serializedObj["tertiaryColor"].toVariant().toUInt();
 
 	nodeUuidOut = QUuid(serializedObj["nodeUuid"].toString());
@@ -124,24 +119,24 @@ void DlgSetUiPanel::SyncWidgets()
 	else
 		ui->stackedWidget->setCurrentIndex(PAGE_Node);
 
-	QVariant size = QPointF(m_Init.m_uiWidth, m_Init.m_uiHeight);
-
-	if(ui->grpBoundingVolumeSetSize->isChecked())
-		ui->vsbBoundingVolumeSize->SetValue(size);
-	else
-		ui->vsbBoundingVolumeSize->SetValue(QPointF(0.0f, 0.0f));
-
-	ui->vsbPrimSize->SetValue(size);
-	ui->sbPrimFrame->setValue(static_cast<int>(m_Init.m_uiFrameSize));
+	QPointF size = QPointF(m_Init.m_fWidth, m_Init.m_fHeight);
+	ui->grpSpecifySize->setChecked(size.x() != 0.0f && size.y() != 0.0f);
+	ui->vsbSpecifySize->SetValue(size);
+	ui->sbPrimFrame->setValue(static_cast<int>(m_Init.m_fStrokeSize));
 
 	SetPrimColor(m_Init.m_PanelColor, ui->btnPanelColor, false);
-	SetPrimColor(m_Init.m_FrameColor, ui->btnFrameColor, false);
+	SetPrimColor(m_Init.m_StrokeColor, ui->btnFrameColor, false);
 	SetPrimColor(m_Init.m_TertiaryColor, ui->btnTertiaryColor, false);
 
-	if(ui->grpNodeSetSize->isChecked())
-		ui->vsbNodeSize->SetValue(size);
+	if(m_Init.IsDefaultColors())
+		ui->grpColors->setChecked(false);
 	else
-		ui->vsbNodeSize->SetValue(QPointF(0.0f, 0.0f));
+		ui->grpColors->setChecked(true);
+
+	if(ui->grpSpecifySize->isChecked())
+		ui->vsbSpecifySize->SetValue(size);
+	else
+		ui->vsbSpecifySize->SetValue(QPointF(0.0f, 0.0f));
 
 	ui->cmbNode->setCurrentIndex(ui->cmbNode->findData(m_NodeUuid));
 }
@@ -182,13 +177,31 @@ void DlgSetUiPanel::on_radNode_toggled(bool bChecked)
 
 void DlgSetUiPanel::OnSizeChanged(QVariant newSize)
 {
-	m_Init.m_uiWidth = newSize.toPointF().x();
-	m_Init.m_uiHeight = newSize.toPointF().y();
+	if(ui->grpSpecifySize->isChecked() == false)
+	{
+		m_Init.m_fWidth = 0.0f;
+		m_Init.m_fHeight = 0.0f;
+	}
+	else
+	{
+		m_Init.m_fWidth = newSize.toPointF().x();
+		m_Init.m_fHeight = newSize.toPointF().y();
+	}
+}
+
+void DlgSetUiPanel::on_grpColors_toggled(bool bChecked)
+{
+	if(ui->grpColors->isChecked() == false)
+	{
+		m_Init.m_PanelColor = SetPrimColor(HyColor::WidgetPanel, ui->btnPanelColor, false);
+		m_Init.m_StrokeColor = SetPrimColor(HyColor::WidgetStroke, ui->btnFrameColor, false);
+		m_Init.m_TertiaryColor = SetPrimColor(HyColor::WidgetTertiary, ui->btnTertiaryColor, false);
+	}
 }
 
 void DlgSetUiPanel::on_sbPrimFrame_valueChanged(int arg1)
 {
-	m_Init.m_uiFrameSize = ui->sbPrimFrame->value();
+	m_Init.m_fStrokeSize = ui->sbPrimFrame->value();
 }
 
 void DlgSetUiPanel::on_btnPanelColor_clicked()
@@ -198,7 +211,7 @@ void DlgSetUiPanel::on_btnPanelColor_clicked()
 
 void DlgSetUiPanel::on_btnFrameColor_clicked()
 {
-	m_Init.m_FrameColor = SetPrimColor(m_Init.m_FrameColor, ui->btnFrameColor, true);
+	m_Init.m_StrokeColor = SetPrimColor(m_Init.m_StrokeColor, ui->btnFrameColor, true);
 }
 
 void DlgSetUiPanel::on_btnTertiaryColor_clicked()

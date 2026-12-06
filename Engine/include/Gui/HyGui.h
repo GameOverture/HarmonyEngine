@@ -61,7 +61,7 @@ public:
 	HyPanel									panel;
 
 public:
-	HyGui(HyOrientation eRootLayoutDirection, const HyUiPanelInit &initRef, HyEntity2d *pParent = nullptr);
+	HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyEntity2d *pParent = nullptr);
 	virtual ~HyGui();
 
 	static bool IsModalActive();

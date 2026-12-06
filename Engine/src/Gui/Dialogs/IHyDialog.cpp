@@ -10,7 +10,7 @@
 #include "Afx/HyStdAfx.h"
 #include "Gui/Dialogs/IHyDialog.h"
 
-IHyDialog::IHyDialog(std::string sTitle, const HyUiPanelInit &panelInitRef, const HyUiPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef, uint32_t uiButtonFlags /*= (HYDLGFLAG_Ok | HYDLGFLAG_Cancel)*/, HyEntity2d *pParent /*= nullptr*/) :
+IHyDialog::IHyDialog(std::string sTitle, const HyPanelInit &panelInitRef, const HyPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef, uint32_t uiButtonFlags /*= (HYDLGFLAG_Ok | HYDLGFLAG_Cancel)*/, HyEntity2d *pParent /*= nullptr*/) :
 	HyGui(HYORIENT_Vertical, panelInitRef, pParent)
 {
 	HyButton *pNewBtn = nullptr;

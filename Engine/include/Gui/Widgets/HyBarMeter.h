@@ -45,15 +45,15 @@ protected:
 
 public:
 	HyBarMeter(HyEntity2d *pParent = nullptr);
-	HyBarMeter(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit, HyEntity2d *pParent = nullptr);
-	HyBarMeter(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, HyEntity2d *pParent = nullptr);
+	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
 	virtual ~HyBarMeter();
 
 	virtual void SetText(const std::string &sUtf8Text) override;
 
-	void Setup(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit);
-	void Setup(const HyUiPanelInit &panelInit, const HyUiPanelInit &barInit, const HyUiTextInit &textInit);
-	void SetupBar(const HyUiPanelInit &barInit);
+	void Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit);
+	void Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit);
+	void SetupBar(const HyPanelInit &barInit);
 
 	glm::vec2 GetBarOffset() const;
 	void SetBarOffset(const glm::ivec2 &barOffset);
@@ -84,7 +84,7 @@ public:
 	HyNumberFormat GetNumFormat() const;
 	void SetNumFormat(HyNumberFormat format);
 
-	HyUiPanelInit CloneBarPanelInit() const;
+	HyPanelInit CloneBarPanelInit() const;
 
 #ifdef HY_PLATFORM_GUI
 	void GuiOverrideBarNodeData(HyType eNodeType, HyJsonObj itemDataObj, bool bUseGuiOverrideName = true);

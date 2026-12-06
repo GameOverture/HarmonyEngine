@@ -44,7 +44,7 @@ HyTextField::HyTextField(HyEntity2d *pParent /*= nullptr*/) :
 	SetHoverCursor(HYMOUSECURSOR_IBeam);
 }
 
-HyTextField::HyTextField(const HyUiPanelInit &initRef, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyTextField::HyTextField(const HyPanelInit &initRef, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(initRef, textInit, pParent),
 	m_uiCursorIndex(0),
 	m_uiSelectionIndex(0),

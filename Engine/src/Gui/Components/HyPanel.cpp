@@ -15,116 +15,160 @@
 #include "Scene/Nodes/Loadables/Bodies/Drawables/Objects/HySpine2d.h"
 #include "Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyTexturedQuad2d.h"
 
-// Constructs a 'BoundingVolume' panel with 0 width/height
-HyUiPanelInit::HyUiPanelInit() :
+// Constructs a 'BoundingVolume' panel
+HyPanelInit::HyPanelInit(float fWidth, float fHeight) :
 	m_eNodeType(HYTYPE_Entity),
-	m_uiWidth(0),
-	m_uiHeight(0),
+	m_fWidth(fWidth),
+	m_fHeight(fHeight),
 	m_NodePath(),
-	m_uiFrameSize(0),
-	m_PanelColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_FrameColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_TertiaryColor(HyColor(0xDE, 0xAD, 0xBE))
+	m_fStrokeSize(0.0f),
+	m_PanelColor(HyColor::WidgetPanel),
+	m_StrokeColor(HyColor::WidgetStroke),
+	m_TertiaryColor(HyColor::WidgetTertiary)
 {
 }
 
-// Constructs a 'BoundingVolume' panel
-HyUiPanelInit::HyUiPanelInit(uint32 uiWidth, uint32 uiHeight) :
+// Constructs a 'BoundingVolume' panel with 0 width/height
+HyPanelInit::HyPanelInit() :
 	m_eNodeType(HYTYPE_Entity),
-	m_uiWidth(uiWidth),
-	m_uiHeight(uiHeight),
+	m_fWidth(0.0f),
+	m_fHeight(0.0f),
 	m_NodePath(),
-	m_uiFrameSize(0),
-	m_PanelColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_FrameColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_TertiaryColor(HyColor(0xDE, 0xAD, 0xBE))
+	m_fStrokeSize(0.0f),
+	m_PanelColor(HyColor::WidgetPanel),
+	m_StrokeColor(HyColor::WidgetStroke),
+	m_TertiaryColor(HyColor::WidgetTertiary)
 {
 }
 
 // Constructs a 'NodeItem' panel
-HyUiPanelInit::HyUiPanelInit(HyType eNodeType, const HyNodePath &nodePath) :
+HyPanelInit::HyPanelInit(HyType eNodeType, const HyNodePath &nodePath) :
 	m_eNodeType(eNodeType),
-	m_uiWidth(0),
-	m_uiHeight(0),
+	m_fWidth(0.0f),
+	m_fHeight(0.0f),
 	m_NodePath(nodePath),
-	m_uiFrameSize(0),
-	m_PanelColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_FrameColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_TertiaryColor(HyColor(0xDE, 0xAD, 0xBE))
+	m_fStrokeSize(0.0f),
+	m_PanelColor(HyColor::WidgetPanel),
+	m_StrokeColor(HyColor::WidgetStroke),
+	m_TertiaryColor(HyColor::WidgetTertiary)
 {
-	HyAssert(m_eNodeType != HYTYPE_Entity && m_eNodeType != HYTYPE_Primitive, "HyUiPanelInit::HyUiPanelInit(eNodeType, nodePath) 'NodeItem' panels cannot be of type 'Entity'");
+	HyAssert(m_eNodeType != HYTYPE_Entity && m_eNodeType != HYTYPE_Primitive, "HyPanelInit::HyPanelInit(eNodeType, nodePath) 'NodeItem' panels cannot be of type 'Entity'");
 }
 
-HyUiPanelInit::HyUiPanelInit(HyType eNodeType, const HyNodePath &nodePath, uint32 uiWidth, uint32 uiHeight) :
+// Constructs a 'NodeItem' panel with specified size
+HyPanelInit::HyPanelInit(HyType eNodeType, const HyNodePath &nodePath, float fWidth, float fHeight) :
 	m_eNodeType(eNodeType),
-	m_uiWidth(uiWidth),
-	m_uiHeight(uiHeight),
+	m_fWidth(fWidth),
+	m_fHeight(fHeight),
 	m_NodePath(nodePath),
-	m_uiFrameSize(0),
-	m_PanelColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_FrameColor(HyColor(0xDE, 0xAD, 0xBE)),
-	m_TertiaryColor(HyColor(0xDE, 0xAD, 0xBE))
+	m_fStrokeSize(0.0f),
+	m_PanelColor(HyColor::WidgetPanel),
+	m_StrokeColor(HyColor::WidgetStroke),
+	m_TertiaryColor(HyColor::WidgetTertiary)
 {
-	HyAssert(m_eNodeType != HYTYPE_Entity && m_eNodeType != HYTYPE_Primitive, "HyPanelInit::HyUiPanelInit(eNodeType, nodePath, uint32 uiWidth, uint32 uiHeight) 'NodeItem' panels cannot be of type 'Entity'");
+	HyAssert(m_eNodeType != HYTYPE_Entity && m_eNodeType != HYTYPE_Primitive, "HyPanelInit::HyPanelInit(eNodeType, nodePath, uint32 uiWidth, uint32 uiHeight) 'NodeItem' panels cannot be of type 'Entity'");
 }
 
-// Constructs an 'Primitive' panel. Default HyColor values of 0xDEADBE will be set to a default color determined by the widget
-HyUiPanelInit::HyUiPanelInit(uint32 uiWidth, uint32 uiHeight, uint32 uiFrameSize, HyColor panelColor /*= HyColor(0xDE,0xAD,0xBE)*/, HyColor frameColor /*= HyColor(0xDE,0xAD,0xBE)*/, HyColor tertiaryColor /*= HyColor(0xDE,0xAD,0xBE)*/) :
+// Constructs an 'Primitive' panel.
+HyPanelInit::HyPanelInit(float fWidth, float fHeight, float fStrokeSize) :
 	m_eNodeType(HYTYPE_Primitive),
-	m_uiWidth(uiWidth),
-	m_uiHeight(uiHeight),
+	m_fWidth(fWidth),
+	m_fHeight(fHeight),
 	m_NodePath(),
-	m_uiFrameSize(uiFrameSize),
+	m_fStrokeSize(fStrokeSize),
+	m_PanelColor(HyColor::WidgetPanel),
+	m_StrokeColor(HyColor::WidgetStroke),
+	m_TertiaryColor(HyColor::WidgetTertiary)
+{
+}
+
+// Constructs an 'Primitive' panel.
+HyPanelInit::HyPanelInit(float fWidth, float fHeight, float fStrokeSize, HyColor panelColor, HyColor strokeColor, HyColor tertiaryColor) :
+	m_eNodeType(HYTYPE_Primitive),
+	m_fWidth(fWidth),
+	m_fHeight(fHeight),
+	m_NodePath(),
+	m_fStrokeSize(fStrokeSize),
 	m_PanelColor(panelColor),
-	m_FrameColor(frameColor),
+	m_StrokeColor(strokeColor),
 	m_TertiaryColor(tertiaryColor)
 { }
 
-// Constructs an 'Primitive' panel as the specified default widget. Default HyColor values of 0xDEADBE will be set to a default color determined by the widget
-HyUiPanelInit::HyUiPanelInit(HyWidgetType eWidgetType, HyColor panelColor /*= HyColor(0xDE,0xAD,0xBE)*/, HyColor frameColor /*= HyColor(0xDE,0xAD,0xBE)*/, HyColor tertiaryColor /*= HyColor(0xDE,0xAD,0xBE)*/) :
+// Constructs an 'Primitive' panel using default widget sizing and colors.
+HyPanelInit::HyPanelInit(HyWidgetType eWidgetDefaults) : 
 	m_eNodeType(HYTYPE_Primitive),
+	m_fWidth(0.0f),
+	m_fHeight(0.0f),
 	m_NodePath(),
+	m_fStrokeSize(0.0f),
+	m_PanelColor(HyColor::WidgetPanel),
+	m_StrokeColor(HyColor::WidgetStroke),
+	m_TertiaryColor(HyColor::WidgetTertiary)
+{
+	SetWidgetDefaultSizes(eWidgetDefaults);
+}
+
+// Constructs an 'Primitive' panel using default widget sizing.
+HyPanelInit::HyPanelInit(HyWidgetType eWidgetDefaults, HyColor panelColor, HyColor strokeColor, HyColor tertiaryColor) :
+	m_eNodeType(HYTYPE_Primitive),
+	m_fWidth(0.0f),
+	m_fHeight(0.0f),
+	m_NodePath(),
+	m_fStrokeSize(0.0f),
 	m_PanelColor(panelColor),
-	m_FrameColor(frameColor),
+	m_StrokeColor(strokeColor),
 	m_TertiaryColor(tertiaryColor)
 {
-	switch(eWidgetType)
+	SetWidgetDefaultSizes(eWidgetDefaults);
+}
+
+void HyPanelInit::SetWidgetDefaultSizes(HyWidgetType eWidgetDefaults)
+{
+	switch(eWidgetDefaults)
 	{
 	case HYWIDGET_Label:
 	case HYWIDGET_RackMeter:
 	case HYWIDGET_BarMeter:
-		m_uiWidth = 150;
-		m_uiHeight = 25;
-		m_uiFrameSize = 1;
+		m_fWidth = 150.0f;
+		m_fHeight = 25.0f;
+		m_fStrokeSize = 1.0f;
 		break;
 	case HYWIDGET_Button:
-		m_uiWidth = 100;
-		m_uiHeight = 25;
-		m_uiFrameSize = 1;
+		m_fWidth = 100.0f;
+		m_fHeight = 25.0f;
+		m_fStrokeSize = 1.0f;
 		break;
 	case HYWIDGET_CheckBox:
 	case HYWIDGET_RadioButton:
-		m_uiWidth = 15;
-		m_uiHeight = 15;
-		m_uiFrameSize = 1;
+		m_fWidth = 15.0f;
+		m_fHeight = 15.0f;
+		m_fStrokeSize = 1.0f;
 		break;
 	case HYWIDGET_Slider:
 	case HYWIDGET_ComboBox:
-		m_uiWidth = 100;
-		m_uiHeight = 25;
-		m_uiFrameSize = 1;
+		m_fWidth = 100.0f;
+		m_fHeight = 25.0f;
+		m_fStrokeSize = 1.0f;
 		break;
 	case HYWIDGET_TextField:
-		m_uiWidth = 150;
-		m_uiHeight = 25;
-		m_uiFrameSize = 1;
+		m_fWidth = 150.0f;
+		m_fHeight = 25.0f;
+		m_fStrokeSize = 1.0f;
 		break;
 	case HYWIDGET_RichText:
-		m_uiWidth = 300;
-		m_uiHeight = 200;
-		m_uiFrameSize = 1;
+		m_fWidth = 300.0f;
+		m_fHeight = 200.0f;
+		m_fStrokeSize = 1.0f;
+		break;
+	default:
+		HyError("HyPanelInit::SetWidgetDefaultSizes() - Unhandled eWidgetDefaults: " << eWidgetDefaults);
 		break;
 	}
+}
+
+bool HyPanelInit::IsDefaultColors() const
+{
+	return (m_PanelColor == HyColor::WidgetPanel && m_StrokeColor == HyColor::WidgetStroke && m_TertiaryColor == HyColor::WidgetTertiary);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -139,7 +183,7 @@ HyPanel::HyPanel(HyEntity2d *pParent) :
 	HyAssert(m_pParent != nullptr, "HyPanel::HyPanel 'm_pParent' cannot be null");
 }
 
-HyPanel::HyPanel(const HyUiPanelInit &initRef, HyEntity2d *pParent) :
+HyPanel::HyPanel(const HyPanelInit &initRef, HyEntity2d *pParent) :
 	m_pParent(pParent),
 	m_eNodeType(HYTYPE_Unknown),
 	m_Size(0.0f, 0.0f),
@@ -155,7 +199,7 @@ HyPanel::~HyPanel()
 	DeleteData();
 }
 
-void HyPanel::Setup(const HyUiPanelInit &initRef)
+void HyPanel::Setup(const HyPanelInit &initRef)
 {
 	DeleteData(); // Delete any previous data
 
@@ -187,16 +231,16 @@ void HyPanel::Setup(const HyUiPanelInit &initRef)
 		m_pParent->ChildPrepend(*m_pNode);
 
 		PrimMade *pPrimMade = static_cast<PrimMade *>(m_pNode);
-		// If a PrimPart's color's RGBA is 0xDEADBEEF, then reassign it to a default color
-		if(pPrimMade->m_PanelColor == HyColor::_InternalUse)
-			pPrimMade->m_PanelColor = HyColor::PanelWidget;
-		if(pPrimMade->m_FrameColor == HyColor::_InternalUse)
-			pPrimMade->m_FrameColor = HyColor::FrameWidget;
-		if(pPrimMade->m_TertiaryColor == HyColor::_InternalUse)
-			pPrimMade->m_TertiaryColor = HyColor::Orange;
+		//// If a PrimPart's color's RGBA is _InternalUse, then reassign it to a default color
+		//if(pPrimMade->m_PanelColor == HyColor::_InternalUse)
+		//	pPrimMade->m_PanelColor = HyColor::WidgetPanel;
+		//if(pPrimMade->m_StrokeColor == HyColor::_InternalUse)
+		//	pPrimMade->m_StrokeColor = HyColor::WidgetStroke;
+		//if(pPrimMade->m_TertiaryColor == HyColor::_InternalUse)
+		//	pPrimMade->m_TertiaryColor = HyColor::WidgetTertiary;
 
 		pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor);
-		pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor);
+		pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor);
 		pPrimMade->SetLayerColor(PRIMLAYER_Highlight, pPrimMade->m_TertiaryColor);
 		pPrimMade->pos.Set(m_ptPosition);
 		SetState(HYPANELSTATE_Idle);
@@ -207,7 +251,7 @@ void HyPanel::Setup(const HyUiPanelInit &initRef)
 		break;
 	}
 
-	SetSize(static_cast<float>(initRef.m_uiWidth), static_cast<float>(initRef.m_uiHeight));
+	SetSize(initRef.m_fWidth, initRef.m_fHeight);
 }
 
 float HyPanel::GetWidth(float fPercent /*= 1.0f*/) const
@@ -342,32 +386,32 @@ bool HyPanel::SetState(uint32 uiWidgetState)
 		{
 		case HYPANELSTATE_Idle:
 			pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor);
-			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor);
+			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor);
 			pPrimMade->SetLayerVisible(PRIMLAYER_Highlight, false);
 			break;
 		case HYPANELSTATE_Down:
 			pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor.Darken());
-			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor);
+			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor);
 			pPrimMade->SetLayerVisible(PRIMLAYER_Highlight, false);
 			break;
 		case HYPANELSTATE_Hover:
 			pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor.Lighten());
-			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor);
+			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor);
 			pPrimMade->SetLayerVisible(PRIMLAYER_Highlight, false);
 			break;
 		case HYPANELSTATE_Highlighted:
 			pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor);
-			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor.Lighten());
+			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor.Lighten());
 			pPrimMade->SetLayerVisible(PRIMLAYER_Highlight, true);
 			break;
 		case HYPANELSTATE_HighlightedDown:
 			pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor.Darken());
-			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor.Lighten());
+			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor.Lighten());
 			pPrimMade->SetLayerVisible(PRIMLAYER_Highlight, true);
 			break;
 		case HYPANELSTATE_HighlightedHover:
 			pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor.Lighten());
-			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_FrameColor.Lighten());
+			pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor.Lighten());
 			pPrimMade->SetLayerVisible(PRIMLAYER_Highlight, true);
 			break;
 
@@ -458,7 +502,7 @@ bool HyPanel::IsPrimForPanel() const
 uint32 HyPanel::GetFrameStrokeSize() const
 {
 	if(IsPrimForPanel())
-		return static_cast<PrimMade *>(m_pNode)->m_uiFrameSize;
+		return static_cast<PrimMade *>(m_pNode)->m_fStrokeSize;
 	else
 		return 0;
 }
@@ -468,15 +512,15 @@ HyColor HyPanel::GetPanelColor() const
 	if(IsPrimForPanel())
 		return static_cast<PrimMade *>(m_pNode)->m_PanelColor;
 	else
-		return HyColor::Black;
+		return HyColor::WidgetPanel;
 }
 
-HyColor HyPanel::GetFrameColor() const
+HyColor HyPanel::GetStrokeColor() const
 {
 	if(IsPrimForPanel())
-		return static_cast<PrimMade *>(m_pNode)->m_FrameColor;
+		return static_cast<PrimMade *>(m_pNode)->m_StrokeColor;
 	else
-		return HyColor::Black;
+		return HyColor::WidgetStroke;
 }
 
 HyColor HyPanel::GetTertiaryColor() const
@@ -484,7 +528,25 @@ HyColor HyPanel::GetTertiaryColor() const
 	if(IsPrimForPanel())
 		return static_cast<PrimMade *>(m_pNode)->m_TertiaryColor;
 	else
-		return HyColor::Black;
+		return HyColor::WidgetTertiary;
+}
+
+bool HyPanel::SetPrimColors(HyColor panelColor, HyColor strokeColor, HyColor tertiaryColor)
+{
+	if(IsPrimForPanel())
+	{
+		PrimMade *pPrimMade = static_cast<PrimMade *>(m_pNode);
+		pPrimMade->m_PanelColor = panelColor;
+		pPrimMade->m_StrokeColor = strokeColor;
+		pPrimMade->m_TertiaryColor = tertiaryColor;
+		pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor);
+		pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor);
+		pPrimMade->SetLayerColor(PRIMLAYER_Highlight, pPrimMade->m_TertiaryColor);
+
+		return true;
+	}
+
+	return false;
 }
 
 IHyBody2d *HyPanel::GetPanelNode() const
@@ -508,9 +570,9 @@ IHyBody2d *HyPanel::GetPanelNode() const
 	return nullptr;
 }
 
-HyUiPanelInit HyPanel::ClonePanelInit() const
+HyPanelInit HyPanel::ClonePanelInit() const
 {
-	HyUiPanelInit init = {};
+	HyPanelInit init = {};
 	if(m_eNodeType == HYTYPE_Entity)
 		init.m_eNodeType = HYTYPE_Entity;
 	else if(IsItemForPanel())
@@ -523,15 +585,15 @@ HyUiPanelInit HyPanel::ClonePanelInit() const
 		PrimMade *pPrimMade = static_cast<PrimMade *>(m_pNode);
 
 		init.m_eNodeType = HYTYPE_Primitive;
-		init.m_uiFrameSize = pPrimMade->m_uiFrameSize;
+		init.m_fStrokeSize = pPrimMade->m_fStrokeSize;
 		init.m_PanelColor = pPrimMade->m_PanelColor;
-		init.m_FrameColor = pPrimMade->m_FrameColor;
+		init.m_StrokeColor = pPrimMade->m_StrokeColor;
 		init.m_TertiaryColor = pPrimMade->m_TertiaryColor;
 	}
 
 	glm::vec2 vSize = GetSize();
-	init.m_uiWidth = static_cast<uint32>(vSize.x);
-	init.m_uiHeight = static_cast<uint32>(vSize.y);
+	init.m_fWidth = vSize.x;
+	init.m_fHeight = vSize.y;
 
 	return init;
 }
@@ -592,19 +654,19 @@ void HyPanel::ConstructPrimitives()
 		return;
 	}
 
-	if(pPrimMade->m_uiFrameSize > 0)
+	if(pPrimMade->m_fStrokeSize > 0.0f)
 		pPrimMade->SetAsBox(PRIMLAYER_Frame, fWidth, fHeight, 0.0f);
 	else
 		pPrimMade->SetAsNothing(PRIMLAYER_Frame);
 	
-	float fHighlightThickness = std::max(1.0f, static_cast<float>(pPrimMade->m_uiFrameSize) * 0.25f);
-	HyRect frameRect(fWidth - (pPrimMade->m_uiFrameSize * 2.0f),
-					 fHeight - (pPrimMade->m_uiFrameSize * 2.0f));
+	float fHighlightThickness = std::max(1.0f, pPrimMade->m_fStrokeSize * 0.25f);
+	HyRect frameRect(fWidth - (pPrimMade->m_fStrokeSize * 2.0f),
+					 fHeight - (pPrimMade->m_fStrokeSize * 2.0f));
 	pPrimMade->SetAsBox(PRIMLAYER_Highlight, frameRect, fHighlightThickness);
 		
 
-	HyRect bodyRect(fWidth - (pPrimMade->m_uiFrameSize * 2.0f),
-					fHeight - (pPrimMade->m_uiFrameSize * 2.0f));
+	HyRect bodyRect(fWidth - (pPrimMade->m_fStrokeSize * 2.0f),
+					fHeight - (pPrimMade->m_fStrokeSize * 2.0f));
 	pPrimMade->SetAsBox(PRIMLAYER_Body, bodyRect, 0.0f);
 }
 

@@ -29,7 +29,7 @@ HySlider::HySlider(HyEntity2d *pParent /*= nullptr*/) :
 	RegisterAssembleEntity();
 }
 
-HySlider::HySlider(HyOrientation eOrien, const HyUiPanelInit &barInitRef, const HyUiPanelInit &handleInitRef, HyEntity2d *pParent /*= nullptr*/) :
+HySlider::HySlider(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef, HyEntity2d *pParent /*= nullptr*/) :
 	IHyWidget(pParent),
 	m_fBarSize(0.0f),
 	m_fBarThickness(0.0f),
@@ -51,22 +51,22 @@ HySlider::HySlider(HyOrientation eOrien, const HyUiPanelInit &barInitRef, const 
 {
 }
 
-void HySlider::Setup(HyOrientation eOrien, const HyUiPanelInit &barInitRef, const HyUiPanelInit &handleInitRef)
+void HySlider::Setup(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef)
 {
 	SetOrientation(eOrien);
 	if(eOrien == HYORIENT_Horizontal)
 	{
-		m_fBarSize = static_cast<float>(barInitRef.m_uiWidth);
-		m_fBarThickness = static_cast<float>(barInitRef.m_uiHeight);
-		m_fHandleSize = static_cast<float>(handleInitRef.m_uiHeight);
-		m_fHandleThickness = static_cast<float>(handleInitRef.m_uiWidth);
+		m_fBarSize = barInitRef.m_fWidth;
+		m_fBarThickness = barInitRef.m_fHeight;
+		m_fHandleSize = handleInitRef.m_fHeight;
+		m_fHandleThickness = handleInitRef.m_fWidth;
 	}
 	else
 	{
-		m_fBarSize = static_cast<float>(barInitRef.m_uiHeight);
-		m_fBarThickness = static_cast<float>(barInitRef.m_uiWidth);
-		m_fHandleSize = static_cast<float>(handleInitRef.m_uiWidth);
-		m_fHandleThickness = static_cast<float>(handleInitRef.m_uiHeight);
+		m_fBarSize = barInitRef.m_fHeight;
+		m_fBarThickness = barInitRef.m_fWidth;
+		m_fHandleSize = handleInitRef.m_fWidth;
+		m_fHandleThickness = handleInitRef.m_fHeight;
 	}
 
 	bar.Setup(barInitRef);

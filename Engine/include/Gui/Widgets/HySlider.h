@@ -60,10 +60,10 @@ public:
 
 public:
 	HySlider(HyEntity2d *pParent = nullptr);
-	HySlider(HyOrientation eOrien, const HyUiPanelInit &barInitRef, const HyUiPanelInit &handleInitRef, HyEntity2d *pParent = nullptr);
+	HySlider(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef, HyEntity2d *pParent = nullptr);
 	virtual ~HySlider();
 
-	void Setup(HyOrientation eOrien, const HyUiPanelInit &barInitRef, const HyUiPanelInit &handleInitRef);
+	void Setup(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef);
 
 	int64 GetNumTicks() const;
 	int64 GetValue() const;

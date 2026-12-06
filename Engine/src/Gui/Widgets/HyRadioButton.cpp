@@ -20,7 +20,7 @@ HyRadioButton::HyRadioButton(HyEntity2d *pParent /*= nullptr*/) :
 	SetAsSideBySide();
 }
 
-HyRadioButton::HyRadioButton(const HyUiPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/) :
+HyRadioButton::HyRadioButton(const HyPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, pParent),
 	m_CheckCircle(this),
 	m_fpOnCheckedChanged(nullptr)
@@ -29,7 +29,7 @@ HyRadioButton::HyRadioButton(const HyUiPanelInit &panelInit, HyEntity2d *pParent
 	SetAsSideBySide();
 }
 
-HyRadioButton::HyRadioButton(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyRadioButton::HyRadioButton(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, textInit, pParent),
 	m_CheckCircle(this),
 	m_fpOnCheckedChanged(nullptr)

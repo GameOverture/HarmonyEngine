@@ -27,7 +27,7 @@ HyRackMeter::HyRackMeter(HyEntity2d *pParent /*= nullptr*/) :
 	SetMonospacedDigits(true);
 }
 
-HyRackMeter::HyRackMeter(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyRackMeter::HyRackMeter(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(panelInit, textInit, pParent),
 	m_iCurValue(0),
 	m_iPrevValue(0),

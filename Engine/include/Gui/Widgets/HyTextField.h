@@ -41,7 +41,7 @@ protected:
 
 public:
 	HyTextField(HyEntity2d *pParent = nullptr);
-	HyTextField(const HyUiPanelInit &initRef, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyTextField(const HyPanelInit &initRef, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
 	virtual ~HyTextField();
 
 	virtual void SetText(const std::string &sUtf8Text) override;

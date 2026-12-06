@@ -10,7 +10,7 @@
 #include "Afx/HyStdAfx.h"
 #include "Gui/Dialogs/HyRadioDialog.h"
 
-HyRadioDialog::HyRadioDialog(std::string sTitle, std::vector<std::string> sRadioList, const HyUiPanelInit &panelInitRef, const HyUiPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef, HyEntity2d *pParent /*= nullptr*/) :
+HyRadioDialog::HyRadioDialog(std::string sTitle, std::vector<std::string> sRadioList, const HyPanelInit &panelInitRef, const HyPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef, HyEntity2d *pParent /*= nullptr*/) :
 	IHyDialog(sTitle, panelInitRef, buttonPanelInitRef, buttonTextInitRef, HYDLGFLAG_Ok | HYDLGFLAG_Cancel, pParent),
 	m_ButtonPanelInit(buttonPanelInitRef),
 	m_ButtonTextInitRef(buttonTextInitRef)
@@ -43,7 +43,7 @@ void HyRadioDialog::SetRadioList(std::vector<std::string> sRadioList)
 	InsertButtonList();
 }
 
-void HyRadioDialog::SetRadioList(std::vector<std::string> sRadioList, const HyUiPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef)
+void HyRadioDialog::SetRadioList(std::vector<std::string> sRadioList, const HyPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef)
 {
 	m_ButtonPanelInit = buttonPanelInitRef;
 	m_ButtonTextInitRef = buttonTextInitRef;

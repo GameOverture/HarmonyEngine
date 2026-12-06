@@ -14,7 +14,7 @@
 HyComboBox::HyComboBox(HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(pParent),
 	m_Shape(this),
-	m_SubBtnPanel(HyUiPanelInit(), this),
+	m_SubBtnPanel(HyPanelInit(), this),
 	m_fSubBtnSpacing(5.0f),
 	m_fElapsedExpandedTime(0.0f),
 	m_fExpandedTimeout(0.0f),
@@ -23,10 +23,10 @@ HyComboBox::HyComboBox(HyEntity2d *pParent /*= nullptr*/) :
 	SetButtonClickedCallback([this](HyButton *pThis) { ToggleExpanded(); });
 }
 
-HyComboBox::HyComboBox(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyComboBox::HyComboBox(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, textInit, pParent),
 	m_Shape(this),
-	m_SubBtnPanel(HyUiPanelInit(),this),
+	m_SubBtnPanel(HyPanelInit(),this),
 	m_fSubBtnSpacing(5.0f),
 	m_fElapsedExpandedTime(0.0f),
 	m_fExpandedTimeout(0.0f),
@@ -40,7 +40,7 @@ HyComboBox::HyComboBox(const HyUiPanelInit &panelInit, const HyUiTextInit &textI
 	ClearSubButtons();
 }
 
-uint32 HyComboBox::InsertSubButton(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath /*= HyNodePath()*/)
+uint32 HyComboBox::InsertSubButton(const HyPanelInit &panelInit, const HyUiTextInit &textInit, std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath /*= HyNodePath()*/)
 {
 	HyButton *pNewBtn = HY_NEW HyButton(panelInit, textInit, this);
 	pNewBtn->SetButtonClickedCallback(fpCallBack, audioNodePath);
@@ -92,7 +92,7 @@ void HyComboBox::ClearSubButtons()
 	m_SubBtnEnabledMap.clear();
 }
 
-void HyComboBox::SetExpandPanel(const HyUiPanelInit &panelInit, HyOrientation eOrientation, bool bPositiveDirection, bool bAnimate)
+void HyComboBox::SetExpandPanel(const HyPanelInit &panelInit, HyOrientation eOrientation, bool bPositiveDirection, bool bAnimate)
 {
 	m_SubBtnPanel.Setup(panelInit);
 

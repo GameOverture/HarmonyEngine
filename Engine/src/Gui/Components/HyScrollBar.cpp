@@ -126,10 +126,10 @@
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // HyScrollBar class
-HyScrollBar::HyScrollBar(HyOrientation eOrientation, uint32 uiDiameter, HyEntity2d *pParent) :
+HyScrollBar::HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d *pParent) :
 	HyEntity2d(pParent),
 	m_eOrientation(eOrientation),
-	m_uiDiameter(0),
+	m_fDiameter(0.0f),
 	m_bIsDragging(false),
 	m_BarPanel(this),
 	m_HandlePanel(this),
@@ -141,13 +141,13 @@ HyScrollBar::HyScrollBar(HyOrientation eOrientation, uint32 uiDiameter, HyEntity
 	m_fpCallback(nullptr),
 	m_pCallbackData(nullptr)
 {
-	Setup(eOrientation, uiDiameter);
+	Setup(eOrientation, fDiameter);
 }
 
-HyScrollBar::HyScrollBar(HyOrientation eOrientation, const HyUiPanelInit &posBtnInit, const HyUiPanelInit &negBtnInit, const HyUiPanelInit &barInit, const HyUiPanelInit &handleInit, HyEntity2d *pParent) :
+HyScrollBar::HyScrollBar(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit, HyEntity2d *pParent) :
 	HyEntity2d(pParent),
 	m_eOrientation(eOrientation),
-	m_uiDiameter(0),
+	m_fDiameter(0.0f),
 	m_bIsDragging(false),
 	m_BarPanel(this),
 	m_HandlePanel(this),
@@ -166,24 +166,24 @@ HyScrollBar::HyScrollBar(HyOrientation eOrientation, const HyUiPanelInit &posBtn
 {
 }
 
-void HyScrollBar::Setup(HyOrientation eOrientation, uint32 uiDiameter)
+void HyScrollBar::Setup(HyOrientation eOrientation, float fDiameter)
 {
 	if(eOrientation == HYORIENT_Horizontal)
-		Setup(eOrientation, HyUiPanelInit(uiDiameter, uiDiameter, 0), HyUiPanelInit(uiDiameter, uiDiameter, 0), HyUiPanelInit(uiDiameter * 2, uiDiameter, 0), HyUiPanelInit(static_cast<uint32_t>(uiDiameter * 0.9f), uiDiameter, 0));
+		Setup(eOrientation, HyPanelInit(fDiameter, fDiameter, 0.0f), HyPanelInit(fDiameter, fDiameter, 0.0f), HyPanelInit(fDiameter * 2, fDiameter, 0.0f), HyPanelInit(fDiameter * 0.9f, fDiameter, 0.0f));
 	else
-		Setup(eOrientation, HyUiPanelInit(uiDiameter, uiDiameter, 0), HyUiPanelInit(uiDiameter, uiDiameter, 0), HyUiPanelInit(uiDiameter, uiDiameter * 2, 0), HyUiPanelInit(uiDiameter, static_cast<uint32_t>(uiDiameter * 0.9f), 0));
+		Setup(eOrientation, HyPanelInit(fDiameter, fDiameter, 0.0f), HyPanelInit(fDiameter, fDiameter, 0.0f), HyPanelInit(fDiameter, fDiameter * 2, 0.0f), HyPanelInit(fDiameter, fDiameter * 0.9f, 0.0f));
 }
 
-void HyScrollBar::Setup(HyOrientation eOrientation, const HyUiPanelInit &posBtnInit, const HyUiPanelInit &negBtnInit, const HyUiPanelInit &barInit, const HyUiPanelInit &handleInit)
+void HyScrollBar::Setup(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit)
 {
 	m_eOrientation = eOrientation;
 	if(m_eOrientation == HYORIENT_Vertical)
 	{
-		m_uiDiameter = posBtnInit.m_uiWidth;
+		m_fDiameter = posBtnInit.m_fWidth;
 	}
 	else
 	{
-		m_uiDiameter = posBtnInit.m_uiHeight;
+		m_fDiameter = posBtnInit.m_fHeight;
 	}
 	m_bIsDragging = false;
 	HySetVec(m_ptDragPos, 0.0f, 0.0f);
@@ -215,9 +215,9 @@ HyOrientation HyScrollBar::GetOrientation() const
 	return m_eOrientation;
 }
 
-uint32 HyScrollBar::GetDiameter() const
+float HyScrollBar::GetDiameter() const
 {
-	return m_uiDiameter;
+	return m_fDiameter;
 }
 
 float HyScrollBar::GetLineScrollAmt() const
@@ -342,18 +342,18 @@ void HyScrollBar::ScrollTo(float fPos)
 		if(m_PosBtn.panel.IsPrimForPanel() && m_PosBtn.panel.GetPanelNode())
 		{
 			glm::vec2 ptDownArrow[3];
-			HySetVec(ptDownArrow[0], m_uiDiameter * 0.2f, m_uiDiameter * 0.8f);
-			HySetVec(ptDownArrow[1], m_uiDiameter * 0.5f, m_uiDiameter * 0.2f);
-			HySetVec(ptDownArrow[2], m_uiDiameter * 0.8f, m_uiDiameter * 0.8f);
+			HySetVec(ptDownArrow[0], m_fDiameter * 0.2f, m_fDiameter * 0.8f);
+			HySetVec(ptDownArrow[1], m_fDiameter * 0.5f, m_fDiameter * 0.2f);
+			HySetVec(ptDownArrow[2], m_fDiameter * 0.8f, m_fDiameter * 0.8f);
 			static_cast<HyPrimitive2d *>(m_PosBtn.panel.GetPanelNode())->SetAsPolygon(HyPanel::PRIMLAYER_EXTRA_START, ptDownArrow, 3, 0.0f);
 		}
 		
 		if(m_NegBtn.panel.IsPrimForPanel() && m_NegBtn.panel.GetPanelNode())
 		{
 			glm::vec2 ptUpArrow[3];
-			HySetVec(ptUpArrow[0], m_uiDiameter * 0.2f, m_uiDiameter * 0.2f);
-			HySetVec(ptUpArrow[1], m_uiDiameter * 0.5f, m_uiDiameter * 0.8f);
-			HySetVec(ptUpArrow[2], m_uiDiameter * 0.8f, m_uiDiameter * 0.2f);
+			HySetVec(ptUpArrow[0], m_fDiameter * 0.2f, m_fDiameter * 0.2f);
+			HySetVec(ptUpArrow[1], m_fDiameter * 0.5f, m_fDiameter * 0.8f);
+			HySetVec(ptUpArrow[2], m_fDiameter * 0.8f, m_fDiameter * 0.2f);
 			static_cast<HyPrimitive2d *>(m_NegBtn.panel.GetPanelNode())->SetAsPolygon(HyPanel::PRIMLAYER_EXTRA_START, ptUpArrow, 3, 0.0f);
 		}
 	}
@@ -362,18 +362,18 @@ void HyScrollBar::ScrollTo(float fPos)
 		if(m_PosBtn.panel.IsPrimForPanel() && m_PosBtn.panel.GetPanelNode())
 		{
 			glm::vec2 ptRightArrow[3];
-			HySetVec(ptRightArrow[0], m_uiDiameter * 0.2f, m_uiDiameter * 0.8f);
-			HySetVec(ptRightArrow[1], m_uiDiameter * 0.8f, m_uiDiameter * 0.5f);
-			HySetVec(ptRightArrow[2], m_uiDiameter * 0.2f, m_uiDiameter * 0.2f);
+			HySetVec(ptRightArrow[0], m_fDiameter * 0.2f, m_fDiameter * 0.8f);
+			HySetVec(ptRightArrow[1], m_fDiameter * 0.8f, m_fDiameter * 0.5f);
+			HySetVec(ptRightArrow[2], m_fDiameter * 0.2f, m_fDiameter * 0.2f);
 			static_cast<HyPrimitive2d *>(m_PosBtn.panel.GetPanelNode())->SetAsPolygon(HyPanel::PRIMLAYER_EXTRA_START, ptRightArrow, 3, 0.0f);
 		}
 		
 		if(m_NegBtn.panel.IsPrimForPanel() && m_NegBtn.panel.GetPanelNode())
 		{
 			glm::vec2 ptLeftArrow[3];
-			HySetVec(ptLeftArrow[0], m_uiDiameter * 0.2f, m_uiDiameter * 0.5f);
-			HySetVec(ptLeftArrow[1], m_uiDiameter * 0.8f, m_uiDiameter * 0.8f);
-			HySetVec(ptLeftArrow[2], m_uiDiameter * 0.8f, m_uiDiameter * 0.2f);
+			HySetVec(ptLeftArrow[0], m_fDiameter * 0.2f, m_fDiameter * 0.5f);
+			HySetVec(ptLeftArrow[1], m_fDiameter * 0.8f, m_fDiameter * 0.8f);
+			HySetVec(ptLeftArrow[2], m_fDiameter * 0.8f, m_fDiameter * 0.2f);
 			static_cast<HyPrimitive2d *>(m_NegBtn.panel.GetPanelNode())->SetAsPolygon(HyPanel::PRIMLAYER_EXTRA_START, ptLeftArrow, 3, 0.0f);
 		}
 	}
@@ -394,13 +394,13 @@ void HyScrollBar::ScrollTo(float fPos)
 	b2AABB sliderAABB = { { ptSliderPos.x, ptSliderPos.y }, { ptSliderPos.x + vSliderSize.x, ptSliderPos.y + vSliderSize.y } };
 	if(pScrollBar->GetOrientation() == HYORIENT_Vertical)
 	{
-		sliderAABB.lowerBound.x -= static_cast<float>(m_uiDiameter) * 0.5f;
-		sliderAABB.upperBound.x += static_cast<float>(m_uiDiameter) * 0.5f;
+		sliderAABB.lowerBound.x -= m_fDiameter * 0.5f;
+		sliderAABB.upperBound.x += m_fDiameter * 0.5f;
 	}
 	else
 	{
-		sliderAABB.lowerBound.y -= static_cast<float>(m_uiDiameter) * 0.5f;
-		sliderAABB.upperBound.y += static_cast<float>(m_uiDiameter) * 0.5f;
+		sliderAABB.lowerBound.y -= m_fDiameter * 0.5f;
+		sliderAABB.upperBound.y += m_fDiameter * 0.5f;
 	}
 	
 	if(HyMath::TestPointAABB(sliderAABB, ptMousePos))
@@ -439,11 +439,9 @@ void HyScrollBar::InvokeOnScrollCallback()
 	//m_PageControl.SetSliderPos(m_eORIENTATION, , m_fClientTotalSize, m_fClientShownSize);
 	
 	if(GetOrientation() == HYORIENT_Vertical)
-		m_HandlePanel.SetPosition(static_cast<float>(m_uiDiameter) * 0.25f, ((static_cast<float>(m_fClientTotalSize - m_fClientShownSize) - m_AnimScrollPos.Get()) * (m_BarPanel.GetHeight() - m_HandlePanel.GetHeight())) / static_cast<float>(m_fClientTotalSize - m_fClientShownSize));
+		m_HandlePanel.SetPosition(m_fDiameter * 0.25f, (((m_fClientTotalSize - m_fClientShownSize) - m_AnimScrollPos.Get()) * (m_BarPanel.GetHeight() - m_HandlePanel.GetHeight())) / (m_fClientTotalSize - m_fClientShownSize));
 	else
-		m_HandlePanel.SetPosition((m_AnimScrollPos.Get() * (m_BarPanel.GetWidth() - m_HandlePanel.GetWidth())) / static_cast<float>(m_fClientTotalSize - m_fClientShownSize), static_cast<float>(m_uiDiameter) * 0.25f);
-
-
+		m_HandlePanel.SetPosition((m_AnimScrollPos.Get() * (m_BarPanel.GetWidth() - m_HandlePanel.GetWidth())) / (m_fClientTotalSize - m_fClientShownSize), m_fDiameter * 0.25f);
 
 	if(m_fpCallback)
 		m_fpCallback(this, m_AnimScrollPos.Get(), m_fClientTotalSize - m_fClientShownSize, m_pCallbackData);

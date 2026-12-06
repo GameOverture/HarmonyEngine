@@ -18,14 +18,14 @@ HyCheckBox::HyCheckBox(HyEntity2d *pParent /*= nullptr*/) :
 	SetAsSideBySide();
 }
 
-HyCheckBox::HyCheckBox(const HyUiPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/) :
+HyCheckBox::HyCheckBox(const HyPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, pParent),
 	m_CheckMark(this)
 {
 	SetAsSideBySide();
 }
 
-HyCheckBox::HyCheckBox(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyCheckBox::HyCheckBox(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, textInit, pParent),
 	m_CheckMark(this)
 {

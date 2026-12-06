@@ -26,7 +26,7 @@ class DlgSetUiPanel : public QDialog
 	Q_OBJECT
 	
 	Project	&			m_ProjectRef;
-	HyUiPanelInit		m_Init;
+	HyPanelInit			m_Init;
 	QUuid				m_NodeUuid; // The UUID of the referenced node, when set as 'NodeItem' panel type
 
 	enum StackedPage
@@ -37,14 +37,14 @@ class DlgSetUiPanel : public QDialog
 	};
 
 public:
-	explicit DlgSetUiPanel(Project &projectRef, QString sTitle, HyUiPanelInit &init, QUuid nodeUuid, QWidget *parent = 0);
+	explicit DlgSetUiPanel(Project &projectRef, QString sTitle, HyPanelInit &init, QUuid nodeUuid, QWidget *parent = 0);
 	~DlgSetUiPanel();
 
-	HyUiPanelInit GetPanelInit();
+	HyPanelInit GetPanelInit();
 	QUuid GetNodeUuid();
 	
-	static QVariant SerializePanelInit(const HyUiPanelInit &init, QUuid nodeUuid);
-	static HyUiPanelInit DeserializePanelInit(const QJsonObject &serializedObj, QUuid &nodeUuidOut);
+	static QVariant SerializePanelInit(const HyPanelInit &init, QUuid nodeUuid);
+	static HyPanelInit DeserializePanelInit(const QJsonObject &serializedObj, QUuid &nodeUuidOut);
 
 protected:
 	void SyncNodeComboBox();
@@ -56,6 +56,8 @@ private Q_SLOTS:
 	void on_radNode_toggled(bool bChecked);
 
 	void OnSizeChanged(QVariant newSize);
+
+	void on_grpColors_toggled(bool bChecked);
 
 	void on_sbPrimFrame_valueChanged(int arg1);
 	void on_btnPanelColor_clicked();

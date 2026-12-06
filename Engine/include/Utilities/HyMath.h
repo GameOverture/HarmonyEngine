@@ -433,12 +433,12 @@ public:
 		m_uiB(static_cast<uint8>(255.0f * HyMath::Clamp(vColor.b, 0.0f, 1.0f)))
 	{ }
 
-	bool operator==(const HyColor &rhs)
+	bool operator==(const HyColor &rhs) const
 	{
 		return m_uiR == rhs.m_uiR && m_uiG == rhs.m_uiG && m_uiB == rhs.m_uiB;
 	}
 
-	bool operator!=(const HyColor &rhs)
+	bool operator!=(const HyColor &rhs) const
 	{
 		return !(*this == rhs);
 	}
@@ -544,11 +544,11 @@ public:
 	static const HyColor LightGray;
 	static const HyColor Orange;
 	static const HyColor Brown;
-	static const HyColor PanelContainer;
-	static const HyColor FrameContainer;
-	static const HyColor PanelWidget;
-	static const HyColor FrameWidget;
-	static const HyColor _InternalUse;
+	static const HyColor WidgetPanel;
+	static const HyColor WidgetStroke;
+	static const HyColor WidgetTertiary;
+	static const HyColor GuiPanel;
+	static const HyColor GuiStroke;
 };
 typedef HyColor HyColour;
 

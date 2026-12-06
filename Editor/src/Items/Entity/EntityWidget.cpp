@@ -1263,7 +1263,7 @@ void EntityWidget::on_actionAddLabel_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_Label), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_Label), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1276,7 +1276,7 @@ void EntityWidget::on_actionAddRichLabel_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_RichText), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_RichText), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1289,7 +1289,7 @@ void EntityWidget::on_actionAddButton_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_Button), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_Button), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1302,7 +1302,7 @@ void EntityWidget::on_actionAddRackMeter_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_RackMeter), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_RackMeter), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1315,7 +1315,7 @@ void EntityWidget::on_actionAddBarMeter_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_BarMeter), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_BarMeter), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1328,7 +1328,7 @@ void EntityWidget::on_actionAddCheckBox_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_CheckBox), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_CheckBox), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1341,7 +1341,7 @@ void EntityWidget::on_actionAddRadioButton_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_RadioButton), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_RadioButton), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1354,7 +1354,7 @@ void EntityWidget::on_actionAddTextField_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_TextField), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_TextField), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1367,7 +1367,7 @@ void EntityWidget::on_actionAddComboBox_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_ComboBox), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_ComboBox), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();
@@ -1380,7 +1380,7 @@ void EntityWidget::on_actionAddSlider_triggered()
 	QJsonObject defaultPropsObj;
 	QJsonObject panelCategoryObj;
 	QUuid tmpUuid;
-	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyUiPanelInit(HYWIDGET_Slider), tmpUuid).toJsonObject());
+	panelCategoryObj.insert("Setup", DlgSetUiPanel::SerializePanelInit(HyPanelInit(HYWIDGET_Slider), tmpUuid).toJsonObject());
 	defaultPropsObj.insert("Panel", panelCategoryObj);
 
 	QUuid uuidLayoutParent = FindLayoutItemFromSelected();

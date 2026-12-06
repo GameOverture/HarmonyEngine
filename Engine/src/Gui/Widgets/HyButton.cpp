@@ -23,7 +23,7 @@ HyButton::HyButton(HyEntity2d *pParent /*= nullptr*/) :
 	SetHoverCursor(HYMOUSECURSOR_Hand);
 }
 
-HyButton::HyButton(const HyUiPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/) :
+HyButton::HyButton(const HyPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(panelInit, pParent),
 	m_pButtonGroup(nullptr),
 	m_fpBtnClickedCallback(nullptr)
@@ -34,7 +34,7 @@ HyButton::HyButton(const HyUiPanelInit &panelInit, HyEntity2d *pParent /*= nullp
 	SetHoverCursor(HYMOUSECURSOR_Hand);
 }
 
-HyButton::HyButton(const HyUiPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyButton::HyButton(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(panelInit, textInit, pParent),
 	m_pButtonGroup(nullptr),
 	m_fpBtnClickedCallback(nullptr)

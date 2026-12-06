@@ -18,7 +18,7 @@ std::vector<HyGui *> HyGui::sm_pContainerList;
 HySpacerHandle HyGui::sm_hSpacerHandleCounter = 1;
 HyLayoutHandle HyGui::sm_hLayoutHandleCounter = 1;
 
-HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyUiPanelInit &initRef, HyEntity2d *pParent /*= nullptr*/) :
+HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyEntity2d *pParent /*= nullptr*/) :
 	IHyGuiBase(pParent),
 	m_bInputAllowed(true),
 	m_iDefaultWidgetSpacing(HYUICONTAINER_DefaultWidgetSpacing),
@@ -757,11 +757,11 @@ void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCame
 
 	glm::ivec2 vActualSize = m_RootLayout.Resize(iNewWidth, iNewHeight);
 
-	glm::ivec2 vPanelSize = panel.GetSize();
+	glm::vec2 vPanelSize = panel.GetSize();
 	if(bVertBarShown && bHorzBarShown == false)
 	{
 		m_VertBar.SetMetrics(vPanelSize.y - (iScissorMargin * 2), vActualSize.y, vPanelSize.y);
-		m_VertBar.pos.Set(vPanelSize.x - m_VertBar.GetDiameter() - iScissorMargin, iScissorMargin);
+		m_VertBar.pos.Set(vPanelSize.x - m_VertBar.GetDiameter() - iScissorMargin, static_cast<float>(iScissorMargin));
 		m_VertBar.alpha.Set(1.0f);
 		
 		m_HorzBar.alpha.Set(0.0f);
@@ -779,7 +779,7 @@ void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCame
 	else if(bVertBarShown && bHorzBarShown)
 	{
 		m_VertBar.SetMetrics(vPanelSize.y - (iScissorMargin * 2) - m_HorzBar.GetDiameter(), vActualSize.y, vPanelSize.y);
-		m_VertBar.pos.Set(vPanelSize.x - m_VertBar.GetDiameter() - iScissorMargin, iScissorMargin + static_cast<int32>(m_HorzBar.GetDiameter()));
+		m_VertBar.pos.Set(vPanelSize.x - m_VertBar.GetDiameter() - static_cast<float>(iScissorMargin), iScissorMargin + m_HorzBar.GetDiameter());
 		m_VertBar.alpha.Set(1.0f);
 
 		m_HorzBar.SetMetrics(vPanelSize.x - (iScissorMargin * 2) - m_VertBar.GetDiameter(), vActualSize.x, vPanelSize.x);
