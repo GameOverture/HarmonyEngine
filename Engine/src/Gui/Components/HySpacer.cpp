@@ -50,9 +50,9 @@ void HySpacer::SetSize(uint32 uiSizeHint)
 {
 	m_uiSizeHint = uiSizeHint;
 	if(m_eORIEN_TYPE == HYORIENT_Horizontal)
-		Resize(m_uiSizeHint, 1);
+		Resize(m_uiSizeHint, 0);
 	else
-		Resize(1, m_uiSizeHint);
+		Resize(0, m_uiSizeHint);
 }
 
 void HySpacer::SetDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera)
@@ -98,9 +98,9 @@ void HySpacer::SetDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera)
 /*virtual*/ glm::ivec2 HySpacer::OnCalcPreferredSize() /*override*/
 {
 	if(m_eORIEN_TYPE == HYORIENT_Horizontal)
-		return glm::ivec2(m_uiSizeHint, 1);
+		return glm::ivec2(m_uiSizeHint, 0);
 	else
-		return glm::ivec2(1, m_uiSizeHint);
+		return glm::ivec2(0, m_uiSizeHint);
 }
 
 /*virtual*/ glm::ivec2 HySpacer::OnResize(uint32 uiNewWidth, uint32 uiNewHeight) /*override*/

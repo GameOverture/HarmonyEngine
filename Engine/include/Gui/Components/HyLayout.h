@@ -69,7 +69,7 @@ protected:
 	virtual glm::ivec2 OnCalcPreferredSize() override;
 	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;
 
-	void GetDistributedScalingAmts(int32 iTargetLength, int32 iCurrLength, float &fExpandAmtOut, float &fShrinkAmtOut);
+	std::vector<int> GetDistributedSizeOffsets(glm::ivec2 vTargetSize, glm::ivec2 vCurrSize);
 
 private:
 	using HyEntity2d::ChildAppend;

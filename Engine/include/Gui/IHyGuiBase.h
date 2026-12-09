@@ -50,9 +50,9 @@ public:
 	bool IsLockedProportions() const;
 	void SetLockedProportions(bool bLockProportions);
 
-	glm::ivec2 GetMinSize();
+	glm::ivec2 GetMinSize() const; // Returns the value of minimum size vector regardless of the set size policy
 	void SetMinSize(uint32 uiMinSizeX, uint32 uiMinSizeY);
-	glm::ivec2 GetMaxSize();
+	glm::ivec2 GetMaxSize() const; // Returns the value of maximum size vector regardless of the set size policy
 	void SetMaxSize(uint32 uiMaxSizeX, uint32 uiMaxSizeY);
 
 	bool IsSizeDirty() const;

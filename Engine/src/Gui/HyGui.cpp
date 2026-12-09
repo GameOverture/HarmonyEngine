@@ -13,8 +13,8 @@
 
 #define HYUICONTAINER_DefaultWidgetSpacing 8
 
-HyGui *HyGui::sm_pCurModalContainer = nullptr;
-std::vector<HyGui *> HyGui::sm_pContainerList;
+HyGui *HyGui::sm_pCurModalGui = nullptr;
+std::vector<HyGui *> HyGui::sm_pGuiList;
 HySpacerHandle HyGui::sm_hSpacerHandleCounter = 1;
 HyLayoutHandle HyGui::sm_hLayoutHandleCounter = 1;
 
@@ -31,7 +31,7 @@ HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyE
 	m_VertBar(HYORIENT_Vertical, 20, this),
 	m_HorzBar(HYORIENT_Horizontal, 20, this)
 {
-	sm_pContainerList.push_back(this);
+	sm_pGuiList.push_back(this);
 
 	SetSizePolicy(HYSIZEPOLICY_Flexible, HYSIZEPOLICY_Flexible);
 	m_RootLayout.SetSizePolicy(HYSIZEPOLICY_Flexible, HYSIZEPOLICY_Flexible);
@@ -48,11 +48,11 @@ HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyE
 {
 	ClearItems();
 
-	for(auto it = sm_pContainerList.begin(); it != sm_pContainerList.end(); ++it)
+	for(auto it = sm_pGuiList.begin(); it != sm_pGuiList.end(); ++it)
 	{
 		if((*it) == this)
 		{
-			sm_pContainerList.erase(it);
+			sm_pGuiList.erase(it);
 			break;
 		}
 	}
@@ -60,7 +60,7 @@ HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyE
 
 /*static*/ bool HyGui::IsModalActive()
 {
-	return sm_pCurModalContainer != nullptr;
+	return sm_pCurModalGui != nullptr;
 }
 
 bool HyGui::Show(bool bInstant /*= false*/)
@@ -117,38 +117,38 @@ bool HyGui::IsShown()
 
 void HyGui::SetAsModal()
 {
-	if(sm_pCurModalContainer == this)
+	if(sm_pCurModalGui == this)
 		return;
 
-	for(uint32 i = 0; i < static_cast<uint32>(sm_pContainerList.size()); ++i)
+	for(uint32 i = 0; i < static_cast<uint32>(sm_pGuiList.size()); ++i)
 	{
-		IHyWidget *pFocusedWidget = sm_pContainerList[i]->GetFocusedWidget();
-		if(sm_pContainerList[i] == this || sm_pContainerList[i]->m_bInputAllowed == false || pFocusedWidget == nullptr)
+		IHyWidget *pFocusedWidget = sm_pGuiList[i]->GetFocusedWidget();
+		if(sm_pGuiList[i] == this || sm_pGuiList[i]->m_bInputAllowed == false || pFocusedWidget == nullptr)
 			continue;
 		else
 			pFocusedWidget->RelinquishKeyboardFocus();
 	}
 
-	sm_pCurModalContainer = this;
+	sm_pCurModalGui = this;
 }
 
 /*static*/ void HyGui::RelinquishModal()
 {
-	for(uint32 i = 0; i < static_cast<uint32>(sm_pContainerList.size()); ++i)
+	for(uint32 i = 0; i < static_cast<uint32>(sm_pGuiList.size()); ++i)
 	{
-		IHyWidget *pFocusedWidget = sm_pContainerList[i]->GetFocusedWidget();
-		if(sm_pContainerList[i] == sm_pCurModalContainer || sm_pContainerList[i]->m_bInputAllowed == false || pFocusedWidget == nullptr)
+		IHyWidget *pFocusedWidget = sm_pGuiList[i]->GetFocusedWidget();
+		if(sm_pGuiList[i] == sm_pCurModalGui || sm_pGuiList[i]->m_bInputAllowed == false || pFocusedWidget == nullptr)
 			continue;
 		else
 			pFocusedWidget->TakeKeyboardFocus();
 	}
 
-	sm_pCurModalContainer = nullptr;
+	sm_pCurModalGui = nullptr;
 }
 
 bool HyGui::IsInputAllowed() const
 {
-	return m_bInputAllowed && (sm_pCurModalContainer == nullptr || sm_pCurModalContainer == this);
+	return m_bInputAllowed && (sm_pCurModalGui == nullptr || sm_pCurModalGui == this);
 }
 
 void HyGui::SetInputAllowed(bool bEnable)
@@ -158,7 +158,7 @@ void HyGui::SetInputAllowed(bool bEnable)
 
 	m_bInputAllowed = bEnable;
 	IHyWidget *pFocusedWidget = GetFocusedWidget();
-	if(pFocusedWidget && (sm_pCurModalContainer == nullptr || sm_pCurModalContainer == this))
+	if(pFocusedWidget && (sm_pCurModalGui == nullptr || sm_pCurModalGui == this))
 	{
 		if(m_bInputAllowed)
 			pFocusedWidget->TakeKeyboardFocus();
@@ -329,6 +329,7 @@ HySpacerHandle HyGui::InsertSpacer(HySizePolicy eSizePolicy /*= HYSIZEPOLICY_Exp
 		m_SubSpacerMap[hNewSpacerHandle]->Setup(eSizePolicy, uiSizeHint);
 	}
 
+	SetSizeDirty();
 	return hNewSpacerHandle;
 }
 
@@ -345,6 +346,7 @@ bool HyGui::SetSpacerSize(HySpacerHandle hSpacer, uint32 uiSizeHint)
 	if(m_SubSpacerMap.find(hSpacer) != m_SubSpacerMap.end())
 	{
 		m_SubSpacerMap[hSpacer]->SetSize(uiSizeHint);
+		SetSizeDirty();
 		return true;
 	}
 	return false;
@@ -369,6 +371,8 @@ bool HyGui::SetSpacerSizePolicy(HySpacerHandle hSpacer, HySizePolicy eSizePolicy
 			m_SubSpacerMap[hSpacer]->SetSizePolicy(eSizePolicy, HYSIZEPOLICY_Fixed);
 		else
 			m_SubSpacerMap[hSpacer]->SetSizePolicy(HYSIZEPOLICY_Fixed, eSizePolicy);
+
+		SetSizeDirty();
 		return true;
 	}
 	return false;
@@ -382,6 +386,7 @@ bool HyGui::RemoveSpacer(HySpacerHandle hSpacer)
 		{
 			delete m_SubSpacerMap[hSpacer];
 			m_SubSpacerMap.erase(hSpacer);
+			SetSizeDirty();
 			return true;
 		}
 	}
@@ -407,6 +412,7 @@ HyLayoutHandle HyGui::InsertLayout(HyOrientation eNewLayoutType, HyLayoutHandle 
 		m_SubLayoutMap[hInsertInto]->AppendItem(*m_SubLayoutMap[hNewLayoutHandle]);
 	}
 
+	SetSizeDirty();
 	return hNewLayoutHandle;
 }
 
@@ -660,7 +666,7 @@ void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCame
 	if(m_fElapsedTime > 0.0f)
 	{
 		m_fElapsedTime -= HyEngine::DeltaTime();
-		OnContainerUpdate();
+		OnGuiUpdate();
 		return;
 	}
 
@@ -693,12 +699,12 @@ void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCame
 	}
 
 	// Derived classes
-	OnContainerUpdate();
+	OnGuiUpdate();
 }
 
 /*virtual*/ glm::ivec2 HyGui::OnCalcPreferredSize() /*override*/
 {
-	return m_RootLayout.GetPreferredSize();//panel.GetSize();
+	return m_RootLayout.GetPreferredSize();
 }
 
 /*virtual*/ glm::ivec2 HyGui::OnResize(uint32 uiNewWidth, uint32 uiNewHeight) /*override*/
@@ -832,10 +838,10 @@ bool HyGui::RequestWidgetFocus(IHyWidget *pWidget)
 
 /*static*/ void HyGui::DistrubuteTextInput(std::string sText)
 {
-	for(uint32 i = 0; i < static_cast<uint32>(sm_pContainerList.size()); ++i)
+	for(uint32 i = 0; i < static_cast<uint32>(sm_pGuiList.size()); ++i)
 	{
-		IHyWidget *pFocusedWidget = sm_pContainerList[i]->GetFocusedWidget();
-		if(pFocusedWidget && sm_pContainerList[i]->IsInputAllowed())
+		IHyWidget *pFocusedWidget = sm_pGuiList[i]->GetFocusedWidget();
+		if(pFocusedWidget && sm_pGuiList[i]->IsInputAllowed())
 			pFocusedWidget->OnUiTextInput(sText);
 	}
 }
@@ -848,10 +854,10 @@ bool HyGui::RequestWidgetFocus(IHyWidget *pWidget)
 	case HYKEY_Tab:
 		if(eBtnState != HYBTN_Release)
 		{
-			for(uint32 i = 0; i < static_cast<uint32>(sm_pContainerList.size()); ++i)
+			for(uint32 i = 0; i < static_cast<uint32>(sm_pGuiList.size()); ++i)
 			{
-				if(sm_pContainerList[i]->IsInputAllowed())
-					sm_pContainerList[i]->FocusNextWidget((iMods & HYKBMOD_Shift) == 0);
+				if(sm_pGuiList[i]->IsInputAllowed())
+					sm_pGuiList[i]->FocusNextWidget((iMods & HYKBMOD_Shift) == 0);
 			}
 		}
 		break;
@@ -860,10 +866,10 @@ bool HyGui::RequestWidgetFocus(IHyWidget *pWidget)
 		break;
 	}
 
-	for(uint32 i = 0; i < static_cast<uint32>(sm_pContainerList.size()); ++i)
+	for(uint32 i = 0; i < static_cast<uint32>(sm_pGuiList.size()); ++i)
 	{
-		IHyWidget *pFocusedWidget = sm_pContainerList[i]->GetFocusedWidget();
-		if(pFocusedWidget && sm_pContainerList[i]->IsInputAllowed())
+		IHyWidget *pFocusedWidget = sm_pGuiList[i]->GetFocusedWidget();
+		if(pFocusedWidget && sm_pGuiList[i]->IsInputAllowed())
 			pFocusedWidget->OnUiKeyboardInput(eBtn, eBtnState, iMods);
 	}
 }

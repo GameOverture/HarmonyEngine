@@ -129,22 +129,24 @@ void IHyGuiBase::SetLockedProportions(bool bLockProportions)
 //	return m_vSizeHint.x <= 0 || m_vSizeHint.y <= 0;
 //}
 
-glm::ivec2 IHyGuiBase::GetMinSize()
+glm::ivec2 IHyGuiBase::GetMinSize() const
 {
-	glm::ivec2 vSizeHint = GetPreferredSize();
+	return m_vMinSize;
 
-	glm::ivec2 vMinSize = m_vMinSize;
-	if((m_SizePolicies[HYORIENT_Horizontal] & HY_SIZEFLAG_SHRINK) == 0)
-		vMinSize.x = vSizeHint.x;
-	else
-		vMinSize.x = HyMath::Min(vMinSize.x, vSizeHint.x);
+	//glm::ivec2 vSizeHint = GetPreferredSize();
 
-	if((m_SizePolicies[HYORIENT_Vertical] & HY_SIZEFLAG_SHRINK) == 0)
-		vMinSize.y = vSizeHint.y;
-	else
-		vMinSize.y = HyMath::Min(vMinSize.y, vSizeHint.y);
+	//glm::ivec2 vMinSize = m_vMinSize;
+	//if((m_SizePolicies[HYORIENT_Horizontal] & HY_SIZEFLAG_SHRINK) == 0)
+	//	vMinSize.x = vSizeHint.x;
+	//else
+	//	vMinSize.x = HyMath::Min(vMinSize.x, vSizeHint.x);
 
-	return vMinSize;
+	//if((m_SizePolicies[HYORIENT_Vertical] & HY_SIZEFLAG_SHRINK) == 0)
+	//	vMinSize.y = vSizeHint.y;
+	//else
+	//	vMinSize.y = HyMath::Min(vMinSize.y, vSizeHint.y);
+
+	//return vMinSize;
 }
 
 void IHyGuiBase::SetMinSize(uint32 uiMinSizeX, uint32 uiMinSizeY)
@@ -156,22 +158,23 @@ void IHyGuiBase::SetMinSize(uint32 uiMinSizeX, uint32 uiMinSizeY)
 	SetSizeDirty();
 }
 
-glm::ivec2 IHyGuiBase::GetMaxSize()
+glm::ivec2 IHyGuiBase::GetMaxSize() const
 {
-	glm::ivec2 vSizeHint = GetPreferredSize();
+	return m_vMaxSize;
+	//glm::ivec2 vSizeHint = GetPreferredSize();
 
-	glm::ivec2 vMaxSize = m_vMaxSize;
-	if((m_SizePolicies[HYORIENT_Horizontal] & HY_SIZEFLAG_EXPAND) == 0)
-		vMaxSize.x = vSizeHint.x;
-	else
-		vMaxSize.x = HyMath::Max(vMaxSize.x, vSizeHint.x);
+	//glm::ivec2 vMaxSize = m_vMaxSize;
+	//if((m_SizePolicies[HYORIENT_Horizontal] & HY_SIZEFLAG_EXPAND) == 0)
+	//	vMaxSize.x = vSizeHint.x;
+	//else // Is expandable
+	//	vMaxSize.x = HyMath::Max(vMaxSize.x, vSizeHint.x);
 
-	if((m_SizePolicies[HYORIENT_Vertical] & HY_SIZEFLAG_EXPAND) == 0)
-		vMaxSize.y = vSizeHint.y;
-	else
-		vMaxSize.y = HyMath::Max(vMaxSize.y, vSizeHint.y);
+	//if((m_SizePolicies[HYORIENT_Vertical] & HY_SIZEFLAG_EXPAND) == 0)
+	//	vMaxSize.y = vSizeHint.y;
+	//else
+	//	vMaxSize.y = HyMath::Max(vMaxSize.y, vSizeHint.y);
 
-	return vMaxSize;
+	//return vMaxSize;
 }
 
 void IHyGuiBase::SetMaxSize(uint32 uiMaxSizeX, uint32 uiMaxSizeY)
@@ -191,7 +194,13 @@ bool IHyGuiBase::IsSizeDirty() const
 glm::ivec2 IHyGuiBase::GetPreferredSize()
 {
 	if(m_bSizeDirty)
+	{
 		m_vSizeHint = OnCalcPreferredSize();
+		HyAssert(m_vSizeHint.x >= m_vMinSize.x &&
+				 m_vSizeHint.y >= m_vMinSize.y &&
+				 m_vSizeHint.x <= m_vMaxSize.x &&
+				 m_vSizeHint.y <= m_vMaxSize.y, "IHyGuiBase::GetPreferredSize() - OnCalcPreferredSize() returned a size hint that is outside the min/max size constraints");
+	}
 
 	return m_vSizeHint;
 }
@@ -203,13 +212,10 @@ glm::ivec2 IHyGuiBase::Resize(uint32 uiNewWidth, uint32 uiNewHeight)
 
 	if(uiNewWidth != 0)
 	{
-		//if(vSizeHint[0] != 0)
-		{
-			if(vDiff[0] >= 0)
-				uiNewWidth = vSizeHint.x + ((m_SizePolicies[0] & HY_SIZEFLAG_EXPAND) * vDiff[0]);
-			else
-				uiNewWidth = vSizeHint.x + (((m_SizePolicies[0] & HY_SIZEFLAG_SHRINK) >> 1) * vDiff[0]);
-		}
+		if(vDiff[HYORIENT_Horizontal] >= 0) // Grow by diff if policy allows
+			uiNewWidth = vSizeHint.x + ((m_SizePolicies[HYORIENT_Horizontal] & HY_SIZEFLAG_EXPAND) * vDiff[HYORIENT_Horizontal]);
+		else // Negative difference - shrink by diff if policy allows
+			uiNewWidth = vSizeHint.x + (((m_SizePolicies[HYORIENT_Horizontal] & HY_SIZEFLAG_SHRINK) >> 1) * vDiff[HYORIENT_Horizontal]);
 	}
 	else
 		uiNewWidth = vSizeHint.x;
@@ -218,20 +224,17 @@ glm::ivec2 IHyGuiBase::Resize(uint32 uiNewWidth, uint32 uiNewHeight)
 
 	if(uiNewHeight != 0)
 	{
-		//if(vSizeHint[1] != 0)
-		{
-			if(vDiff[1] >= 0)
-				uiNewHeight = vSizeHint.y + ((m_SizePolicies[1] & HY_SIZEFLAG_EXPAND) * vDiff[1]);
-			else
-				uiNewHeight = vSizeHint.y + (((m_SizePolicies[1] & HY_SIZEFLAG_SHRINK) >> 1) * vDiff[1]);
-		}
+		if(vDiff[HYORIENT_Vertical] >= 0) // Grow by diff if policy allows
+			uiNewHeight = vSizeHint.y + ((m_SizePolicies[HYORIENT_Vertical] & HY_SIZEFLAG_EXPAND) * vDiff[HYORIENT_Vertical]);
+		else // Negative difference - shrink by diff if policy allows
+			uiNewHeight = vSizeHint.y + (((m_SizePolicies[HYORIENT_Vertical] & HY_SIZEFLAG_SHRINK) >> 1) * vDiff[HYORIENT_Vertical]);
 	}
 	else
 		uiNewHeight = vSizeHint.y;
 	uiNewHeight = HyMath::Max(uiNewHeight, static_cast<uint32>(m_vMinSize.y));
 	uiNewHeight = HyMath::Min(uiNewHeight, static_cast<uint32>(m_vMaxSize.y));
 
-	if(m_bLockProportions && uiNewWidth != 0 && uiNewHeight != 0)
+	if(m_bLockProportions && uiNewWidth != 0 && uiNewHeight != 0 && vSizeHint.x != 0 && vSizeHint.y != 0)
 	{
 		glm::ivec2 vProportionalSize = HyMath::LockAspectRatio(vSizeHint.x, vSizeHint.y, uiNewWidth, uiNewHeight);
 		uiNewWidth = vProportionalSize.x;

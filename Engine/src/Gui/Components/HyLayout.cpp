@@ -242,11 +242,10 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 /*virtual*/ glm::ivec2 HyLayout::OnCalcPreferredSize() /*override*/
 {
 	glm::ivec2 vSizeHint(m_Margins.left + m_Margins.right, m_Margins.bottom + m_Margins.top);
-	glm::ivec2 vMinSize(vSizeHint);
 
 	uint32 uiNumChildren = ChildCount();
 	if(uiNumChildren == 0)
-		return vMinSize;
+		return vSizeHint;
 
 	HyOrientation eOrientation, eInverseOrien;
 	int32 uiInverseMargins = 0;
@@ -254,48 +253,49 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 	{
 		eOrientation = HYORIENT_Horizontal;
 		eInverseOrien = HYORIENT_Vertical;
-
 		uiInverseMargins = m_Margins.bottom + m_Margins.top;
 	}
 	else
 	{
 		eOrientation = HYORIENT_Vertical;
 		eInverseOrien = HYORIENT_Horizontal;
-
 		uiInverseMargins = m_Margins.left + m_Margins.right;
 	}
 
-	// Figure out how many of the children are spacers (spacers don't use widget spacing)
-	uint32 uiNumSpacers = 0;
-	for(uint32 i = 0; i < static_cast<uint32>(m_ChildList.size()); ++i)
-	{
-		HyAssert(m_ChildList[i]->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnCalcPreferredSize() - m_ChildList contains a non-Gui item");
-		// Children are guaranteed to be IHyGuiBase
-		IHyGuiBase *pItem = static_cast<IHyGuiBase *>(m_ChildList[i]);
-		
-		if((pItem->GetInternalFlags() & NODETYPE_IsGuiSpacer) != 0)
-			uiNumSpacers++;
-	}
+	//// Figure out how many of the children are spacers (spacers don't use widget spacing)
+	//uint32 uiNumSpacers = 0;
+	//for(uint32 i = 0; i < static_cast<uint32>(m_ChildList.size()); ++i)
+	//{
+	//	HyAssert(m_ChildList[i]->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnCalcPreferredSize() - m_ChildList contains a non-Gui item");
+	//	// Children are guaranteed to be IHyGuiBase
+	//	IHyGuiBase *pItem = static_cast<IHyGuiBase *>(m_ChildList[i]);
+	//	
+	//	if((pItem->GetInternalFlags() & NODETYPE_IsGuiSpacer) != 0)
+	//		uiNumSpacers++;
+	//}
 
-	// Figure out vSizeHint while counting size policies
-	if(uiNumChildren - uiNumSpacers > 0)
-	{
-		vSizeHint[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - uiNumSpacers - 1));
-		vMinSize[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - uiNumSpacers - 1));
-	}
+	//// Figure out vSizeHint while counting size policies
+	//if(uiNumChildren - uiNumSpacers > 0)
+	//{
+	//	vSizeHint[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - uiNumSpacers - 1));
+	//	vMinSize[eOrientation] += (GetWidgetSpacing() * (uiNumChildren - uiNumSpacers - 1));
+	//}
 	m_uiNumExpandItems = m_uiNumShrinkItems = 0;
 
+	IHyGuiBase *pPrevItem = nullptr;
 	for(uint32 i = 0; i < static_cast<uint32>(m_ChildList.size()); ++i)
 	{
-		IHyNode2d *pChildItem = m_ChildList[i];
-		HyAssert(pChildItem->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnCalcPreferredSize() - m_ChildList contains a non-Gui item");
+		// Match OnResize logic with spacers and checking the previous child to add to vSizeHint/vMinSize
+		if(pPrevItem &&
+			0 == (pPrevItem->GetInternalFlags() & NODETYPE_IsGuiSpacer) &&
+			0 == (m_ChildList[i]->GetInternalFlags() & NODETYPE_IsGuiSpacer))
+		{
+			vSizeHint[eOrientation] += GetWidgetSpacing();
+		}
 
 		// Children are guaranteed to be IHyGuiBase
-		IHyGuiBase *pItem = static_cast<IHyGuiBase *>(pChildItem);
-
-		glm::ivec2 vItemMinSize = pItem->GetMinSize();
-		vMinSize[eOrientation] += vItemMinSize[eOrientation];
-		vMinSize[eInverseOrien] = HyMath::Max(vMinSize[eInverseOrien], vItemMinSize[eInverseOrien] + uiInverseMargins);
+		HyAssert(m_ChildList[i]->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnCalcPreferredSize() - m_ChildList contains a non-Gui item");
+		IHyGuiBase *pItem = static_cast<IHyGuiBase *>(m_ChildList[i]);
 
 		m_uiNumExpandItems += (pItem->GetSizePolicy(eOrientation) & HY_SIZEFLAG_EXPAND);		// Adds 1 or 0
 		m_uiNumShrinkItems += ((pItem->GetSizePolicy(eOrientation) & HY_SIZEFLAG_SHRINK) >> 1);	// Adds 1 or 0
@@ -303,9 +303,10 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		glm::ivec2 vItemSizeHint = pItem->GetPreferredSize();
 		vSizeHint[eOrientation] += vItemSizeHint[eOrientation];
 		vSizeHint[eInverseOrien] = HyMath::Max(vSizeHint[eInverseOrien], vItemSizeHint[eInverseOrien] + uiInverseMargins);
+
+		pPrevItem = pItem;
 	}
 
-	SetMinSize(vMinSize.x, vMinSize.y);
 	return vSizeHint;
 }
 
@@ -316,36 +317,39 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		return m_vActualSize;
 
 	HyOrientation eOrientation, eInverseOrien;
+	int32 iOrienClosingMargin;
 	int32 iInverseOrienMargin;
 	if(m_eLayoutType == HYORIENT_Horizontal)
 	{
 		eOrientation = HYORIENT_Horizontal;
 		eInverseOrien = HYORIENT_Vertical;
+		iOrienClosingMargin = m_Margins.right;
 		iInverseOrienMargin = m_Margins.top + m_Margins.bottom;
 	}
 	else
 	{
 		eOrientation = HYORIENT_Vertical;
 		eInverseOrien = HYORIENT_Horizontal;
+		iOrienClosingMargin = m_Margins.top;
 		iInverseOrienMargin = m_Margins.left + m_Margins.right;
 	}
 
-	glm::ivec2 vSizeHint = GetPreferredSize();
-	float fExpandAmt = 0.0f, fShrinkAmt = 0.0f;
+	glm::ivec2 vSizeHint = GetPreferredSize(); // NOTE: GetPreferredSize() updates `m_uiNumExpandItems` and `m_uiNumShrinkItems` which is used in GetDistributedScalingAmts()
+	std::vector<int> distributedSizeOffsetList;
 	if(vTargetSize[eOrientation] != 0)
-		GetDistributedScalingAmts(vTargetSize[eOrientation], vSizeHint[eOrientation], fExpandAmt, fShrinkAmt);
+		distributedSizeOffsetList = GetDistributedScalingAmts(vTargetSize[eOrientation], vSizeHint[eOrientation]);
+	else
+		distributedSizeOffsetList.resize(m_ChildList.size(), 0);
 
 	// Go through each child and set its position and OnResize()
 	glm::vec2 ptCurPos(m_Margins.left, m_Margins.bottom);
 	int32 iMaxInverse = 0; // Used to determine the m_vActualSize when the inverse dimension was specified as '0'
-	bool bNeedsResize = false;
+	//bool bNeedsResize = false;
 	IHyGuiBase *pPrevItem = nullptr;
-
 	auto fpPositionAndResize = [&](IHyNode2d *&pChildItem) // Lambda func used to iterate over 'm_ChildList'
 	{
-		HyAssert(pChildItem->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnResize() - fpPositionAndResize was passed a non-Gui item");
-
 		// Children are guaranteed to be IHyGuiBase
+		HyAssert(pChildItem->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnResize() - fpPositionAndResize was passed a non-Gui item");
 		IHyGuiBase *pItem = static_cast<IHyGuiBase *>(pChildItem);
 
 		// Pad the widget spacing if the previous item was a non-spacer (widget/layout)
@@ -360,49 +364,59 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		pItem->pos.Set(ptCurPos);
 
 		glm::ivec2 vItemSize = pItem->GetPreferredSize();
+		vItemSize[eOrientation] += distributedSizeOffsetList[iChildIndex];
 
-		if(vTargetSize[eOrientation] != 0)
-		{
-			HySizePolicy eSizePolicy = pItem->GetSizePolicy(eOrientation);
-			// Along 'eOrientation', distribute either 'fExpandAmt' or 'fShrinkAmt' among those with those size policies
-			vItemSize[eOrientation] += static_cast<int32>(fExpandAmt * (eSizePolicy & HY_SIZEFLAG_EXPAND));
-			vItemSize[eOrientation] += static_cast<int32>(fShrinkAmt * ((eSizePolicy & HY_SIZEFLAG_SHRINK) >> 1));
-		}
+		//// Along 'eOrientation', distribute either 'fExpandAmt' or 'fShrinkAmt' among those with those size policies (FIRST PASS)
+		//if(vTargetSize[eOrientation] != 0)
+		//{
+		//	HySizePolicy eSizePolicy = pItem->GetSizePolicy(eOrientation);
+		//	vItemSize[eOrientation] += static_cast<int32>(fExpandAmt * (eSizePolicy & HY_SIZEFLAG_EXPAND));
+		//	vItemSize[eOrientation] += static_cast<int32>(fShrinkAmt * ((eSizePolicy & HY_SIZEFLAG_SHRINK) >> 1));
+		//}
+		//vItemSize[eOrientation] = HyMath::Clamp(vItemSize[eOrientation], vItemMinSize[eOrientation], vItemMaxSize[eOrientation]);
 
+		// Along 'eInverseOrien', either expand/shrink size and center within available space
 		if(vTargetSize[eInverseOrien] != 0)
 		{
-			// Along 'eInverseOrien', either clamp size or center within available space
+			int iAvailableInverseSpace = vTargetSize[eInverseOrien] - iInverseOrienMargin;
+
 			HySizePolicy eSizePolicy = pItem->GetSizePolicy(eInverseOrien);
-			if(vItemSize[eInverseOrien] <= vTargetSize[eInverseOrien])
+			if(vItemSize[eInverseOrien] <= iAvailableInverseSpace)
 			{
 				if((eSizePolicy & HY_SIZEFLAG_EXPAND) != 0)
-					vItemSize[eInverseOrien] += (vTargetSize[eInverseOrien] - iInverseOrienMargin) - vItemSize[eInverseOrien];
-				else
-					pItem->pos.GetAnimFloat(eInverseOrien).Offset(0.5f * ((vTargetSize[eInverseOrien] - iInverseOrienMargin) - vItemSize[eInverseOrien]));
+					vItemSize[eInverseOrien] += iAvailableInverseSpace - vItemSize[eInverseOrien];
+				
+				//vItemSize[eInverseOrien] = HyMath::Min(vItemSize[eInverseOrien], pItem->GetMaxSize()[eInverseOrien]);
 			}
 			else
 			{
 				if((eSizePolicy & HY_SIZEFLAG_SHRINK) != 0)
-					vItemSize[eInverseOrien] += (vTargetSize[eInverseOrien] - iInverseOrienMargin) - vItemSize[eInverseOrien];
+					vItemSize[eInverseOrien] += iAvailableInverseSpace - vItemSize[eInverseOrien];
+
+				//vItemSize[eInverseOrien] = HyMath::Max(vItemSize[eInverseOrien], pItem->GetMinSize()[eInverseOrien]);
 			}
 		}
-		else
-			iMaxInverse = HyMath::Max(iMaxInverse, vItemSize[eInverseOrien]);
+		//else
+		//	iMaxInverse = HyMath::Max(iMaxInverse, vItemSize[eInverseOrien] + iInverseOrienMargin);
 
-		// If 'pItem' is a nested layout, it should pass '0' to Resize where appropriate
+		// Item's target resize
 		glm::ivec2 vResize = vItemSize;
 		if(pItem->GetInternalFlags() & NODETYPE_IsGuiLayout)
 		{
+			// If 'pItem' is a nested layout, it should pass '0' to Resize where appropriate
 			if(vTargetSize.x == 0)
 				vResize.x = 0;
 			if(vTargetSize.y == 0)
 				vResize.y = 0;
 		}
 		glm::ivec2 vActualItemSize = pItem->Resize(vResize.x, vResize.y);
-		if(vTargetSize[eOrientation] != 0 && vActualItemSize != vItemSize)
-			bNeedsResize = true;
 
-		if(0 == (pItem->GetInternalFlags() & NODETYPE_IsGuiLayout))
+		iMaxInverse = HyMath::Max(iMaxInverse, vActualItemSize[eInverseOrien] + iInverseOrienMargin);
+
+		//if(vTargetSize[eOrientation] != 0 && vActualItemSize != vItemSize)
+		//	bNeedsResize = true;
+
+		if(0 == (pItem->GetInternalFlags() & NODETYPE_IsGuiLayout)) // Position non-layout items to their bottom-lefts
 			pItem->pos.Offset(pItem->GetWidth(0.5f), pItem->GetHeight(0.5f));
 
 		ptCurPos[eOrientation] += vActualItemSize[eOrientation];
@@ -414,33 +428,49 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 		std::for_each(m_ChildList.begin(), m_ChildList.end(), fpPositionAndResize);
 
 	if(vTargetSize[eInverseOrien] == 0)
-	{
 		vTargetSize[eInverseOrien] = iMaxInverse;
-		bNeedsResize = true;
-	}
 
-	if(bNeedsResize) // TODO: Investigate this
+	glm::vec2 vNudgeAmt(0.0f, 0.0f);
+	if((ptCurPos[eOrientation] + iOrienClosingMargin) < vTargetSize[eOrientation])
 	{
-		vTargetSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation]);
-		
-		pPrevItem = nullptr;
-		HySetVec(ptCurPos, m_Margins.left, m_Margins.bottom);
-		GetDistributedScalingAmts(vTargetSize[eOrientation], GetPreferredSize()[eOrientation], fExpandAmt, fShrinkAmt);
-		if(m_bReverse)
-			std::for_each(m_ChildList.rbegin(), m_ChildList.rend(), fpPositionAndResize);
-		else
-			std::for_each(m_ChildList.begin(), m_ChildList.end(), fpPositionAndResize);
+		// Along orientation, more available space remains, nudge over by half amount to center
+		vNudgeAmt[eOrientation] = 0.5f * (vTargetSize[eOrientation] - (ptCurPos[eOrientation] + iOrienClosingMargin));
 	}
 
-	m_vActualSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation]);
+	std::for_each(m_ChildList.begin(), m_ChildList.end(),
+		[&](IHyNode2d *pNode)
+		{
+			glm::ivec2 vOffset = vNudgeAmt;
+
+			HyAssert(pNode->GetInternalFlags() & NODETYPE_IsGui, "HyLayout::OnResize() - m_ChildList contained a non-Gui item");
+			IHyGuiBase *pItem = static_cast<IHyGuiBase *>(pNode);
+
+			// Center within available inverse orien space
+			glm::ivec2 vActualItemSize(static_cast<int>(pItem->GetWidth()), static_cast<int>(pItem->GetHeight()));
+			if(vActualItemSize[eInverseOrien] < (vTargetSize[eInverseOrien] - iInverseOrienMargin))
+				vOffset[eInverseOrien] += 0.5f * ((vTargetSize[eInverseOrien] - iInverseOrienMargin) - vActualItemSize[eInverseOrien]);
+
+			pNode->pos.Offset(vOffset);
+		});
+
+	//if(bNeedsResize) // TODO: Investigate this
+	//{
+	//	vTargetSize[eOrientation] = static_cast<int32>(ptCurPos[eOrientation]);
+	//	
+	//	pPrevItem = nullptr;
+	//	HySetVec(ptCurPos, m_Margins.left, m_Margins.bottom);
+	//	GetDistributedScalingAmts(vTargetSize[eOrientation], GetPreferredSize()[eOrientation], fExpandAmt, fShrinkAmt);
+	//	if(m_bReverse)
+	//		std::for_each(m_ChildList.rbegin(), m_ChildList.rend(), fpPositionAndResize);
+	//	else
+	//		std::for_each(m_ChildList.begin(), m_ChildList.end(), fpPositionAndResize);
+	//}
+
+	m_vActualSize[eOrientation] = HyMath::Max(vTargetSize[eOrientation], static_cast<int32>(ptCurPos[eOrientation]));
 	m_vActualSize[eInverseOrien] = vTargetSize[eInverseOrien];
 
-	if(vTargetSize[eOrientation] > m_vActualSize[eOrientation])
-		m_vActualSize[eOrientation] = vTargetSize[eOrientation];
-	if(vTargetSize[eInverseOrien] > m_vActualSize[eInverseOrien])
-		m_vActualSize[eInverseOrien] = vTargetSize[eInverseOrien];
-
 	// If this is the root layout, offset all the children by half of m_vActualSize to center everything
+	// Also, if this is a vertical layout (that isn't reversed), start from the top (offset everything upward if there is extra room)
 	if(m_bIsRootLayout)
 	{
 		glm::vec2 vOffset(m_vActualSize.x * 0.5f, m_vActualSize.y * 0.5f);
@@ -449,13 +479,27 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 			{
 				pNode->pos.Offset(-vOffset.x, -vOffset.y);
 			});
+
+		if(m_eLayoutType == HYORIENT_Vertical && !m_bReverse)
+		{
+			//vOffset.y = static_cast<float>(m_vActualSize.y);
+			//std::for_each(m_ChildList.begin(), m_ChildList.end(),
+			//	[vOffset](IHyNode2d *pNode)
+			//	{
+			//		pNode->pos.Offset(0.0f, vOffset.y);
+			//	});
+		}
 	}
 
 	return m_vActualSize;
 }
 
-void HyLayout::GetDistributedScalingAmts(int32 iTargetLength, int32 iCurrLength, float &fExpandAmtOut, float &fShrinkAmtOut)
+std::vector<int> GetDistributedSizeOffsets(glm::ivec2 vTargetSize, glm::ivec2 vCurrSize)
+std::vector<int> HyLayout::GetDistributedScalingAmts(int32 iTargetLength, int32 iCurrLength)
 {
+	// TODO: Needs to also account for inverse constraints when the item has 'locked proportions'
+	
+
 	// Determine if current length fits within iTargetLength
 	float fDifference = static_cast<float>(iTargetLength) - static_cast<float>(iCurrLength);
 	

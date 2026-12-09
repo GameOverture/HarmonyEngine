@@ -119,9 +119,12 @@ void DlgSetUiPanel::SyncWidgets()
 	else
 		ui->stackedWidget->setCurrentIndex(PAGE_Node);
 
-	QPointF size = QPointF(m_Init.m_fWidth, m_Init.m_fHeight);
-	ui->grpSpecifySize->setChecked(size.x() != 0.0f && size.y() != 0.0f);
-	ui->vsbSpecifySize->SetValue(size);
+	QPointF initSize = QPointF(m_Init.m_fWidth, m_Init.m_fHeight);
+	ui->grpSpecifySize->setChecked(initSize.x() != 0.0f || initSize.y() != 0.0f);
+	if(ui->grpSpecifySize->isChecked())
+		ui->vsbSpecifySize->SetValue(initSize);
+	else
+		ui->vsbSpecifySize->SetValue(QPointF(0.0f, 0.0f));
 	ui->sbPrimFrame->setValue(static_cast<int>(m_Init.m_fStrokeSize));
 
 	SetPrimColor(m_Init.m_PanelColor, ui->btnPanelColor, false);
@@ -132,11 +135,6 @@ void DlgSetUiPanel::SyncWidgets()
 		ui->grpColors->setChecked(false);
 	else
 		ui->grpColors->setChecked(true);
-
-	if(ui->grpSpecifySize->isChecked())
-		ui->vsbSpecifySize->SetValue(size);
-	else
-		ui->vsbSpecifySize->SetValue(QPointF(0.0f, 0.0f));
 
 	ui->cmbNode->setCurrentIndex(ui->cmbNode->findData(m_NodeUuid));
 }
