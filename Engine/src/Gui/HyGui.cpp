@@ -33,8 +33,7 @@ HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyE
 {
 	sm_pGuiList.push_back(this);
 
-	SetSizePolicy(HYSIZEPOLICY_Flexible, HYSIZEPOLICY_Flexible);
-	m_RootLayout.SetSizePolicy(HYSIZEPOLICY_Flexible, HYSIZEPOLICY_Flexible);
+	SetSizePolicy(HYSIZEPOLICY_Flexible, HYSIZEPOLICY_Flexible, false);
 	m_RootLayout.SetAsRootLayout(true);
 
 	m_RootBtnGrp.SetAsAutoExclusive();
@@ -368,9 +367,9 @@ bool HyGui::SetSpacerSizePolicy(HySpacerHandle hSpacer, HySizePolicy eSizePolicy
 	if(m_SubSpacerMap.find(hSpacer) != m_SubSpacerMap.end())
 	{
 		if(m_SubSpacerMap[hSpacer]->GetOrientation() == HYORIENT_Horizontal)
-			m_SubSpacerMap[hSpacer]->SetSizePolicy(eSizePolicy, HYSIZEPOLICY_Fixed);
+			m_SubSpacerMap[hSpacer]->SetSizePolicy(eSizePolicy, HYSIZEPOLICY_Fixed, false);
 		else
-			m_SubSpacerMap[hSpacer]->SetSizePolicy(HYSIZEPOLICY_Fixed, eSizePolicy);
+			m_SubSpacerMap[hSpacer]->SetSizePolicy(HYSIZEPOLICY_Fixed, eSizePolicy, false);
 
 		SetSizeDirty();
 		return true;
@@ -473,14 +472,14 @@ bool HyGui::SetLayoutReverseOrder(bool bReverse, HyLayoutHandle hAffectedLayout 
 {
 	if(hAffectedLayout == HY_UNUSED_HANDLE)
 	{
-		m_RootLayout.ReverseOrder(bReverse);
+		m_RootLayout.SetReverseOrder(bReverse);
 		SetSizeDirty();
 		return true;
 	}
 	
 	if(m_SubLayoutMap.find(hAffectedLayout) != m_SubLayoutMap.end())
 	{
-		m_SubLayoutMap.at(hAffectedLayout)->ReverseOrder(bReverse);
+		m_SubLayoutMap.at(hAffectedLayout)->SetReverseOrder(bReverse);
 		SetSizeDirty();
 		return true;
 	}

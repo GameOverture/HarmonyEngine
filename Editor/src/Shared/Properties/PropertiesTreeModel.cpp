@@ -969,6 +969,7 @@ void PropertiesTreeModel::ResetValues()
 	case PROPERTIESTYPE_TileMapLayerData:
 	case PROPERTIESTYPE_ShapeData:
 	case PROPERTIESTYPE_UiPanel:
+	case PROPERTIESTYPE_SizePolicy:
 		return QVariant(valueRef.toObject());
 
 	case PROPERTIESTYPE_NumberFormat:
@@ -1036,6 +1037,7 @@ void PropertiesTreeModel::ResetValues()
 	case PROPERTIESTYPE_TileMapLayerData:
 	case PROPERTIESTYPE_ShapeData:
 	case PROPERTIESTYPE_UiPanel:
+	case PROPERTIESTYPE_SizePolicy:
 		return QJsonValue(valueRef.toJsonObject());
 
 	case PROPERTIESTYPE_NumberFormat:
@@ -1237,6 +1239,11 @@ QString PropertiesTreeModel::ConvertValueToString(TreeModelItem *pTreeItem) cons
 		sRetStr += "Panel";
 		break;
 
+	case PROPERTIESTYPE_SizePolicy: {
+		QJsonObject sizePolicyObj = treeItemValue.toJsonObject();
+		sRetStr += "H " + sizePolicyObj["horzPolicy"].toString() + "; V " + sizePolicyObj["vertPolicy"].toString() + (sizePolicyObj["lockProportions"].toBool() ? "(locked)" : "(unlocked)");
+		break; }
+
 	case PROPERTIESTYPE_NumberFormat:
 		sRetStr += "<formatting>";
 		break;
@@ -1352,6 +1359,7 @@ void PropertiesTreeModel::DeserializeJsonCategory(const QString &sCategory, cons
 			case PROPERTIESTYPE_TileMapLayerData:
 			case PROPERTIESTYPE_ShapeData:
 			case PROPERTIESTYPE_UiPanel:
+			case PROPERTIESTYPE_SizePolicy:
 				propValue = categoryObj[sProperty].toObject();
 				break;
 

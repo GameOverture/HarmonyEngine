@@ -11,6 +11,7 @@
 #include "Gui/IHyGuiBase.h"
 #include "Gui/Components/HyLayout.h"
 #include "Gui/HyGui.h"
+#include "Diagnostics/Console/IHyConsole.h"
 
 IHyGuiBase::IHyGuiBase(HyEntity2d *pParent /*= nullptr*/) :
 	HyEntity2d(pParent),
@@ -67,47 +68,9 @@ glm::ivec2 IHyGuiBase::SetSizeDimension(int32 iDimensionIndex, uint32 uiSizeHint
 	return Resize(m_vActualSize.x, uiSizeHint);
 }
 
-HySizePolicy IHyGuiBase::GetHorizontalPolicy() const
-{
-	return GetSizePolicy(HYORIENT_Horizontal);
-}
-
-HySizePolicy IHyGuiBase::GetVerticalPolicy() const
-{
-	return GetSizePolicy(HYORIENT_Vertical);
-}
-
-/*virtual*/ HySizePolicy IHyGuiBase::GetSizePolicy(HyOrientation eOrien) const
+HySizePolicy IHyGuiBase::GetSizePolicy(HyOrientation eOrien) const
 {
 	return m_SizePolicies[eOrien];
-}
-
-void IHyGuiBase::SetSizePolicy(HySizePolicy eHorizPolicy, HySizePolicy eVertPolicy)
-{
-	if(m_SizePolicies[HYORIENT_Horizontal] == eHorizPolicy && m_SizePolicies[HYORIENT_Vertical] == eVertPolicy)
-		return;
-
-	m_SizePolicies[HYORIENT_Horizontal] = eHorizPolicy;
-	m_SizePolicies[HYORIENT_Vertical] = eVertPolicy;
-	SetSizeDirty();
-}
-
-void IHyGuiBase::SetHorizontalPolicy(HySizePolicy ePolicy)
-{
-	if(m_SizePolicies[HYORIENT_Horizontal] == ePolicy)
-		return;
-
-	m_SizePolicies[HYORIENT_Horizontal] = ePolicy;
-	SetSizeDirty();
-}
-
-void IHyGuiBase::SetVerticalPolicy(HySizePolicy ePolicy)
-{
-	if(m_SizePolicies[HYORIENT_Vertical] == ePolicy)
-		return;
-
-	m_SizePolicies[HYORIENT_Vertical] = ePolicy;
-	SetSizeDirty();
 }
 
 bool IHyGuiBase::IsLockedProportions() const
@@ -115,19 +78,27 @@ bool IHyGuiBase::IsLockedProportions() const
 	return m_bLockProportions;
 }
 
-void IHyGuiBase::SetLockedProportions(bool bLockProportions)
+bool IHyGuiBase::SetSizePolicy(HySizePolicy eHorizPolicy, HySizePolicy eVertPolicy, bool bLockProportions)
 {
-	if(m_bLockProportions == bLockProportions)
-		return;
+	if(eHorizPolicy != eVertPolicy && bLockProportions)
+	{
+		HyLogWarning("IHyGuiBase::SetSizePolicy() - Cannot lock proportions when horizontal and vertical size policies are different. Ignoring call.");
+		return false;
+	}
 
+	if(m_SizePolicies[HYORIENT_Horizontal] == eHorizPolicy &&
+	   m_SizePolicies[HYORIENT_Vertical] == eVertPolicy &&
+	   m_bLockProportions == bLockProportions)
+	{
+		return true;
+	}
+
+	m_SizePolicies[HYORIENT_Horizontal] = eHorizPolicy;
+	m_SizePolicies[HYORIENT_Vertical] = eVertPolicy;
 	m_bLockProportions = bLockProportions;
 	SetSizeDirty();
+	return true;
 }
-
-//bool IHyGuiBase::IsAutoSize() const
-//{
-//	return m_vSizeHint.x <= 0 || m_vSizeHint.y <= 0;
-//}
 
 glm::ivec2 IHyGuiBase::GetMinSize() const
 {
@@ -245,6 +216,11 @@ glm::ivec2 IHyGuiBase::Resize(uint32 uiNewWidth, uint32 uiNewHeight)
 	m_bSizeDirty = false;
 
 	return m_vActualSize;
+}
+
+glm::ivec2 IHyGuiBase::Resize(glm::ivec2 vResize)
+{
+	return Resize(vResize.x, vResize.y);
 }
 
 void IHyGuiBase::SetSizeDirty()

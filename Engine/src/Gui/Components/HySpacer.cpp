@@ -41,9 +41,9 @@ void HySpacer::Setup(HySizePolicy eSizePolicy, uint32 uiSizeHint)
 
 	m_uiSizeHint = uiSizeHint;
 	if(m_eORIEN_TYPE == HYORIENT_Horizontal)
-		SetSizePolicy(eSizePolicy, HYSIZEPOLICY_Fixed);
+		SetSizePolicy(eSizePolicy, HYSIZEPOLICY_Fixed, false);
 	else
-		SetSizePolicy(HYSIZEPOLICY_Fixed, eSizePolicy);
+		SetSizePolicy(HYSIZEPOLICY_Fixed, eSizePolicy, false);
 }
 
 void HySpacer::SetSize(uint32 uiSizeHint)

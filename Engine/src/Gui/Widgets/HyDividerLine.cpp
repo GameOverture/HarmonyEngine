@@ -52,12 +52,12 @@ void HyDividerLine::SetOrientation(HyOrientation eOrientation)
 	if(eOrientation == HYORIENT_Horizontal)
 	{
 		m_uiEntityAttribs |= DIVIDERLINEATTRIB_IsHorizontal;
-		SetSizePolicy(HYSIZEPOLICY_Expanding, HYSIZEPOLICY_Fixed);
+		SetSizePolicy(HYSIZEPOLICY_Expanding, HYSIZEPOLICY_Fixed, false);
 	}
 	else
 	{
 		m_uiEntityAttribs &= ~DIVIDERLINEATTRIB_IsHorizontal;
-		SetSizePolicy(HYSIZEPOLICY_Fixed, HYSIZEPOLICY_Expanding);
+		SetSizePolicy(HYSIZEPOLICY_Fixed, HYSIZEPOLICY_Expanding, false);
 	}
 }
 

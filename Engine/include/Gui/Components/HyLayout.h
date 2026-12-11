@@ -26,14 +26,15 @@ class HyLayout : public IHyGuiBase
 	};
 
 	bool								m_bIsRootLayout;
+	bool								m_bReverse;
 	HyOrientation						m_eLayoutType;
-	bool								m_bReverse;			// By default items are appended left->right, or top->bottom (NOTE: 'm_bReverse' is defaulted ON when 'm_eOrientation' is HYORIEN_Vertical to achieve top->bottom as default)
 
-	uint32								m_uiNumExpandItems;	// How many child items have a size policy of EXPAND
-	uint32								m_uiNumShrinkItems;	// How many child items have a size policy of SHRINK
+	uint16								m_uiNumExpandItems;
+	uint16								m_uiNumShrinkItems;
+	std::vector<glm::ivec2>				m_DistributedSizeList;	// Size == NumChildren; Contains "valid" sizes for each child to help utilize available space - "valid" considers size policies, min/max constraints, and locked proportions
 
-	int32								m_iWidgetSpacing;	// Spacing between widgets inside the layout
-	HyMargins<int16>					m_Margins;			// Pixel margins
+	int32								m_iWidgetSpacing;		// Spacing between widgets inside the layout
+	HyMargins<int16>					m_Margins;				// Pixel margins
 
 public:
 	HyLayout(HyOrientation eLayoutType, int32 iWidgetSpacing, HyEntity2d *pParent = nullptr);
@@ -45,20 +46,22 @@ public:
 	HyOrientation GetLayoutType() const;
 	void SetLayoutType(HyOrientation eLayoutType);
 
-	virtual HySizePolicy GetSizePolicy(HyOrientation eOrien) const override;
+	//virtual HySizePolicy GetSizePolicy(HyOrientation eOrien) const override;
 
 	void AppendItem(IHyGuiBase &itemRef);
 	bool RemoveItem(IHyGuiBase &itemRef);
 	void DetachAllItems();
 
 	bool IsReverseOrder() const;
-	void ReverseOrder(bool bReverse);
+	void SetReverseOrder(bool bReverse);
 
 	const HyMargins<int16> &GetMargins() const;
 	void SetMargins(int16 iLeft, int16 iBottom, int16 iRight, int16 iTop);
 	void SetMargins(const HyMargins<int16> &newMargins);
 	int32 GetWidgetSpacing() const;
 	void SetWidgetSpacing(int32 iWidgetSpacing);
+
+	int32 GetNumSpacers() const;
 
 	bool RequestWidgetFocus(IHyWidget *pWidget);
 	bool IsWidgetInputAllowed();
@@ -69,7 +72,7 @@ protected:
 	virtual glm::ivec2 OnCalcPreferredSize() override;
 	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;
 
-	std::vector<int> GetDistributedSizeOffsets(glm::ivec2 vTargetSize, glm::ivec2 vCurrSize);
+	//inline void GetDistributedSizeOffsets(std::vector<glm::ivec2> &distributedSizeOffsetListRef, glm::ivec2 vTargetSize, glm::ivec2 vSizeHint, HyOrientation eOrientation, HyOrientation eInverseOrien);
 
 private:
 	using HyEntity2d::ChildAppend;

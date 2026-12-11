@@ -393,6 +393,9 @@ if(Qt6_DIR)
 		src/Widget/WgtShapeData.cpp
 		src/Widget/WgtShapeData.h
 		src/Widget/WgtShapeData.ui
+		src/Widget/WgtSizePolicy.cpp
+		src/Widget/WgtSizePolicy.h
+		src/Widget/WgtSizePolicy.ui
 		src/Widget/WgtSpineAnims.cpp
 		src/Widget/WgtSpineAnims.h
 		src/Widget/WgtSpineAnims.ui

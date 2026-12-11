@@ -518,12 +518,15 @@ QJsonValue EntityDrawItem::ExtractPropertyData(QString sCategory, QString sPrope
 			return QJsonValue(static_cast<IHyWidget *>(pThisHyNode)->IsHideDownState());
 		if(sPropertyName == "Hide Highlighted")
 			return QJsonValue(static_cast<IHyWidget *>(pThisHyNode)->IsHideHighlighted());
-		if(sPropertyName == "Horizontal Policy")
-			return QJsonValue(HyGlobal::SizePolicyName(static_cast<IHyWidget *>(pThisHyNode)->GetHorizontalPolicy()));
-		if(sPropertyName == "Vertical Policy")
-			return QJsonValue(HyGlobal::SizePolicyName(static_cast<IHyWidget *>(pThisHyNode)->GetVerticalPolicy()));
-		if(sPropertyName == "Lock Proportions")
-			return QJsonValue(static_cast<IHyWidget *>(pThisHyNode)->IsLockedProportions());
+		if(sPropertyName == "Size Policy")
+		{
+			QJsonObject sizePolicyObj;
+			sizePolicyObj.insert("horzPolicy", HyGlobal::SizePolicyName(static_cast<IHyWidget *>(pThisHyNode)->GetSizePolicy(HYORIENT_Horizontal)));
+			sizePolicyObj.insert("vertPolicy", HyGlobal::SizePolicyName(static_cast<IHyWidget *>(pThisHyNode)->GetSizePolicy(HYORIENT_Vertical)));
+			sizePolicyObj.insert("lockProportions", static_cast<IHyWidget *>(pThisHyNode)->IsLockedProportions());
+
+			return QJsonValue(sizePolicyObj);
+		}
 		if(sPropertyName == "Min Size")
 		{
 			glm::ivec2 vMinSize = static_cast<IHyWidget *>(pThisHyNode)->GetMinSize();
@@ -1375,12 +1378,13 @@ void ExtrapolateProperties(Project &projectRef,
 					static_cast<IHyWidget *>(pThisHyNode)->SetHideDownState(widgetObj["Hide Down State"].toBool());
 				if(widgetObj.contains("Hide Highlighted"))
 					static_cast<IHyWidget *>(pThisHyNode)->SetHideHighlighted(widgetObj["Hide Highlighted"].toBool());
-				if(widgetObj.contains("Horizontal Policy"))
-					static_cast<IHyWidget *>(pThisHyNode)->SetHorizontalPolicy(HyGlobal::GetSizePolicyFromString(widgetObj["Horizontal Policy"].toString()));
-				if(widgetObj.contains("Vertical Policy"))
-					static_cast<IHyWidget *>(pThisHyNode)->SetVerticalPolicy(HyGlobal::GetSizePolicyFromString(widgetObj["Vertical Policy"].toString()));
-				if(widgetObj.contains("Lock Proportions"))
-					static_cast<IHyWidget *>(pThisHyNode)->SetLockedProportions(widgetObj["Lock Proportions"].toBool());
+				if(widgetObj.contains("Size Policy"))
+				{
+					QJsonObject sizePolicyObj = widgetObj["Size Policy"].toObject();
+					static_cast<IHyWidget *>(pThisHyNode)->SetSizePolicy(HyGlobal::GetSizePolicyFromString(sizePolicyObj["horzPolicy"].toString()),
+																		 HyGlobal::GetSizePolicyFromString(sizePolicyObj["vertPolicy"].toString()),
+																		 sizePolicyObj["lockProportions"].toBool());
+				}
 				if(widgetObj.contains("Min Size"))
 				{
 					QJsonArray minSizeArray = widgetObj["Min Size"].toArray();

@@ -12,6 +12,7 @@
 #include "PropertiesTreeModel.h"
 #include "WgtVectorSpinBox.h"
 #include "WgtShapeData.h"
+#include "WgtSizePolicy.h"
 #include "ProjectItemData.h"
 #include "IModel.h"
 #include "SpriteModels.h"
@@ -371,6 +372,10 @@ PropertiesDelegate::PropertiesDelegate(PropertiesTreeView *pTableView, QObject *
 		}
 		break; }
 
+	case PROPERTIESTYPE_SizePolicy:
+		pReturnWidget = new WgtSizePolicy(HYSIZEPOLICY_Fixed, HYSIZEPOLICY_Fixed, false, pParent);
+		break;
+
 	case PROPERTIESTYPE_NumberFormat: {
 		const QVariant &origValue = pPropertiesTreeModel->GetIndexValue(index);
 		DlgNumberFormat *pDlg = new DlgNumberFormat("Set Number Format", origValue.toUInt());
@@ -467,6 +472,14 @@ PropertiesDelegate::PropertiesDelegate(PropertiesTreeView *pTableView, QObject *
 			static_cast<WgtShapeData *>(pEditor)->SetValue(bIsActiveEditModeItem, propValue);
 			break; }
 
+		case PROPERTIESTYPE_SizePolicy: {
+			QJsonObject sizePolicyObj = propValue.toJsonObject();
+			static_cast<WgtSizePolicy *>(pEditor)->Init(
+				HyGlobal::GetSizePolicyFromString(sizePolicyObj["horzPolicy"].toString(HyGlobal::SizePolicyName(HYSIZEPOLICY_Fixed))),
+				HyGlobal::GetSizePolicyFromString(sizePolicyObj["vertPolicy"].toString(HyGlobal::SizePolicyName(HYSIZEPOLICY_Fixed))),
+				false);
+			break; }
+
 		default:
 			HyGuiLog("PropertiesDelegate::setEditorData() Unsupported Delegate type:" % QString::number(propDefRef.eType), LOGTYPE_Error);
 		}
@@ -524,6 +537,9 @@ PropertiesDelegate::PropertiesDelegate(PropertiesTreeView *pTableView, QObject *
 		break;
 	case PROPERTIESTYPE_ShapeData:
 		newValue = static_cast<WgtShapeData *>(pEditor)->GetValue();
+		break;
+	case PROPERTIESTYPE_SizePolicy:
+		newValue = static_cast<WgtSizePolicy *>(pEditor)->Serialize();
 		break;
 
 	default:

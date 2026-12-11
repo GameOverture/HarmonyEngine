@@ -1456,45 +1456,38 @@ QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, Entit
 			if(widgetObj.contains("Hide Highlighted"))
 				sSrc += sCodeName + "SetHideHighlighted(" + (widgetObj["Hide Highlighted"].toBool() ? "true" : "false") + ");" + sNewLine;
 
-			QString sHorzSizePolicy;
-			if(widgetObj.contains("Horizontal Policy"))
+			if(widgetObj.contains("Size Policy"))
 			{
-				HySizePolicy eHorzSizePolicy = HyGlobal::GetSizePolicyFromString(widgetObj["Horizontal Policy"].toString());
-				switch(eHorzSizePolicy)
+				QJsonObject sizePolicyObj = widgetObj["Size Policy"].toObject();
+
+				QString sHorzSizePolicy;
+				switch(HyGlobal::GetSizePolicyFromString(sizePolicyObj["horzPolicy"].toString()))
 				{
-				case HYSIZEPOLICY_Fixed:		sHorzSizePolicy = "HYSIZEPOLICY_Fixed";	break;
-				case HYSIZEPOLICY_Expanding:	sHorzSizePolicy = "HYSIZEPOLICY_Expanding";	break;
-				case HYSIZEPOLICY_Shrinkable:	sHorzSizePolicy = "HYSIZEPOLICY_Shrinkable";	break;
-				case HYSIZEPOLICY_Flexible:		sHorzSizePolicy = "HYSIZEPOLICY_Flexible";	break;
+				case HYSIZEPOLICY_Fixed:		sHorzSizePolicy = "HYSIZEPOLICY_Fixed"; break;
+				case HYSIZEPOLICY_Expanding:	sHorzSizePolicy = "HYSIZEPOLICY_Expanding"; break;
+				case HYSIZEPOLICY_Shrinkable:	sHorzSizePolicy = "HYSIZEPOLICY_Shrinkable"; break;
+				case HYSIZEPOLICY_Flexible:		sHorzSizePolicy = "HYSIZEPOLICY_Flexible"; break;
 				default:
-					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Unhandled horizontal size policy: " + widgetObj["Horizontal Policy"].toString(), LOGTYPE_Error);
+					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Unhandled horizontal size policy: " + sizePolicyObj["horzPolicy"].toString(), LOGTYPE_Error);
 					break;
 				}
-			}
-			QString sVertSizePolicy;
-			if(widgetObj.contains("Vertical Policy"))
-			{
-				HySizePolicy eVertSizePolicy = HyGlobal::GetSizePolicyFromString(widgetObj["Vertical Policy"].toString());
-				switch(eVertSizePolicy)
+
+				QString sVertSizePolicy;
+				switch(HyGlobal::GetSizePolicyFromString(sizePolicyObj["vertPolicy"].toString()))
 				{
-				case HYSIZEPOLICY_Fixed:		sVertSizePolicy = "HYSIZEPOLICY_Fixed";	break;
-				case HYSIZEPOLICY_Expanding:	sVertSizePolicy = "HYSIZEPOLICY_Expanding";	break;
-				case HYSIZEPOLICY_Shrinkable:	sVertSizePolicy = "HYSIZEPOLICY_Shrinkable";	break;
-				case HYSIZEPOLICY_Flexible:		sVertSizePolicy = "HYSIZEPOLICY_Flexible";	break;
+				case HYSIZEPOLICY_Fixed:		sVertSizePolicy = "HYSIZEPOLICY_Fixed"; break;
+				case HYSIZEPOLICY_Expanding:	sVertSizePolicy = "HYSIZEPOLICY_Expanding"; break;
+				case HYSIZEPOLICY_Shrinkable:	sVertSizePolicy = "HYSIZEPOLICY_Shrinkable"; break;
+				case HYSIZEPOLICY_Flexible:		sVertSizePolicy = "HYSIZEPOLICY_Flexible"; break;
 				default:
-					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Unhandled vertical size policy: " + widgetObj["Vertical Policy"].toString(), LOGTYPE_Error);
+					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Unhandled vertical size policy: " + sizePolicyObj["vertPolicy"].toString(), LOGTYPE_Error);
 					break;
 				}
+				
+				QString sLockProportions = sizePolicyObj["lockProportions"].toBool() ? "true" : "false";
+				sSrc += sCodeName + "SetSizePolicy(" + sHorzSizePolicy + ", " + sVertSizePolicy + ", " + sLockProportions + ");" + sNewLine;
 			}
-			if(sHorzSizePolicy.isEmpty() == false && sVertSizePolicy.isEmpty() == false)
-				sSrc += sCodeName + "SetSizePolicy(" + sHorzSizePolicy + ", " + sVertSizePolicy + ");" + sNewLine;
-			else if(sHorzSizePolicy.isEmpty() == false)
-				sSrc += sCodeName + "SetHorizontalPolicy(" + sHorzSizePolicy + ");" + sNewLine;
-			else if(sVertSizePolicy.isEmpty() == false)
-				sSrc += sCodeName + "SetVerticalPolicy(" + sVertSizePolicy + ");" + sNewLine;
-			
-			if(widgetObj.contains("Lock Proportions"))
-				sSrc += sCodeName + "SetLockedProportions(" + (widgetObj["Lock Proportions"].toBool() ? "true" : "false") + ");" + sNewLine;
+
 			if(widgetObj.contains("Min Size"))
 			{
 				QJsonArray minSizeArray = widgetObj["Min Size"].toArray();

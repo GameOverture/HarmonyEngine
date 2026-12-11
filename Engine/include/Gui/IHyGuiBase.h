@@ -26,9 +26,9 @@ private:
 	glm::ivec2							m_vMaxSize;
 
 	glm::ivec2							m_vSizeHint;	// Ideal size. If a dimension is '0' then autosize it
+	HySizePolicy						m_SizePolicies[HYNUM_ORIENTATIONS];
 	bool								m_bSizeDirty;
 	bool								m_bLockProportions;
-	HySizePolicy						m_SizePolicies[HYNUM_ORIENTATIONS];
 
 public:
 	IHyGuiBase(HyEntity2d *pParent = nullptr);
@@ -40,15 +40,9 @@ public:
 	float GetSizeDimension(int32 iDimensionIndex, float fPercent = 1.0f);
 	glm::ivec2 SetSizeDimension(int32 iDimensionIndex, uint32 uiSizeHint);
 
-	HySizePolicy GetHorizontalPolicy() const;
-	HySizePolicy GetVerticalPolicy() const;
-	virtual HySizePolicy GetSizePolicy(HyOrientation eOrien) const;
-	void SetSizePolicy(HySizePolicy eHorizPolicy, HySizePolicy eVertPolicy);
-	void SetHorizontalPolicy(HySizePolicy ePolicy);
-	void SetVerticalPolicy(HySizePolicy ePolicy);
-
+	HySizePolicy GetSizePolicy(HyOrientation eOrien) const;
 	bool IsLockedProportions() const;
-	void SetLockedProportions(bool bLockProportions);
+	bool SetSizePolicy(HySizePolicy eHorizPolicy, HySizePolicy eVertPolicy, bool bLockProportions);
 
 	glm::ivec2 GetMinSize() const; // Returns the value of minimum size vector regardless of the set size policy
 	void SetMinSize(uint32 uiMinSizeX, uint32 uiMinSizeY);
@@ -58,6 +52,7 @@ public:
 	bool IsSizeDirty() const;
 	glm::ivec2 GetPreferredSize();											// Ideal size. If a dimension is '0' then autosize it
 	glm::ivec2 Resize(uint32 uiNewWidth, uint32 uiNewHeight);
+	glm::ivec2 Resize(glm::ivec2 vResize);
 
 	void SetSizeDirty();
 
