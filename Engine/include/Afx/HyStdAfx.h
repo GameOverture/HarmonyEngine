@@ -79,6 +79,7 @@ typedef uint32 HyLayoutHandle;
 
 #define HY_SIZEFLAG_EXPAND (1 << 0)
 #define HY_SIZEFLAG_SHRINK (1 << 1)
+#define HY_SIZEFLAG_PRIORITY (1 << 2)
 
 enum HyType
 {
@@ -351,14 +352,27 @@ enum HyPanelState
 
 enum HySizePolicy
 {
-	HYSIZEPOLICY_Unknown = -1,
+	HYSIZEPOLICY_Unknown			= -1,
 
-	HYSIZEPOLICY_Fixed = 0,												// GetSizeHint() is the only acceptable alternative, so the widget can never grow or shrink (e.g. the vertical direction of a push button).
-	HYSIZEPOLICY_Expanding = HY_SIZEFLAG_EXPAND,						// GetSizeHint() is the minimum size. The widget can make use of extra space, so it should get as much space as possible (e.g. the horizontal direction of a horizontal slider).
-	HYSIZEPOLICY_Shrinkable = HY_SIZEFLAG_SHRINK,						// GetSizeHint() is the maximum size. The widget can be shrunk an amount without detriment if other widgets need the space (e.g. a separator line). It cannot be larger than the size provided by SizeHint().
-	HYSIZEPOLICY_Flexible = HY_SIZEFLAG_SHRINK | HY_SIZEFLAG_EXPAND,	// GetSizeHint() is a sensible size, but the widget can be shrunk and still be useful. The widget can make use of extra space, so it should get as much space as possible (e.g. the horizontal direction of a horizontal slider).
+	HYSIZEPOLICY_Fixed				= 0,																// GetPreferredSize() is the only acceptable value
+	HYSIZEPOLICY_Expand				= HY_SIZEFLAG_EXPAND,												// GetPreferredSize() is the minimum size. The widget can be expanded to its GetMaxSize() to make use of extra space (e.g. the horizontal direction of a horizontal slider).
+	HYSIZEPOLICY_Shrink				= HY_SIZEFLAG_SHRINK,												// GetPreferredSize() is the maximum size. The widget can be shrunk to its GetMinSize() amount without detriment.
+	HYSIZEPOLICY_Flexible			= HY_SIZEFLAG_SHRINK | HY_SIZEFLAG_EXPAND,							// GetPreferredSize() is a sensible size, but the widget can be expanded or shrunk to its Min/Max sizes.
+	HYSIZEPOLICY_PriorityExpand		= HY_SIZEFLAG_PRIORITY | HY_SIZEFLAG_EXPAND,						// The widget can make use of extra space, so it should get as much space as possible (e.g. the horizontal direction of a horizontal slider).
+	HYSIZEPOLICY_PriorityShrink		= HY_SIZEFLAG_PRIORITY | HY_SIZEFLAG_SHRINK,						// The widget is fine with shrinking, and will try to take up as little space as possible
+	HYSIZEPOLICY_PriorityFlexible	= HY_SIZEFLAG_PRIORITY | HY_SIZEFLAG_SHRINK | HY_SIZEFLAG_EXPAND,	// The widget can make use of extra space, but is also fine with shrinking, and will take its share among other widgets with the same high priority
+};
+enum HySizePolicyIndex
+{
+	HYSIZEPOLICYINDEX_Fixed = 0,
+	HYSIZEPOLICYINDEX_Expand,
+	HYSIZEPOLICYINDEX_Shrink,
+	HYSIZEPOLICYINDEX_Flexible,
+	HYSIZEPOLICYINDEX_PriorityExpand,
+	HYSIZEPOLICYINDEX_PriorityShrink,
+	HYSIZEPOLICYINDEX_PriorityFlexible,
 
-	HYNUM_SIZEPOLICIES = 4
+	HYNUM_SIZEPOLICIES
 };
 
 enum HyOrientation

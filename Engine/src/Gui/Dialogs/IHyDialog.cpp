@@ -59,7 +59,7 @@ IHyDialog::IHyDialog(std::string sTitle, const HyPanelInit &panelInitRef, const 
 void IHyDialog::InsertButtonList()
 {
 	HyLayoutHandle hButtonBox = InsertLayout(HYORIENT_Horizontal);
-	InsertSpacer(HYSIZEPOLICY_Expanding, 0, hButtonBox);
+	InsertSpacer(HYSIZEPOLICY_PriorityExpand, 0, hButtonBox);
 	for(HyButton *pBtn : m_ButtonList)
 		InsertWidget(*pBtn, hButtonBox);
 }

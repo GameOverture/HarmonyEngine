@@ -519,7 +519,7 @@ void EntityTreeItemData::InitalizePropertyModel()
 
 	case ITEM_UiSpacer:
 		m_pPropertiesModel->InsertCategory(-1, "Spacer", QVariant(), false, "Pads space between widgets within a layout");
-		m_pPropertiesModel->AppendProperty("Spacer", "Size Policy", PROPERTIESTYPE_ComboBoxString, HyGlobal::SizePolicyName(HYSIZEPOLICY_Expanding), "Hints to the spacer on how it should size itself", PROPERTIESACCESS_ToggleUnchecked, QVariant(), QVariant(), QVariant(), QString(), QString(), HyGlobal::GetSizePolicyNameList());
+		m_pPropertiesModel->AppendProperty("Spacer", "Size Policy", PROPERTIESTYPE_ComboBoxString, HyGlobal::SizePolicyName(HYSIZEPOLICY_PriorityExpand), "Hints to the spacer on how it should size itself", PROPERTIESACCESS_ToggleUnchecked, QVariant(), QVariant(), QVariant(), QString(), QString(), HyGlobal::GetSizePolicyNameList());
 		m_pPropertiesModel->AppendProperty("Spacer", "Size", PROPERTIESTYPE_int, 0, "Sets the spacer's size hint in pixels", PROPERTIESACCESS_ToggleUnchecked, 0, iRANGE, 1);
 		break;
 

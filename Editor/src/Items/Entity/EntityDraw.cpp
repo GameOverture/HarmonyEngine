@@ -542,7 +542,7 @@ void EntityDraw::SetExtrapolatedProperties()
 					pGuiItem->m_hHandle = HY_UNUSED_HANDLE;
 
 					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
-					pGuiItem->m_hHandle = pRootGui->InsertSpacer(HYSIZEPOLICY_Expanding, 0, hLayoutHandle);
+					pGuiItem->m_hHandle = pRootGui->InsertSpacer(HYSIZEPOLICY_PriorityExpand, 0, hLayoutHandle);
 				}
 			}
 

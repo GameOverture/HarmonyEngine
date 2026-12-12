@@ -1463,10 +1463,13 @@ QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, Entit
 				QString sHorzSizePolicy;
 				switch(HyGlobal::GetSizePolicyFromString(sizePolicyObj["horzPolicy"].toString()))
 				{
-				case HYSIZEPOLICY_Fixed:		sHorzSizePolicy = "HYSIZEPOLICY_Fixed"; break;
-				case HYSIZEPOLICY_Expanding:	sHorzSizePolicy = "HYSIZEPOLICY_Expanding"; break;
-				case HYSIZEPOLICY_Shrinkable:	sHorzSizePolicy = "HYSIZEPOLICY_Shrinkable"; break;
-				case HYSIZEPOLICY_Flexible:		sHorzSizePolicy = "HYSIZEPOLICY_Flexible"; break;
+				case HYSIZEPOLICY_Fixed:			sHorzSizePolicy = "HYSIZEPOLICY_Fixed"; break;
+				case HYSIZEPOLICY_Expand:			sHorzSizePolicy = "HYSIZEPOLICY_Expanding"; break;
+				case HYSIZEPOLICY_Shrink:			sHorzSizePolicy = "HYSIZEPOLICY_Shrinkable"; break;
+				case HYSIZEPOLICY_Flexible:			sHorzSizePolicy = "HYSIZEPOLICY_Flexible"; break;
+				case HYSIZEPOLICY_PriorityExpand:	sHorzSizePolicy = "HYSIZEPOLICY_PriorityExpand"; break;
+				case HYSIZEPOLICY_PriorityShrink:	sHorzSizePolicy = "HYSIZEPOLICY_PriorityShrink"; break;
+				case HYSIZEPOLICY_PriorityFlexible:	sHorzSizePolicy = "HYSIZEPOLICY_PriorityFlexible"; break;
 				default:
 					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Unhandled horizontal size policy: " + sizePolicyObj["horzPolicy"].toString(), LOGTYPE_Error);
 					break;
@@ -1475,10 +1478,13 @@ QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, Entit
 				QString sVertSizePolicy;
 				switch(HyGlobal::GetSizePolicyFromString(sizePolicyObj["vertPolicy"].toString()))
 				{
-				case HYSIZEPOLICY_Fixed:		sVertSizePolicy = "HYSIZEPOLICY_Fixed"; break;
-				case HYSIZEPOLICY_Expanding:	sVertSizePolicy = "HYSIZEPOLICY_Expanding"; break;
-				case HYSIZEPOLICY_Shrinkable:	sVertSizePolicy = "HYSIZEPOLICY_Shrinkable"; break;
-				case HYSIZEPOLICY_Flexible:		sVertSizePolicy = "HYSIZEPOLICY_Flexible"; break;
+				case HYSIZEPOLICY_Fixed:			sVertSizePolicy = "HYSIZEPOLICY_Fixed"; break;
+				case HYSIZEPOLICY_Expand:			sVertSizePolicy = "HYSIZEPOLICY_Expanding"; break;
+				case HYSIZEPOLICY_Shrink:			sVertSizePolicy = "HYSIZEPOLICY_Shrinkable"; break;
+				case HYSIZEPOLICY_Flexible:			sVertSizePolicy = "HYSIZEPOLICY_Flexible"; break;
+				case HYSIZEPOLICY_PriorityExpand:	sVertSizePolicy = "HYSIZEPOLICY_PriorityExpand"; break;
+				case HYSIZEPOLICY_PriorityShrink:	sVertSizePolicy = "HYSIZEPOLICY_PriorityShrink"; break;
+				case HYSIZEPOLICY_PriorityFlexible:	sVertSizePolicy = "HYSIZEPOLICY_PriorityFlexible"; break;
 				default:
 					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Unhandled vertical size policy: " + sizePolicyObj["vertPolicy"].toString(), LOGTYPE_Error);
 					break;

@@ -165,12 +165,12 @@ void HySlider::SetOrientation(HyOrientation eOrien)
 	if(eOrien == HYORIENT_Horizontal)
 	{
 		m_uiEntityAttribs &= ~SLIDERATTRIB_IsVertical;
-		SetSizePolicy(HYSIZEPOLICY_Expanding, HYSIZEPOLICY_Fixed, false);
+		SetSizePolicy(HYSIZEPOLICY_Expand, HYSIZEPOLICY_Fixed, false);
 	}
 	else
 	{
 		m_uiEntityAttribs |= SLIDERATTRIB_IsVertical;
-		SetSizePolicy(HYSIZEPOLICY_Fixed, HYSIZEPOLICY_Expanding, false);
+		SetSizePolicy(HYSIZEPOLICY_Fixed, HYSIZEPOLICY_Expand, false);
 	}
 
 	SetAssembleNeeded();

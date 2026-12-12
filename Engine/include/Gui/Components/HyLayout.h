@@ -29,8 +29,14 @@ class HyLayout : public IHyGuiBase
 	bool								m_bReverse;
 	HyOrientation						m_eLayoutType;
 
-	uint16								m_uiNumExpandItems;
-	uint16								m_uiNumShrinkItems;
+	struct SizePolicyManifest
+	{
+		uint16							m_uiNumExpand;
+		uint16							m_uiNumShrink;
+		uint16							m_uiNumPriorityExpand;
+		uint16							m_uiNumPriorityShrink;
+	};
+	SizePolicyManifest					m_SizePolicyManifest[HYNUM_ORIENTATIONS];
 	std::vector<glm::ivec2>				m_DistributedSizeList;	// Size == NumChildren; Contains "valid" sizes for each child to help utilize available space - "valid" considers size policies, min/max constraints, and locked proportions
 
 	int32								m_iWidgetSpacing;		// Spacing between widgets inside the layout
@@ -72,6 +78,7 @@ protected:
 	virtual glm::ivec2 OnCalcPreferredSize() override;
 	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;
 
+	void DistributeSizeOffsetsAlongOrien(HyOrientation eOrientation, HyOrientation eInverseOrien, int iOrienDifference, bool bPriorityItemsOnly);
 	//inline void GetDistributedSizeOffsets(std::vector<glm::ivec2> &distributedSizeOffsetListRef, glm::ivec2 vTargetSize, glm::ivec2 vSizeHint, HyOrientation eOrientation, HyOrientation eInverseOrien);
 
 private:

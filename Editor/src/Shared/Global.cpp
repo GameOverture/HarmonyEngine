@@ -181,10 +181,13 @@
 	sm_TweenPropNames[TWEENPROP_Scale] = "Scale";
 	sm_TweenPropNames[TWEENPROP_Alpha] = "Alpha";
 
-	sm_SizePolicyNames[HYSIZEPOLICY_Fixed] = "Fixed";
-	sm_SizePolicyNames[HYSIZEPOLICY_Expanding] = "Expanding";
-	sm_SizePolicyNames[HYSIZEPOLICY_Shrinkable] = "Shrinkable";
-	sm_SizePolicyNames[HYSIZEPOLICY_Flexible] = "Flexible";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_Fixed] = "Fixed";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_Expand] = "Expand";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_Shrink] = "Shrink";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_Flexible] = "Flexible";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_PriorityExpand] = "Priority Expand";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_PriorityShrink] = "Priority Shrink";
+	sm_SizePolicyNames[HYSIZEPOLICYINDEX_PriorityFlexible] = "Priority Flexible";
 
 	sm_sSubIconNames[SUBICON_None] = "";
 	sm_sSubIconNames[SUBICON_New] = "-New";
