@@ -18,6 +18,8 @@ class HyPanel;
 
 class IHyGuiBase : public HyEntity2d
 {
+	friend class HyLayout;
+
 protected:
 	glm::ivec2							m_vActualSize;
 
@@ -29,6 +31,9 @@ private:
 	HySizePolicy						m_SizePolicies[HYNUM_ORIENTATIONS];
 	bool								m_bSizeDirty;
 	bool								m_bLockProportions;
+
+	bool								m_bExpandableFlag;	// Used internally by HyLayout
+	bool								m_bShrinkableFlag;	// Used internally by HyLayout
 
 public:
 	IHyGuiBase(HyEntity2d *pParent = nullptr);
