@@ -551,7 +551,7 @@ QUuid EntityWidget::FindLayoutItemFromSelected() const
 		return QUuid();
 
 	EntityTreeItemData *pCurItemData = ui->nodeTree->model()->data(selectedIndices[0], Qt::UserRole).value<EntityTreeItemData *>();
-	return static_cast<EntityModel *>(m_ItemRef.GetModel())->GetTreeModel().FindGuiLayoutUuid(pCurItemData);
+	return static_cast<EntityModel *>(m_ItemRef.GetModel())->GetTreeModel().FindGuiLayoutUuid(pCurItemData, true);
 }
 
 void EntityWidget::ExpandAllGuiLayouts()

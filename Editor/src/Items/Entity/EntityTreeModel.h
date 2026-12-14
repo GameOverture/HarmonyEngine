@@ -108,7 +108,7 @@ public:
 	void InsertGuiItem(QUuid uuidParent, QJsonObject guiItemObj);
 	bool PopGuiItem(EntityTreeItemData *pItem);
 	GuiItem *FindGuiItem(EntityTreeItemData *pItem); // Find the GuiItem that corresponds to 'pItem'
-	QUuid FindGuiLayoutUuid(EntityTreeItemData *pItem) const; // Find the layout that contains 'pItem' and return its UUID
+	QUuid FindGuiLayoutUuid(EntityTreeItemData *pItem, bool bReturnSelfIfLayout) const; // Find the layout that contains 'pItem' and return its UUID
 	void RefreshGuiLayout(); // Take the current heirarchy in the model and set it as m_GuiLayout
 
 	GuiItem &GetGuiRootLayout();

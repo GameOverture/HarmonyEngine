@@ -311,50 +311,30 @@ EntityTreeModel::GuiItem *EntityTreeModel::FindGuiItem(EntityTreeItemData *pItem
 	return nullptr;
 }
 
-QUuid EntityTreeModel::FindGuiLayoutUuid(EntityTreeItemData *pItem) const
+QUuid EntityTreeModel::FindGuiLayoutUuid(EntityTreeItemData *pItem, bool bReturnSelfIfLayout) const
 {
-	// Search through m_GuiLayout for the GuiItem that equals 'itemUuid' and set it to pCurItem
-	QUuid itemUuid = pItem->GetThisUuid();
+	if(bReturnSelfIfLayout && pItem->GetType() == ITEM_UiLayout)
+		return pItem->GetThisUuid();
 
-	const GuiItem *pCurItem = nullptr;
-	std::function<void(const EntityTreeModel::GuiItem &)> fpFindFunc =
+	// Search through m_GuiLayout (the root) for the GuiItem that equals 'itemUuid' and set its parent to `pParentItem`
+	QUuid itemUuid = pItem->GetThisUuid();
+	const GuiItem *pParentItem = nullptr;
+	std::function<void(const EntityTreeModel::GuiItem &)> fpFindParentFunc =
 		[&](const EntityTreeModel::GuiItem &curItem)
 		{
-			if(curItem == itemUuid)
-				pCurItem = &curItem;
 			for(const GuiItem &child : curItem.m_ChildList)
-				fpFindFunc(child);
-		};
-	fpFindFunc(m_GuiLayout);
-
-	if(pCurItem == nullptr)
-		return QUuid();
-
-	// Now search upward from pCurItem
-	while(pCurItem)
-	{
-		EntityTreeItemData *pTreeItem = FindTreeItemData(pCurItem->m_Uuid);
-		if(pTreeItem && pTreeItem->GetType() == ITEM_UiLayout)
-			return pTreeItem->GetThisUuid(); // Found the layout!
-
-		const GuiItem *pParentItem = nullptr;
-		std::function<void(const EntityTreeModel::GuiItem &)> fpFindParentFunc =
-			[&](const EntityTreeModel::GuiItem &curItem)
 			{
-				for(const GuiItem &child : curItem.m_ChildList)
+				if(child == itemUuid)
 				{
-					if(child == pCurItem->m_Uuid)
-					{
-						pParentItem = &curItem;
-						return;
-					}
-					fpFindParentFunc(child);
+					pParentItem = &curItem;
+					return;
 				}
-			};
-		fpFindParentFunc(m_GuiLayout);
-
-		pCurItem = pParentItem;
-	}
+				fpFindParentFunc(child);
+			}
+		};
+	fpFindParentFunc(m_GuiLayout);
+	if(pParentItem)
+		return pParentItem->m_Uuid;
 
 	return QUuid();
 }
@@ -912,7 +892,7 @@ void EntityTreeModel::Cmd_ResetFusedItems()
 							InsertTreeItem(m_ModelRef.GetItem().GetProject(), pEntTreeItemData, GetItem(parentIndex), -1);
 						else // Move the widget item to the layout heirarchy based on 'm_GuiLayout'
 						{
-							EntityTreeItemData *pGuiLayoutParent = FindTreeItemData(FindGuiLayoutUuid(pEntTreeItemData));
+							EntityTreeItemData *pGuiLayoutParent = FindTreeItemData(FindGuiLayoutUuid(pEntTreeItemData, false));
 							MoveTreeItem(pEntTreeItemData, pGuiLayoutParent, -1);
 						}
 

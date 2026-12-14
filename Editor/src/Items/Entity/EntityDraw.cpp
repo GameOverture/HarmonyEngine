@@ -524,13 +524,13 @@ void EntityDraw::SetExtrapolatedProperties()
 								eLayoutOrientation = HyGlobal::GetOrientationFromString(layoutObj["Orientation"].toString());
 						}
 
-						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
+						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData, false));
 						pGuiItem->m_hHandle = pRootGui->InsertLayout(eLayoutOrientation, hParentHandle);
 					}
 				}
 				else if(pEntItemData->IsWidgetItem())
 				{
-					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
+					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData, false));
 					pRootGui->InsertWidget(*static_cast<IHyWidget *>(pDrawItem->GetHyNode()), hLayoutHandle);
 				}
 				else if(pEntItemData->GetType() == ITEM_UiSpacer)
@@ -541,7 +541,7 @@ void EntityDraw::SetExtrapolatedProperties()
 
 					pGuiItem->m_hHandle = HY_UNUSED_HANDLE;
 
-					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData));
+					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData, false));
 					pGuiItem->m_hHandle = pRootGui->InsertSpacer(HYSIZEPOLICY_PriorityExpand, 0, hLayoutHandle);
 				}
 			}
