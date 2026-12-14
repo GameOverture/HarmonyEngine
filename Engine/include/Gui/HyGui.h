@@ -84,6 +84,7 @@ public:
 	bool RemoveWidget(IHyWidget &widgetRef);
 
 	HySpacerHandle InsertSpacer(HySizePolicy eSizePolicy = HYSIZEPOLICY_PriorityExpand, uint32 uiSizeHint = 0, HyLayoutHandle hInsertInto = HY_UNUSED_HANDLE);
+	HySpacerHandle InsertSpacer(HyLayoutHandle hInsertInto);
 	uint32 GetSpacerSize(HySpacerHandle hSpacer);
 	bool SetSpacerSize(HySpacerHandle hSpacer, uint32 uiSizeHint);
 	HySizePolicy GetSpacerSizePolicy(HySpacerHandle hSpacer);

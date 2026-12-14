@@ -37,10 +37,10 @@ HyLabel::HyLabel(const HyPanelInit &panelInit, HyEntity2d *pParent /*= nullptr*/
 	m_uiEntityAttribs |= LABELATTRIB_Vertical;
 	m_bUseWidgetStates = false;
 
-	Setup(panelInit, HyUiTextInit());
+	Setup(panelInit, HyTextInit());
 }
 
-HyLabel::HyLabel(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyLabel::HyLabel(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	IHyWidget(pParent),
 	m_eStackedAlignment(HYALIGN_Center),
 	m_iSideBySidePadding(0),
@@ -131,7 +131,7 @@ void HyLabel::Setup(const HyPanelInit &panelInit)
 	OnSetup();
 }
 
-void HyLabel::Setup(const HyUiTextInit &textInit)
+void HyLabel::Setup(const HyTextInit &textInit)
 {
 	m_Text.Init(textInit.m_NodePath, this);
 	SetTextMargins(textInit.m_Margins);
@@ -142,7 +142,7 @@ void HyLabel::Setup(const HyUiTextInit &textInit)
 	OnSetup();
 }
 
-void HyLabel::Setup(const HyPanelInit &panelInit, const HyUiTextInit &textInit)
+void HyLabel::Setup(const HyPanelInit &panelInit, const HyTextInit &textInit)
 {
 	Setup(panelInit);
 	Setup(textInit);

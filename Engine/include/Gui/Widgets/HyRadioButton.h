@@ -23,7 +23,7 @@ protected:
 public:
 	HyRadioButton(HyEntity2d *pParent = nullptr);
 	HyRadioButton(const HyPanelInit &panelInit, HyEntity2d *pParent = nullptr);
-	HyRadioButton(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyRadioButton(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
 	virtual ~HyRadioButton();
 
 	void SetCheckedChangedCallback(std::function<void(HyRadioButton *)> fpCallback);

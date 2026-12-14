@@ -18,14 +18,14 @@ class HyRadioDialog : public IHyDialog
 {
 	std::vector<HyRadioButton *>	m_RadioList;
 	HyPanelInit					m_ButtonPanelInit;
-	HyUiTextInit					m_ButtonTextInitRef;
+	HyTextInit					m_ButtonTextInitRef;
 
 public:
-	HyRadioDialog(std::string sTitle, std::vector<std::string> sRadioList, const HyPanelInit &panelInitRef, const HyPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef, HyEntity2d *pParent = nullptr);
+	HyRadioDialog(std::string sTitle, std::vector<std::string> sRadioList, const HyPanelInit &panelInitRef, const HyPanelInit &buttonPanelInitRef, const HyTextInit &buttonTextInitRef, HyEntity2d *pParent = nullptr);
 	virtual ~HyRadioDialog();
 
 	void SetRadioList(std::vector<std::string> sRadioList);
-	void SetRadioList(std::vector<std::string> sRadioList, const HyPanelInit &buttonPanelInitRef, const HyUiTextInit &buttonTextInitRef);
+	void SetRadioList(std::vector<std::string> sRadioList, const HyPanelInit &buttonPanelInitRef, const HyTextInit &buttonTextInitRef);
 };
 
 #endif /* HyRadioDialog_h__ */

@@ -46,7 +46,7 @@ public:
 public:
 	HyLabel(HyEntity2d *pParent = nullptr);
 	HyLabel(const HyPanelInit &panelInit, HyEntity2d *pParent = nullptr);
-	HyLabel(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyLabel(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
 	virtual ~HyLabel();
 
 	virtual float GetWidth(float fPercent = 1.0f) override;
@@ -58,8 +58,8 @@ public:
 	virtual bool IsLoadDataValid() override;
 
 	void Setup(const HyPanelInit &panelInit);
-	void Setup(const HyUiTextInit &textInit);
-	void Setup(const HyPanelInit &panelInit, const HyUiTextInit &textInit);
+	void Setup(const HyTextInit &textInit);
+	void Setup(const HyPanelInit &panelInit, const HyTextInit &textInit);
 
 	HyMargins<float> GetTextMargins() const;
 	void SetTextMargins(HyMargins<float> margins);

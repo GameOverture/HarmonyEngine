@@ -1486,7 +1486,7 @@ void ExtrapolateProperties(Project &projectRef,
 					if(pTextItemData && pTextItemData->IsProjectItemData())
 					{
 						ProjectItemData *pReferencedProjItemData = static_cast<ProjectItemData *>(pTextItemData);
-						static_cast<HyLabel *>(pThisHyNode)->Setup(HyUiTextInit(HyNodePath(pReferencedProjItemData->GetName(true).toStdString().c_str())));
+						static_cast<HyLabel *>(pThisHyNode)->Setup(HyTextInit(HyNodePath(pReferencedProjItemData->GetName(true).toStdString().c_str())));
 						//static_cast<HyLabel *>(pThisHyNode)->Load();
 
 						FileDataPair fileDataPair;

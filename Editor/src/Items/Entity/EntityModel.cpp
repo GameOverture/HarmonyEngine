@@ -1715,7 +1715,7 @@ QString EntityModel::GenerateSrc_TimelineAdvance() const
 
 QString EntityModel::DeserializeTextInitAsRuntimeCode(QUuid textItemUuid, HyMargins<float> margins) const
 {
-	QString sSrc = "HyUiTextInit(";
+	QString sSrc = "HyTextInit(";
 
 	TreeModelItemData *pItemData = m_ItemRef.GetProject().FindItemData(textItemUuid);
 	if(pItemData && pItemData->IsProjectItemData() && pItemData->GetType() == ITEM_Text)

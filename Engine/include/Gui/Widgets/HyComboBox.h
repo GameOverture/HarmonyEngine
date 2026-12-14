@@ -48,10 +48,10 @@ protected:
 
 public:
 	HyComboBox(HyEntity2d *pParent = nullptr);
-	HyComboBox(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyComboBox(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
 	virtual ~HyComboBox();
 
-	uint32 InsertSubButton(const HyPanelInit &panelInit, const HyUiTextInit &textInit, std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath = HyNodePath());
+	uint32 InsertSubButton(const HyPanelInit &panelInit, const HyTextInit &textInit, std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath = HyNodePath());
 	void SetSubButtonEnabled(uint32 uiSubBtnIndex, bool bEnabled);
 	void RemoveSubButton(uint32 uiSubBtnIndex);
 	void ClearSubButtons();

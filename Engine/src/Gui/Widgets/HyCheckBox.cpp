@@ -25,7 +25,7 @@ HyCheckBox::HyCheckBox(const HyPanelInit &panelInit, HyEntity2d *pParent /*= nul
 	SetAsSideBySide();
 }
 
-HyCheckBox::HyCheckBox(const HyPanelInit &panelInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyCheckBox::HyCheckBox(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, textInit, pParent),
 	m_CheckMark(this)
 {

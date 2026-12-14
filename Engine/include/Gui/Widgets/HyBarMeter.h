@@ -46,13 +46,13 @@ protected:
 public:
 	HyBarMeter(HyEntity2d *pParent = nullptr);
 	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, HyEntity2d *pParent = nullptr);
-	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
 	virtual ~HyBarMeter();
 
 	virtual void SetText(const std::string &sUtf8Text) override;
 
 	void Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit);
-	void Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit);
+	void Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyTextInit &textInit);
 	void SetupBar(const HyPanelInit &barInit);
 
 	glm::vec2 GetBarOffset() const;

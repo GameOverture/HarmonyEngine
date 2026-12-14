@@ -37,7 +37,7 @@ HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit,
 	Setup(panelInit, barInit);
 }
 
-HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
+HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyLabel(pParent),
 	m_iMinimum(0),
 	m_iMaximum(0),
@@ -98,7 +98,7 @@ void HyBarMeter::Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit)
 	HyLabel::Setup(panelInit);
 }
 
-void HyBarMeter::Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyUiTextInit &textInit)
+void HyBarMeter::Setup(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyTextInit &textInit)
 {
 	m_Bar.Setup(barInit);
 	HyLabel::Setup(panelInit, textInit);

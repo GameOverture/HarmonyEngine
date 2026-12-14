@@ -307,7 +307,7 @@ bool HyGui::RemoveWidget(IHyWidget &widgetRef)
 	return false;
 }
 
-HySpacerHandle HyGui::InsertSpacer(HySizePolicy eSizePolicy /*= HYSIZEPOLICY_Expanding*/, uint32 uiSizeHint /*= 0*/, HyLayoutHandle hInsertInto /*= HY_UNUSED_HANDLE*/)
+HySpacerHandle HyGui::InsertSpacer(HySizePolicy eSizePolicy /*= HYSIZEPOLICY_PriorityExpand*/, uint32 uiSizeHint /*= 0*/, HyLayoutHandle hInsertInto /*= HY_UNUSED_HANDLE*/)
 {
 	HySpacerHandle hNewSpacerHandle = HY_UNUSED_HANDLE;
 
@@ -330,6 +330,11 @@ HySpacerHandle HyGui::InsertSpacer(HySizePolicy eSizePolicy /*= HYSIZEPOLICY_Exp
 
 	SetSizeDirty();
 	return hNewSpacerHandle;
+}
+
+HySpacerHandle HyGui::InsertSpacer(HyLayoutHandle hInsertInto)
+{
+	return InsertSpacer(HYSIZEPOLICY_PriorityExpand, 0, hInsertInto);
 }
 
 uint32 HyGui::GetSpacerSize(HySpacerHandle hSpacer)

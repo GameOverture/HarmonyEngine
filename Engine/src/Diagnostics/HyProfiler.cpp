@@ -36,19 +36,19 @@ HyProfiler::HyProfiler() :
 
 void HyProfiler::InitText(const HyNodePath &nodePath, uint32 uiTextState)
 {
-	m_txtFps.Setup(HyPanelInit(), HyUiTextInit(nodePath));
+	m_txtFps.Setup(HyPanelInit(), HyTextInit(nodePath));
 	m_txtFps.SetTextState(uiTextState);
 
-	m_txtFrameTimes.Setup(HyPanelInit(), HyUiTextInit(nodePath));
+	m_txtFrameTimes.Setup(HyPanelInit(), HyTextInit(nodePath));
 	m_txtFrameTimes.SetTextState(uiTextState);
 
-	m_txtMouse.Setup(HyPanelInit(), HyUiTextInit(nodePath));
+	m_txtMouse.Setup(HyPanelInit(), HyTextInit(nodePath));
 	m_txtMouse.SetTextState(uiTextState);
 
-	m_txtMouseWorld.Setup(HyPanelInit(), HyUiTextInit(nodePath));
+	m_txtMouseWorld.Setup(HyPanelInit(), HyTextInit(nodePath));
 	m_txtMouseWorld.SetTextState(uiTextState);
 
-	m_txtMouseBtns.Setup(HyPanelInit(), HyUiTextInit(nodePath));
+	m_txtMouseBtns.Setup(HyPanelInit(), HyTextInit(nodePath));
 	m_txtMouseBtns.SetTextState(uiTextState);
 }
 
