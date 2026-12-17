@@ -16,7 +16,7 @@
 class HyScrollBar;
 typedef std::function<void(HyScrollBar *pSelf, float fNewPosition, float fTotalRange, void *pData)> HyScrollBarCallback;
 
-class HyScrollBar : public HyEntity2d
+class HyScrollBar : public IHyGuiBase
 {
 	//class PageControl : public HyEntity2d
 	//{
@@ -110,6 +110,9 @@ protected:
 	virtual void OnAssemble() override;
 
 	virtual void OnMouseDown() override;
+
+	virtual glm::ivec2 OnCalcPreferredSize() override; // Returns the preferred size (may also set Min/Max sizes). Returned result is set to 'm_vSizeHint'.
+	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;	// Returns the size *this was actually set to (which may be different than what's passed in due to constraints)
 
 private:
 	void InvokeOnScrollCallback();

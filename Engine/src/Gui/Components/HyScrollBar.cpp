@@ -127,7 +127,7 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // HyScrollBar class
 HyScrollBar::HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d *pParent) :
-	HyEntity2d(pParent),
+	IHyGuiBase(pParent),
 	m_eOrientation(eOrientation),
 	m_fDiameter(0.0f),
 	m_bIsDragging(false),
@@ -145,7 +145,7 @@ HyScrollBar::HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d
 }
 
 HyScrollBar::HyScrollBar(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit, HyEntity2d *pParent) :
-	HyEntity2d(pParent),
+	IHyGuiBase(pParent),
 	m_eOrientation(eOrientation),
 	m_fDiameter(0.0f),
 	m_bIsDragging(false),
@@ -426,6 +426,21 @@ void HyScrollBar::ScrollTo(float fPos)
 				pScrollBar->DoPageScroll(-1);
 		}
 	}
+}
+
+/*virtual*/ glm::ivec2 HyScrollBar::OnCalcPreferredSize() /*override*/ // Returns the preferred size (may also set Min/Max sizes). Returned result is set to 'm_vSizeHint'.
+{
+	// TODO: Properly calculate the size
+	if(m_eOrientation == HYORIENT_Horizontal)
+		return glm::ivec2(static_cast<int32>(m_fDiameter * 2), static_cast<int32>(m_fDiameter));
+	else
+		return glm::ivec2(static_cast<int32>(m_fDiameter), static_cast<int32>(m_fDiameter * 2));
+}
+
+/*virtual*/ glm::ivec2 HyScrollBar::OnResize(uint32 uiNewWidth, uint32 uiNewHeight) /*override*/ // Returns the size *this was actually set to (which may be different than what's passed in due to constraints)
+{
+	// TODO: Properly set the size
+	return glm::ivec2();
 }
 
 void HyScrollBar::InvokeOnScrollCallback()

@@ -15,7 +15,7 @@
 #include "Scene/Nodes/Loadables/Bodies/Drawables/Objects/HySpine2d.h"
 #include "Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyTexturedQuad2d.h"
 
-// Constructs a 'BoundingVolume' panel
+// Constructs a 'Bounding Volume' panel
 HyPanelInit::HyPanelInit(float fWidth, float fHeight) :
 	m_eNodeType(HYTYPE_Entity),
 	m_fWidth(fWidth),
@@ -28,7 +28,7 @@ HyPanelInit::HyPanelInit(float fWidth, float fHeight) :
 {
 }
 
-// Constructs a 'BoundingVolume' panel with 0 width/height
+// Constructs a 'Bounding Volume' panel with 0 width/height
 HyPanelInit::HyPanelInit() :
 	m_eNodeType(HYTYPE_Entity),
 	m_fWidth(0.0f),
@@ -41,7 +41,7 @@ HyPanelInit::HyPanelInit() :
 {
 }
 
-// Constructs a 'NodeItem' panel
+// Constructs a 'Prefab' panel
 HyPanelInit::HyPanelInit(HyType eNodeType, const HyNodePath &nodePath) :
 	m_eNodeType(eNodeType),
 	m_fWidth(0.0f),
@@ -55,7 +55,7 @@ HyPanelInit::HyPanelInit(HyType eNodeType, const HyNodePath &nodePath) :
 	HyAssert(m_eNodeType != HYTYPE_Entity && m_eNodeType != HYTYPE_Primitive, "HyPanelInit::HyPanelInit(eNodeType, nodePath) 'NodeItem' panels cannot be of type 'Entity'");
 }
 
-// Constructs a 'NodeItem' panel with specified size
+// Constructs a 'Prefab' panel and overriding its size
 HyPanelInit::HyPanelInit(HyType eNodeType, const HyNodePath &nodePath, float fWidth, float fHeight) :
 	m_eNodeType(eNodeType),
 	m_fWidth(fWidth),
@@ -173,7 +173,7 @@ bool HyPanelInit::IsDefaultColors() const
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-HyPanel::HyPanel(HyEntity2d *pParent) :
+HyPanel::HyPanel(IHyGuiBase *pParent) :
 	m_pParent(pParent),
 	m_eNodeType(HYTYPE_Unknown),
 	m_Size(0.0f, 0.0f),
@@ -183,7 +183,7 @@ HyPanel::HyPanel(HyEntity2d *pParent) :
 	HyAssert(m_pParent != nullptr, "HyPanel::HyPanel 'm_pParent' cannot be null");
 }
 
-HyPanel::HyPanel(const HyPanelInit &initRef, HyEntity2d *pParent) :
+HyPanel::HyPanel(const HyPanelInit &initRef, IHyGuiBase *pParent) :
 	m_pParent(pParent),
 	m_eNodeType(HYTYPE_Unknown),
 	m_Size(0.0f, 0.0f),
@@ -231,14 +231,6 @@ void HyPanel::Setup(const HyPanelInit &initRef)
 		m_pParent->ChildPrepend(*m_pNode);
 
 		PrimMade *pPrimMade = static_cast<PrimMade *>(m_pNode);
-		//// If a PrimPart's color's RGBA is _InternalUse, then reassign it to a default color
-		//if(pPrimMade->m_PanelColor == HyColor::_InternalUse)
-		//	pPrimMade->m_PanelColor = HyColor::WidgetPanel;
-		//if(pPrimMade->m_StrokeColor == HyColor::_InternalUse)
-		//	pPrimMade->m_StrokeColor = HyColor::WidgetStroke;
-		//if(pPrimMade->m_TertiaryColor == HyColor::_InternalUse)
-		//	pPrimMade->m_TertiaryColor = HyColor::WidgetTertiary;
-
 		pPrimMade->SetLayerColor(PRIMLAYER_Body, pPrimMade->m_PanelColor);
 		pPrimMade->SetLayerColor(PRIMLAYER_Frame, pPrimMade->m_StrokeColor);
 		pPrimMade->SetLayerColor(PRIMLAYER_Highlight, pPrimMade->m_TertiaryColor);
@@ -257,59 +249,11 @@ void HyPanel::Setup(const HyPanelInit &initRef)
 float HyPanel::GetWidth(float fPercent /*= 1.0f*/) const
 {
 	return m_Size.x * fPercent;
-	//switch(m_eNodeType)
-	//{
-	//case HYTYPE_Entity: // 'BoundingVolume' panel (aka no visual panel)
-	//	return m_Size.x * fPercent;
-
-	//case HYTYPE_Sprite: // 'NodeItem' panel
-	//case HYTYPE_Spine: // 'NodeItem' panel
-	//case HYTYPE_TexturedQuad: // 'NodeItem' panel
-	//	if(m_pNode->GetType() == HYTYPE_Sprite)
-	//		return static_cast<HySprite2d *>(m_pNode)->GetStateWidth(m_pNode->GetState(), fPercent);
-	//	else
-	//		return m_pNode->GetWidth(fPercent);
-
-	//case HYTYPE_Primitive: // 'Primitive' panel
-	//	if(m_PanelData.m_pPrimMade == nullptr || m_PanelData.m_pPrimMade->GetLayerType(PRIMLAYER_Body) == HYFIXTURE_Nothing)
-	//		return 0.0f;
-	//	return m_PanelData.m_pPrimMade->GetWidth(fPercent);
-
-	//default:
-	//	HyLogError("HyPanel::GetWidth() - Unhandled m_eNodeType: " << m_eNodeType);
-	//	break;
-	//}
-
-	//return 0.0f;
 }
 
 float HyPanel::GetHeight(float fPercent /*= 1.0f*/) const
 {
 	return m_Size.y * fPercent;
-	//switch(m_eNodeType)
-	//{
-	//case HYTYPE_Entity: // 'BoundingVolume' panel (aka no visual panel)
-	//	return m_Size.y * fPercent;
-
-	//case HYTYPE_Sprite: // 'NodeItem' panel
-	//case HYTYPE_Spine: // 'NodeItem' panel
-	//case HYTYPE_TexturedQuad: // 'NodeItem' panel
-	//	if(m_pNode->GetType() == HYTYPE_Sprite)
-	//		return static_cast<HySprite2d *>(m_pNode)->GetStateHeight(m_pNode->GetState(), fPercent);
-	//	else
-	//		return m_pNode->GetHeight(fPercent);
-
-	//case HYTYPE_Primitive: // 'Primitive' panel
-	//	if(m_PanelData.m_pPrimMade == nullptr || m_PanelData.m_pPrimMade->GetLayerType(PRIMLAYER_Body) == HYFIXTURE_Nothing)
-	//		return 0.0f;
-	//	return m_PanelData.m_pPrimMade->GetHeight(fPercent);
-
-	//default:
-	//	HyLogError("HyPanel::GetHeight() - Unhandled m_eNodeType: " << m_eNodeType);
-	//	break;
-	//}
-	//
-	//return 0.0f;
 }
 
 glm::vec2 HyPanel::GetSize() const
@@ -322,14 +266,13 @@ void HyPanel::SetSize(float fWidth, float fHeight)
 	switch(m_eNodeType)
 	{
 	case HYTYPE_Entity: // 'BoundingVolume' panel (aka no visual panel)
-		HySetVec(m_Size, fWidth, fHeight);
+		HySetVec(m_Size, HyMath::Max(0.0f, fWidth), HyMath::Max(0.0f, fHeight));
 		break;
 
 	case HYTYPE_Sprite: // 'NodeItem' panel
 	case HYTYPE_Spine: // 'NodeItem' panel
 	case HYTYPE_TexturedQuad: { // 'NodeItem' panel
 		m_pNode->scale.SetAll(1.0f);
-
 
 		glm::vec2 vDefaultSize(0.0f, 0.0f);
 		if(m_pNode->GetType() == HYTYPE_Sprite)
@@ -343,15 +286,15 @@ void HyPanel::SetSize(float fWidth, float fHeight)
 			vDefaultSize.y = m_pNode->GetHeight(1.0f);
 		}
 	
-		if(fWidth == 0.0f)
+		if(fWidth <= 0.0f)
 			fWidth = vDefaultSize.x;
-		if(fHeight == 0.0f)
+		if(fHeight <= 0.0f)
 			fHeight = vDefaultSize.y;
 		HySetVec(m_Size, fWidth, fHeight);
 
 		if(vDefaultSize.x != 0.0f && vDefaultSize.y != 0.0f)
 		{
-			if(true)//bKeepProportions)
+			if(m_pParent->IsLockedProportions())
 			{
 				float fScale = std::min(fWidth / vDefaultSize.x, fHeight / vDefaultSize.y);
 				m_pNode->scale.SetAll(fScale);
@@ -377,7 +320,7 @@ void HyPanel::SetSize(float fWidth, float fHeight)
 
 bool HyPanel::SetState(uint32 uiWidgetState)
 {
-	if(IsItemForPanel())
+	if(IsPrefabForPanel())
 		return m_pNode->SetState(uiWidgetState);
 	else if(IsPrimForPanel())
 	{
@@ -428,7 +371,7 @@ bool HyPanel::SetState(uint32 uiWidgetState)
 
 uint32 HyPanel::GetNumStates()
 {
-	if(IsItemForPanel())
+	if(IsPrefabForPanel())
 		return m_pNode->GetNumStates();
 	else if(IsPrimForPanel())
 		return HYNUM_PANELSTATES;
@@ -489,7 +432,7 @@ bool HyPanel::IsBvForPanel() const
 	return m_eNodeType == HYTYPE_Entity;
 }
 
-bool HyPanel::IsItemForPanel() const
+bool HyPanel::IsPrefabForPanel() const
 {
 	return m_eNodeType != HYTYPE_Entity && m_eNodeType != HYTYPE_Primitive && m_eNodeType != HYTYPE_Unknown;
 }
@@ -575,7 +518,7 @@ HyPanelInit HyPanel::ClonePanelInit() const
 	HyPanelInit init = {};
 	if(m_eNodeType == HYTYPE_Entity)
 		init.m_eNodeType = HYTYPE_Entity;
-	else if(IsItemForPanel())
+	else if(IsPrefabForPanel())
 	{
 		init.m_eNodeType = m_pNode->GetType();
 		init.m_NodePath = m_pNode->GetPath();
@@ -600,32 +543,45 @@ HyPanelInit HyPanel::ClonePanelInit() const
 
 #ifdef HY_PLATFORM_GUI
 void HyPanel::GuiOverridePanelNodeData(HyType eNodeType, HyJsonObj itemDataObj, bool bUseGuiOverrideName, HyEntity2d *pParent)
-{	
+{
+	glm::vec2 vPreserveSize = m_Size;
+
 	if(eNodeType == HYTYPE_Sprite)
 	{
+		// NOTE: Allocate the override node before deleting to prevent Harmony from unnessessarily unloading assets
+		IHyBody2d *pNewNode = HY_NEW HySprite2d("", HY_GUI_DATAOVERRIDE, pParent);
+		static_cast<HySprite2d *>(pNewNode)->GuiOverrideData<HySpriteData>(itemDataObj, bUseGuiOverrideName);
+		pNewNode->Load();
 		DeleteData();
-		m_pNode = HY_NEW HySprite2d("", HY_GUI_DATAOVERRIDE, pParent);
-		static_cast<HySprite2d *>(m_pNode)->GuiOverrideData<HySpriteData>(itemDataObj, bUseGuiOverrideName);
-		m_pNode->Load();
+		m_pNode = pNewNode;
+
+		m_pParent->ChildPrepend(*m_pNode);
 		m_eNodeType = eNodeType;
+
 		InitalizeSprite();
 	}
 	else if(eNodeType == HYTYPE_Spine)
 	{
+		// NOTE: Allocate the override node before deleting to prevent Harmony from unnessessarily unloading assets
+		IHyBody2d *pNewNode = HY_NEW HySpine2d("", HY_GUI_DATAOVERRIDE, pParent);
+		static_cast<HySpine2d *>(pNewNode)->GuiOverrideData<HySpineData>(itemDataObj, bUseGuiOverrideName);
+		pNewNode->Load();
 		DeleteData();
-		m_pNode = HY_NEW HySpine2d("", HY_GUI_DATAOVERRIDE, pParent);
-		static_cast<HySpine2d *>(m_pNode)->GuiOverrideData<HySpineData>(itemDataObj, bUseGuiOverrideName);
-		m_pNode->Load();
+		m_pNode = pNewNode;
+
+		m_pParent->ChildPrepend(*m_pNode);
 		m_eNodeType = eNodeType;
 	}
 	else
 		HyLogError("HyPanel::GuiOverrideNodeData() - unsupported type: " << eNodeType);
+
+	SetSize(vPreserveSize.x, vPreserveSize.y);
 }
 #endif
 
 void HyPanel::InitalizeSprite()
 {
-	if(IsItemForPanel() == false || m_pNode == nullptr || m_pNode->GetType() != HYTYPE_Sprite)
+	if(IsPrefabForPanel() == false || m_pNode == nullptr || m_pNode->GetType() != HYTYPE_Sprite)
 	{
 		HyLogError("HyPanel::InitalizeSprite() - Panel is not a 'NodeItem' panel with a Sprite node");
 		return;

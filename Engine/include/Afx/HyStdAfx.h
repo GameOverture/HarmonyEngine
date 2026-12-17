@@ -76,10 +76,11 @@ typedef uint32 HyLayoutHandle;
 	typedef int32_t HyTag;
 #endif
 
-
 #define HY_SIZEFLAG_EXPAND (1 << 0)
 #define HY_SIZEFLAG_SHRINK (1 << 1)
 #define HY_SIZEFLAG_PRIORITY (1 << 2)
+
+#define HY_GUI_DEFAULT_WIDGET_SPACING 5
 
 enum HyType
 {
@@ -385,6 +386,15 @@ enum HyOrientation
 	HYNUM_ORIENTATIONS
 };
 static_assert(HYORIENT_Horizontal == 0 && HYORIENT_Vertical == 1 && HYNUM_ORIENTATIONS == 2, "HyOrientation enum order matters (glm::ivec2 [] dimension values) ");
+
+enum HyCloneProcess
+{
+	HYCLONE_Detached = 0,		// No parent
+	HYCLONE_InsertIntoParent,
+	HYCLONE_InsertAfterInParent,
+	HYCLONE_AppendIntoParent,
+	HYCLONE_PrependIntoParent
+};
 
 enum HyThreadPriority
 {

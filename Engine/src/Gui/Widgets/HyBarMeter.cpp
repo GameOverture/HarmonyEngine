@@ -333,7 +333,7 @@ void HyBarMeter::GuiOverrideBarNodeData(HyType eNodeType, HyJsonObj itemDataObj,
 	else
 	{
 		glm::ivec2 vSpriteOffset(0.0f, 0.0f);
-		if(m_Bar.IsItemForPanel() && m_Bar.GetPanelNode()->GetType() == HYTYPE_Sprite)
+		if(m_Bar.IsPrefabForPanel() && m_Bar.GetPanelNode()->GetType() == HYTYPE_Sprite)
 			vSpriteOffset = static_cast<HySprite2d *>(m_Bar.GetPanelNode())->GetCurFrameOffset();
 
 		m_BarMask.SetAsBox(0, HyRect(m_Bar.GetWidth() + vSpriteOffset.x, m_Bar.GetHeight() + vSpriteOffset.x), 0.0f);

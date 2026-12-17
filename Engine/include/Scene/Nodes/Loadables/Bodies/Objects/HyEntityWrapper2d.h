@@ -130,8 +130,38 @@ public:
 	{
 		if(&insertBefore == &m_FusedNode)
 			m_iFusedNodeChildIndex += 1;
+		else if(m_iFusedNodeChildIndex > 0)
+		{
+			// Check if insertBefore is before m_iFusedNodeChildIndex
+			int iInsertBeforeIndex = 0;
+			for(; iInsertBeforeIndex < m_ChildList.size(); ++iInsertBeforeIndex)
+			{
+				if(&insertBefore == m_ChildList[iInsertBeforeIndex])
+					break;
+			}
+			if(iInsertBeforeIndex < m_iFusedNodeChildIndex)
+				m_iFusedNodeChildIndex += 1;
+		}
 
 		return HyEntity2d::ChildInsert(insertBefore, childInst);
+	}
+
+	virtual bool ChildInsertAfter(IHyNode2d &insertAfter, IHyNode2d &childRef) override
+	{
+		if(m_iFusedNodeChildIndex > 0)
+		{
+			// Check if insertAfter is before m_iFusedNodeChildIndex
+			int iInsertAfterIndex = 0;
+			for(; iInsertAfterIndex < m_ChildList.size(); ++iInsertAfterIndex)
+			{
+				if(&insertAfter == m_ChildList[iInsertAfterIndex])
+					break;
+			}
+			if(iInsertAfterIndex < m_iFusedNodeChildIndex)
+				m_iFusedNodeChildIndex += 1;
+		}
+
+		return HyEntity2d::ChildInsertAfter(insertAfter, childRef);
 	}
 
 	virtual bool ChildRemove(IHyNode2d *pChild) override

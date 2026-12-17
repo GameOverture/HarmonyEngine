@@ -71,6 +71,7 @@ IHyBody2d::IHyBody2d(const IHyBody2d &copyRef) :
 
 	m_CachedTopColor = topColor.Get();
 	m_CachedBotColor = botColor.Get();
+	m_fCachedAlpha = alpha.Get();
 }
 
 IHyBody2d::IHyBody2d(IHyBody2d &&donor) noexcept :
@@ -91,6 +92,7 @@ IHyBody2d::IHyBody2d(IHyBody2d &&donor) noexcept :
 
 	m_CachedTopColor = topColor.Get();
 	m_CachedBotColor = botColor.Get();
+	m_fCachedAlpha = alpha.Get();
 }
 
 IHyBody2d::~IHyBody2d()

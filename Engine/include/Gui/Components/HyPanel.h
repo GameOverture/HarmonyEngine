@@ -45,13 +45,13 @@ struct HyPanelInit
 	HyColor						m_StrokeColor;
 	HyColor						m_TertiaryColor;
 
-	// Constructs a 'BoundingVolume' panel. A bounding volume is not visible, but the widget will use it to size itself or it's ignored if either width/height is 0
+	// Constructs a 'Bounding Volume' panel. A bounding volume is not visible, but the widget will use it to size itself or it's ignored if either width/height is 0
 	HyPanelInit(float fWidth, float fHeight);
 	HyPanelInit(); // Constructs a 'BoundingVolume' panel with 0 width/height (autosize)
 
-	// Constructs a 'NodeItem' panel. The widget may use the node's width/height to size itself or it's ignored if nodePath is invalid
+	// Constructs a 'Prefab' panel
 	HyPanelInit(HyType eNodeType, const HyNodePath &nodePath);
-	HyPanelInit(HyType eNodeType, const HyNodePath &nodePath, float fWidth, float fHeight);
+	HyPanelInit(HyType eNodeType, const HyNodePath &nodePath, float fWidth, float fHeight); // Constructs a 'Prefab' panel and override its size
 
 	// Constructs a 'Primitive' panel. Not specifying color will be set it to a default color determined by the widget
 	// Passing '0' for width/height will try to auto-size those dimensions if applicable
@@ -67,7 +67,7 @@ struct HyPanelInit
 // A flexible visual representation of single panel that can be composed with node items or programmatically
 class HyPanel
 {
-	HyEntity2d *				m_pParent;
+	IHyGuiBase *				m_pParent;
 	HyType						m_eNodeType;
 
 	glm::vec2					m_Size;
@@ -89,24 +89,17 @@ class HyPanel
 			m_TertiaryColor(initRef.m_TertiaryColor)
 		{ }
 	};
-	//union PanelData
-	//{
-	//	PrimMade *				m_pPrimMade;			// For 'Primitive' panel type.
-	//	IHyBody2d *				m_pNodeItem;			// For 'NodeItem' panel type.
-	//	PanelData() : m_pPrimMade(nullptr)
-	//	{ }
-	//};
 	IHyBody2d *					m_pNode;
 	glm::vec2					m_ptPosition;
 
 public:
-	HyPanel(HyEntity2d *pParent);
-	HyPanel(const HyPanelInit &initRef, HyEntity2d *pParent);
+	HyPanel(IHyGuiBase *pParent);
+	HyPanel(const HyPanelInit &initRef, IHyGuiBase *pParent);
 	~HyPanel();
 
 	bool IsNull() const;
 	bool IsBvForPanel() const;
-	bool IsItemForPanel() const;
+	bool IsPrefabForPanel() const;
 	bool IsPrimForPanel() const;
 
 	void Setup(const HyPanelInit &initRef);

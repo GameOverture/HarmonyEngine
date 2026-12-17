@@ -68,22 +68,6 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 		if(m_pEntityTreeItemData->GetType() == ITEM_UiLayout)
 		{
 			m_pChild = new HyPrimitive2d(pParent);
-
-			//float fWidth = 0.0f;
-			//float fHeight = 0.0f;
-			//EntityModel &entModelRef = m_pEntityTreeItemData->GetEntityModel();
-			//EntityTreeItemData *pRootItem = entModelRef.GetTreeModel().GetRootTreeItemData();
-			//QJsonObject ctorObj = entModelRef.GetCtorKeyFramesMap()[pRootItem];
-			//if(ctorObj.contains("Panel"))
-			//{
-			//	QJsonObject actorObj = ctorObj[ENTITYBASECLASSCATEGORY_STRINGS[ENTBASECLASS_HyActor2d]].toObject();
-			//	if(actorObj.contains("Size"))
-			//	{
-			//		QJsonArray sizeArray = actorObj["Size"].toArray();
-			//		fWidth = sizeArray[0].toDouble();
-			//		fHeight = sizeArray[1].toDouble();
-			//	}
-			//}
 		}
 		if(m_pEntityTreeItemData->GetType() == ITEM_ActorMover)
 		{
@@ -1499,11 +1483,11 @@ void ExtrapolateProperties(Project &projectRef,
 						static_cast<HyLabel *>(pThisHyNode)->GuiOverrideTextNodeData(itemDataDoc.GetObject(), false);
 						static_cast<HyLabel *>(pThisHyNode)->Load();
 
-						// Also register this HyText with EntityDraw in order to avoid unloading/reloading the text's sub-atlas (when this item gets flushed)
-						EntityDraw *pEntityDraw = static_cast<EntityDraw *>(pEntityTreeItemData->GetEntityModel().GetItem().GetDraw());
-						if(pEntityDraw == nullptr)
-							HyGuiLog("ExtrapolateProperties() - failed to get EntityDraw from EntityModel for registering HyLabel's text atlas", LOGTYPE_Error);
-						pEntityDraw->RegisterWidgetText(previewComponentRef.m_CurrentWidgetTextNodeUuid, itemDataDoc.GetObject());
+						//// Also register this HyText with EntityDraw in order to avoid unloading/reloading the text's sub-atlas (when this item gets flushed)
+						//EntityDraw *pEntityDraw = static_cast<EntityDraw *>(pEntityTreeItemData->GetEntityModel().GetItem().GetDraw());
+						//if(pEntityDraw == nullptr)
+						//	HyGuiLog("ExtrapolateProperties() - failed to get EntityDraw from EntityModel for registering HyLabel's text atlas", LOGTYPE_Error);
+						//pEntityDraw->RegisterWidgetText(previewComponentRef.m_CurrentWidgetTextNodeUuid, itemDataDoc.GetObject());
 					}
 				}
 				if(labelObj.contains("Margins"))

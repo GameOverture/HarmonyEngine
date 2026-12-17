@@ -117,7 +117,7 @@ HyLabel::HyLabel(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEnt
 /*virtual*/ bool HyLabel::IsLoadDataValid() /*override*/
 {
 	return panel.IsPrimForPanel() ||
-		   (panel.IsItemForPanel() && panel.GetPanelNode()->IsLoadDataValid()) ||
+		   (panel.IsPrefabForPanel() && panel.GetPanelNode()->IsLoadDataValid()) ||
 		   m_Text.IsLoadDataValid();
 }
 

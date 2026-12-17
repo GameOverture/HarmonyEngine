@@ -11,8 +11,6 @@
 #include "Gui/HyGui.h"
 #include "HyEngine.h"
 
-#define HYUICONTAINER_DefaultWidgetSpacing 8
-
 HyGui *HyGui::sm_pCurModalGui = nullptr;
 std::vector<HyGui *> HyGui::sm_pGuiList;
 HySpacerHandle HyGui::sm_hSpacerHandleCounter = 1;
@@ -21,9 +19,9 @@ HyLayoutHandle HyGui::sm_hLayoutHandleCounter = 1;
 HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyEntity2d *pParent /*= nullptr*/) :
 	IHyGuiBase(pParent),
 	m_bInputAllowed(true),
-	m_iDefaultWidgetSpacing(HYUICONTAINER_DefaultWidgetSpacing),
+	m_iDefaultWidgetSpacing(HY_GUI_DEFAULT_WIDGET_SPACING),
 	panel(initRef, this),
-	m_RootLayout(eRootLayoutDirection, HYUICONTAINER_DefaultWidgetSpacing, this),
+	m_RootLayout(eRootLayoutDirection, HY_GUI_DEFAULT_WIDGET_SPACING, this),
 	m_eContainerState(CONTAINERSTATE_Shown),
 	m_fElapsedTime(0.0f),
 	m_bUseVertBar(false),

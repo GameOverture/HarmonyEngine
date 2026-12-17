@@ -19,7 +19,7 @@ class EntityDraw : public IDrawEx
 {
 	HyEntity2d * 							m_pRootEntity;
 
-	QMap<QUuid, HyText2d *>					m_WidgetTextMap;
+	QList<IHyNode2d *>						m_PreserveCloneList;
 
 	bool									m_bPlayingPreview;
 
@@ -54,11 +54,10 @@ public:
 
 	void SetExtrapolatedProperties();
 
-	void RegisterWidgetText(QUuid uuid, HyJsonObj textDataObj);
-
 	EntityDrawItem *FindDrawItem(EntityTreeItemData *pEntTreeItemData);
 
 protected:
+	void DeleteClones();
 	void FlushRootEntity();
 
 	virtual void OnApplyJsonMeta(QJsonObject &itemMetaObj) override;

@@ -299,7 +299,7 @@ void HyLayout::SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera)
 	}
 
 	// Calculate what `m_DistributedSizeList` will ultimately be
-	glm::ivec2 vCurSize = GetPreferredSize(); // NOTE: GetPreferredSize() sets/updates `m_SizePolicyManifest` and `m_DistributedSizeList` to each items' preferred size
+	glm::ivec2 vCurSize = GetPreferredSize(); // NOTE: GetPreferredSize() sets/updates `m_DistributedSizeList` to each items' preferred size
 	glm::ivec2 vAvailableSize = vTargetSize;
 	if(m_bIsRootLayout)
 		vAvailableSize -= glm::ivec2(iOrienOpeningMargin + iOrienClosingMargin, iInverseOrienMargins);

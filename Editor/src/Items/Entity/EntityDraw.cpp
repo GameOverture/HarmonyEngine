@@ -36,8 +36,7 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 
 /*virtual*/ EntityDraw::~EntityDraw()
 {
-	for(HyText2d *pText : m_WidgetTextMap)
-		delete pText;
+	DeleteClones();
 }
 
 /*virtual*/ void EntityDraw::OnUndoStackIndexChanged(int iIndex) /*override*/
@@ -575,18 +574,6 @@ void EntityDraw::SetExtrapolatedProperties()
 	RefreshTransforms();
 }
 
-void EntityDraw::RegisterWidgetText(QUuid uuid, HyJsonObj textDataObj)
-{
-	if(m_WidgetTextMap.contains(uuid))
-		return;
-	
-	HyText2d *pText = new HyText2d();
-	pText->GuiOverrideData<HyTextData>(textDataObj, false);
-	pText->Load();
-
-	m_WidgetTextMap.insert(uuid, pText);
-}
-
 EntityDrawItem *EntityDraw::FindDrawItem(EntityTreeItemData *pEntTreeItemData)
 {
 	for(IDrawExItem *pDrawItem : m_ItemList)
@@ -596,6 +583,13 @@ EntityDrawItem *EntityDraw::FindDrawItem(EntityTreeItemData *pEntTreeItemData)
 	}
 
 	return nullptr;
+}
+
+void EntityDraw::DeleteClones()
+{
+	for(IHyNode2d *pClone : m_PreserveCloneList)
+		delete pClone;
+	m_PreserveCloneList.clear();
 }
 
 void EntityDraw::FlushRootEntity()
@@ -680,8 +674,13 @@ void EntityDraw::FlushRootEntity()
 	delete pOldRootEntity;
 }
 
+
 /*virtual*/ void EntityDraw::OnApplyJsonMeta(QJsonObject &itemMetaObj) /*override*/
 {
+	DeleteClones();
+	for(IDrawExItem *pItem : m_ItemList)
+		m_PreserveCloneList.push_back(pItem->GetHyNode()->Clone(HYCLONE_Detached));
+
 	for(auto pItem : m_ItemList)
 	{
 		pItem->GetHyNode()->ParentDetach();
