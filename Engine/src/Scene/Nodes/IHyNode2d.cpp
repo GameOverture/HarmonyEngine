@@ -58,30 +58,6 @@ IHyNode2d::IHyNode2d(const IHyNode2d &copyRef) :
 	rot_pivot = copyRef.rot_pivot;
 	scale = copyRef.scale;
 	scale_pivot = copyRef.scale_pivot;
-
-	if(copyRef.m_pParent)
-		copyRef.m_pParent->ChildAppend(*this);
-}
-
-IHyNode2d::IHyNode2d(IHyNode2d &&donor) noexcept :
-	IHyNode(std::move(donor)),
-	m_pParent(donor.ParentGet()),
-	m_mtxCached(std::move(donor.m_mtxCached)),
-	pos(*this, DIRTY_Transform | DIRTY_ScissorStencil | DIRTY_SceneAABB),
-	rot(*this, DIRTY_Transform | DIRTY_ScissorStencil | DIRTY_SceneAABB),
-	rot_pivot(0.0f, 0.0f),
-	scale(*this, DIRTY_Transform | DIRTY_ScissorStencil | DIRTY_SceneAABB),
-	scale_pivot(0.0f, 0.0f)
-{
-	m_uiFlags |= NODETYPE_Is2d;
-
-	pos = std::move(donor.pos);
-	rot = std::move(donor.rot);
-	rot_pivot = std::move(donor.rot_pivot);
-	scale = std::move(donor.scale);
-	scale_pivot = std::move(donor.scale_pivot);
-
-	donor.ParentDetach();
 }
 
 /*virtual*/ IHyNode2d::~IHyNode2d()
@@ -99,28 +75,35 @@ IHyNode2d &IHyNode2d::operator=(const IHyNode2d &rhs)
 	scale = rhs.scale;
 	scale_pivot = rhs.scale_pivot;
 
-	if(rhs.m_pParent)
-		rhs.m_pParent->ChildAppend(*this);
-
 	return *this;
 }
 
-IHyNode2d &IHyNode2d::operator=(IHyNode2d &&donor)
+IHyNode2d *IHyNode2d::Clone(HyCloneProcess eProcess)
 {
-	IHyNode::operator=(std::move(donor));
+	IHyNode2d *pNewClone = OnClone();
 
-	pos = std::move(donor.pos);
-	rot = std::move(donor.rot); // This will set 'm_fRotation'
-	rot_pivot = std::move(donor.rot_pivot);
-	scale = std::move(donor.scale);
-	scale_pivot = std::move(donor.scale_pivot);
-
-	if(donor.m_pParent)
-		donor.m_pParent->ChildAppend(*this);
-
-	donor.ParentDetach();
-
-	return *this;
+	switch(eProcess)
+	{
+	case HYCLONE_Detached:
+		break;
+	case HYCLONE_InsertIntoParent:
+		if(m_pParent)
+			m_pParent->ChildInsert(*this, *pNewClone);
+		break;
+	case HYCLONE_InsertAfterInParent:
+		if(m_pParent)
+			m_pParent->ChildInsertAfter(*this, *pNewClone);
+		break;
+	case HYCLONE_AppendIntoParent:
+		if(m_pParent)
+			m_pParent->ChildAppend(*pNewClone);
+		break;
+	case HYCLONE_PrependIntoParent:
+		if(m_pParent)
+			m_pParent->ChildPrepend(*pNewClone);
+		break;
+	}
+	return pNewClone;
 }
 
 void IHyNode2d::ParentDetach()

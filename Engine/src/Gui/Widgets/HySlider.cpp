@@ -47,8 +47,50 @@ HySlider::HySlider(HyOrientation eOrien, const HyPanelInit &barInitRef, const Hy
 	Setup(eOrien, barInitRef, handleInitRef);
 }
 
+HySlider::HySlider(const HySlider &copyRef) :
+	IHyWidget(copyRef),
+	m_fBarSize(copyRef.m_fBarSize),
+	m_fBarThickness(copyRef.m_fBarThickness),
+	m_fHandleSize(copyRef.m_fHandleSize),
+	m_fHandleThickness(copyRef.m_fHandleThickness),
+	m_iMin(copyRef.m_iMin),
+	m_iMax(copyRef.m_iMax),
+	m_iStep(copyRef.m_iStep),
+	m_StepList(copyRef.m_StepList),
+	m_iValue(copyRef.m_iValue),
+	m_fpOnValueChanged(copyRef.m_fpOnValueChanged),
+	bar(this),
+	handle(this)
+{
+	RegisterAssembleEntity();
+	Setup(copyRef.GetOrientation(), copyRef.bar.ClonePanelInit(), copyRef.handle.ClonePanelInit());
+}
+
 /*virtual*/ HySlider::~HySlider()
 {
+}
+
+HySlider &HySlider::operator=(const HySlider &rhs)
+{
+	if(this != &rhs)
+	{
+		IHyWidget::operator=(rhs);
+		m_fBarSize = rhs.m_fBarSize;
+		m_fBarThickness = rhs.m_fBarThickness;
+		m_fHandleSize = rhs.m_fHandleSize;
+		m_fHandleThickness = rhs.m_fHandleThickness;
+		m_iMin = rhs.m_iMin;
+		m_iMax = rhs.m_iMax;
+		m_iStep = rhs.m_iStep;
+		m_StepList = rhs.m_StepList;
+		m_iValue = rhs.m_iValue;
+		m_fpOnValueChanged = rhs.m_fpOnValueChanged;
+		bar.Setup(rhs.bar.ClonePanelInit());
+		handle.Setup(rhs.handle.ClonePanelInit());
+
+		SetAssembleNeeded();
+	}
+	return *this;
 }
 
 void HySlider::Setup(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef)
@@ -179,6 +221,11 @@ void HySlider::SetOrientation(HyOrientation eOrien)
 void HySlider::SetValueChangedCallback(std::function<void(HySlider *)> fpCallback)
 {
 	m_fpOnValueChanged = fpCallback;
+}
+
+/*virtual*/ IHyNode2d *HySlider::OnClone() /*override*/
+{
+	return HY_NEW HySlider(*this);
 }
 
 /*virtual*/ void HySlider::Update() /*override*/

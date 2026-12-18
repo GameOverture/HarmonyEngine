@@ -70,7 +70,7 @@ IHyText<NODETYPE, ENTTYPE>::~IHyText(void)
 }
 
 template<typename NODETYPE, typename ENTTYPE>
-const IHyText<NODETYPE, ENTTYPE> &IHyText<NODETYPE, ENTTYPE>::operator=(const IHyText<NODETYPE, ENTTYPE> &rhs)
+IHyText<NODETYPE, ENTTYPE> &IHyText<NODETYPE, ENTTYPE>::operator=(const IHyText<NODETYPE, ENTTYPE> &rhs)
 {
 	NODETYPE::operator=(rhs);
 

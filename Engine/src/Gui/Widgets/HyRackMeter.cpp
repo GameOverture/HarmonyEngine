@@ -43,8 +43,46 @@ HyRackMeter::HyRackMeter(const HyPanelInit &panelInit, const HyTextInit &textIni
 	SetMonospacedDigits(true);
 }
 
+HyRackMeter::HyRackMeter(const HyRackMeter &copyRef) :
+	HyLabel(copyRef),
+	m_iCurValue(copyRef.m_iCurValue),
+	m_iPrevValue(copyRef.m_iPrevValue),
+	m_iTargetValue(copyRef.m_iTargetValue),
+	m_fRackingDuration(copyRef.m_fRackingDuration),
+	m_fElapsedTimeRack(copyRef.m_fElapsedTimeRack),
+	m_uiDenomination(copyRef.m_uiDenomination),
+	m_dTotalDistance(copyRef.m_dTotalDistance),
+	m_dPrevDistance(copyRef.m_dPrevDistance),
+	m_fThresholdDist(copyRef.m_fThresholdDist),
+	m_SpinText(this)
+{
+	m_SpinText.m_SpinText_Shown = copyRef.m_SpinText.m_SpinText_Shown;
+	m_SpinText.m_SpinText_Padded = copyRef.m_SpinText.m_SpinText_Padded;
+}
+
 /*virtual*/ HyRackMeter::~HyRackMeter()
 {
+}
+
+HyRackMeter &HyRackMeter::operator=(const HyRackMeter &rhs)
+{
+	if(this != &rhs)
+	{
+		HyLabel::operator=(rhs);
+		m_iCurValue = rhs.m_iCurValue;
+		m_iPrevValue = rhs.m_iPrevValue;
+		m_iTargetValue = rhs.m_iTargetValue;
+		m_fRackingDuration = rhs.m_fRackingDuration;
+		m_fElapsedTimeRack = rhs.m_fElapsedTimeRack;
+		m_uiDenomination = rhs.m_uiDenomination;
+		m_dTotalDistance = rhs.m_dTotalDistance;
+		m_dPrevDistance = rhs.m_dPrevDistance;
+		m_fThresholdDist = rhs.m_fThresholdDist;
+		m_SpinText.m_SpinText_Shown = rhs.m_SpinText.m_SpinText_Shown;
+		m_SpinText.m_SpinText_Padded = rhs.m_SpinText.m_SpinText_Padded;
+		SetAssembleNeeded();
+	}
+	return *this;
 }
 
 int64 HyRackMeter::GetValue() const
@@ -164,6 +202,11 @@ void HyRackMeter::SetDenomination(uint32 uiDenom)
 
 	m_SpinText.m_SpinText_Shown.SetLayerColor(uiStateIndex, uiLayerIndex, topColor, botColor);
 	m_SpinText.m_SpinText_Padded.SetLayerColor(uiStateIndex, uiLayerIndex, topColor, botColor);
+}
+
+/*virtual*/ IHyNode2d *HyRackMeter::OnClone() /*override*/
+{
+	return HY_NEW HyRackMeter(*this);
 }
 
 /*virtual*/ void HyRackMeter::Update() /*override*/

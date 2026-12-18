@@ -75,7 +75,7 @@ HySpine2d::HySpine2d(const HySpine2d &copyRef) :
 #endif
 }
 
-const HySpine2d &HySpine2d::operator=(const HySpine2d &rhs)
+HySpine2d &HySpine2d::operator=(const HySpine2d &rhs)
 {
 	IHyDrawable2d::operator=(rhs);
 	return *this;
@@ -259,6 +259,11 @@ void HySpine2d::SetAnimRate(float fPlayRate)
 	else
 		HyLogWarning("HySpine2d::SetAnimRate() - Animation state is null");
 #endif
+}
+
+/*virtual*/ IHyNode2d *HySpine2d::OnClone() /*override*/
+{
+	return HY_NEW HySpine2d(*this);
 }
 
 /*virtual*/ void HySpine2d::SetDirty(uint32 uiDirtyFlags) /*override*/

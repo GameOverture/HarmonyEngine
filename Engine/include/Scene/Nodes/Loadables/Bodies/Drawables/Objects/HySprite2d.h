@@ -26,9 +26,11 @@ public:
 	HySprite2d(const HyNodePath &nodePath, HyEntity2d *pParent = nullptr);
 	HySprite2d(const char *szPrefix, const char *szName, HyEntity2d *pParent = nullptr);
 	HySprite2d(const HySprite2d &copyRef);
+	HySprite2d(HySprite2d &&donor) noexcept = delete;
 	virtual ~HySprite2d(void);
 
-	const HySprite2d &operator=(const HySprite2d &rhs);
+	HySprite2d &operator=(const HySprite2d &rhs);
+	HySprite2d &operator=(HySprite2d &&donor) noexcept = delete;
 
 	virtual void CalcLocalBoundingShape(HyShape2d &shapeOut) override;
 
@@ -41,6 +43,8 @@ public:
 	void SetAnimCallback(uint32 uiStateIndex, std::function<void(HySprite2d *)> fpAnimFinishedCallBack = HySprite2d::NullAnimCallback);
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void OnInvokeCallback(uint32 uiStateIndex) override;
 	virtual void OnDataAcquired() override;
 

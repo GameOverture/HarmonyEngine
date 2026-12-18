@@ -37,7 +37,12 @@ private:
 
 public:
 	IHyGuiBase(HyEntity2d *pParent = nullptr);
+	IHyGuiBase(const IHyGuiBase &copyRef);
+	IHyGuiBase(IHyGuiBase &&donor) noexcept = delete;
 	virtual ~IHyGuiBase();
+
+	IHyGuiBase &operator=(const IHyGuiBase &rhs);
+	IHyGuiBase &operator=(IHyGuiBase &&donor) noexcept = delete;
 
 	virtual float GetWidth(float fPercent = 1.0f) override;
 	virtual float GetHeight(float fPercent = 1.0f) override;

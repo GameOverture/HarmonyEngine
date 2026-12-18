@@ -36,7 +36,12 @@ class HyLayout : public IHyGuiBase
 
 public:
 	HyLayout(HyOrientation eLayoutType, int32 iWidgetSpacing, HyEntity2d *pParent = nullptr);
+	HyLayout(const HyLayout &copyRef) = delete;
+	HyLayout(HyLayout &&donor) noexcept = delete;
 	virtual ~HyLayout();
+
+	HyLayout &operator=(const HyLayout &rhs) = delete;
+	HyLayout &operator=(HyLayout &&donor) noexcept = delete;
 
 	bool IsRootLayout() const;
 	void SetAsRootLayout(bool bIsRootLayout);

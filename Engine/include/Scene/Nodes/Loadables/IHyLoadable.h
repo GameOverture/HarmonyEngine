@@ -35,11 +35,11 @@ protected:
 public:
 	IHyLoadable(const HyNodePath &nodePath);
 	IHyLoadable(const IHyLoadable &copyRef);
-	IHyLoadable(IHyLoadable &&donor) noexcept;
+	IHyLoadable(IHyLoadable &&donor) noexcept = delete;
 	virtual ~IHyLoadable();
 
 	IHyLoadable &operator=(const IHyLoadable &rhs);
-	IHyLoadable &operator=(IHyLoadable &&donor);
+	IHyLoadable &operator=(IHyLoadable &&donor) noexcept = delete;
 
 	const HyNodePath &GetPath() const;
 	std::string GetName() const;

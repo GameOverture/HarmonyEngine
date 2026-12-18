@@ -68,9 +68,11 @@ public:
 	IHyAudio(HyAudioHandle hAudioHandle, ENTTYPE *pParent);
 	IHyAudio(std::string sFilePath, bool bIsStreaming, int32 iInstanceLimit, int32 iCategoryId, ENTTYPE *pParent);
 	IHyAudio(const IHyAudio &copyRef);
+	IHyAudio(IHyAudio &&donor) noexcept = delete;
 	virtual ~IHyAudio(void);
 	
 	const IHyAudio &operator=(const IHyAudio &rhs);
+	const IHyAudio &operator=(IHyAudio &&donor) noexcept = delete;
 
 	HyAudioNodeHandle GetHandle() const;
 

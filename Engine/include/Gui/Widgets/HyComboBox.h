@@ -15,8 +15,6 @@
 
 class HyComboBox : public HyButton
 {
-	HyShape2d			m_Shape;
-
 protected:
 	enum ComboBoxAttributes
 	{
@@ -49,7 +47,12 @@ protected:
 public:
 	HyComboBox(HyEntity2d *pParent = nullptr);
 	HyComboBox(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyComboBox(const HyComboBox &copyRef);
+	HyComboBox(HyComboBox &&donor) noexcept = delete;
 	virtual ~HyComboBox();
+
+	HyComboBox &operator=(const HyComboBox &rhs);
+	HyComboBox &operator=(HyComboBox &&donor) noexcept = delete;
 
 	uint32 InsertSubButton(const HyPanelInit &panelInit, const HyTextInit &textInit, std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath = HyNodePath());
 	void SetSubButtonEnabled(uint32 uiSubBtnIndex, bool bEnabled);

@@ -31,11 +31,11 @@ public:
 public:
 	IHyBody3d(HyType eNodeType, const HyNodePath &nodePath, HyEntity3d *pParent);
 	IHyBody3d(const IHyBody3d &copyRef);
-	IHyBody3d(IHyBody3d &&donor) noexcept;
+	IHyBody3d(IHyBody3d &&donor) noexcept = delete;
 	virtual ~IHyBody3d();
 
 	IHyBody3d &operator=(const IHyBody3d &rhs);
-	IHyBody3d &operator=(IHyBody3d &&donor);
+	IHyBody3d &operator=(IHyBody3d &&donor) noexcept = delete;
 
 	void SetTint(float fR, float fG, float fB);
 	void SetTint(uint32 uiColor);

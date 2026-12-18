@@ -27,13 +27,6 @@ IHyDrawable2d::IHyDrawable2d(const IHyDrawable2d &copyRef) :
 	m_uiFlags |= NODETYPE_IsDrawable;
 }
 
-IHyDrawable2d::IHyDrawable2d(IHyDrawable2d &&donor) noexcept :
-	IHyBody2d(std::move(donor)),
-	IHyDrawable(std::move(donor))
-{
-	m_uiFlags |= NODETYPE_IsDrawable;
-}
-
 IHyDrawable2d::~IHyDrawable2d()
 {
 	// Detach from parent here, so parent entity isn't considered unloaded because of this node
@@ -47,14 +40,6 @@ IHyDrawable2d &IHyDrawable2d::operator=(const IHyDrawable2d &rhs)
 {
 	IHyBody2d::operator=(rhs);
 	IHyDrawable::operator=(rhs);
-
-	return *this;
-}
-
-IHyDrawable2d &IHyDrawable2d::operator=(IHyDrawable2d &&donor) noexcept
-{
-	IHyBody2d::operator=(std::move(donor));
-	IHyDrawable::operator=(std::move(donor));
 
 	return *this;
 }

@@ -138,7 +138,6 @@ set(HYENGINE_SOURCE_FILES
 	src/Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable.cpp
 	src/Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable2d.cpp
 	src/Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable3d.cpp
-	src/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyPrefab3d.cpp
 	src/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyPrimitive2d.cpp
 	src/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HySpine2d.cpp
 	src/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HySprite2d.cpp
@@ -284,7 +283,6 @@ set(HYENGINE_HEADER_FILES
 	include/Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable.h
 	include/Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable2d.h
 	include/Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable3d.h
-	include/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyPrefab3d.h
 	include/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HyPrimitive2d.h
 	include/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HySpine2d.h
 	include/Scene/Nodes/Loadables/Bodies/Drawables/Objects/HySprite2d.h

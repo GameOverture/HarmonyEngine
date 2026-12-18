@@ -35,9 +35,36 @@ HyTileMapBatch::HyTileMapBatch(HyFileTileSet *pTileSet, HyTileMapLayer *pParent)
 	//m_hTileMap = sm_pHyRenderer->AddTexture(texInfo, HYASSETS_TileMapChunkSize, HYASSETS_TileMapChunkSize, reinterpret_cast<unsigned char *>(m_pTileIdArray->data()), sizeof(uint16_t) * (HYASSETS_TileMapChunkSize * HYASSETS_TileMapChunkSize));
 }
 
+HyTileMapBatch::HyTileMapBatch(const HyTileMapBatch &copyRef) :
+	IHyDrawable2d(copyRef),
+	m_pTileSet(copyRef.m_pTileSet),
+	m_hTileMap(copyRef.m_hTileMap),
+	m_bDirty(copyRef.m_bDirty),
+	m_vDirtySize(copyRef.m_vDirtySize),
+	m_ptDirtyOffset(copyRef.m_ptDirtyOffset),
+	m_pTileIdArray(HY_NEW std::array<uint16_t, HYASSETS_TileMapChunkSize * HYASSETS_TileMapChunkSize>(*copyRef.m_pTileIdArray))
+{
+}
+
 HyTileMapBatch::~HyTileMapBatch(void)
 {
 	delete m_pTileIdArray;
+}
+
+HyTileMapBatch &HyTileMapBatch::operator=(const HyTileMapBatch &rhs)
+{
+	if(this != &rhs)
+	{
+		IHyDrawable2d::operator=(rhs);
+		m_pTileSet = rhs.m_pTileSet;
+		m_hTileMap = rhs.m_hTileMap;
+		m_bDirty = rhs.m_bDirty;
+		m_vDirtySize = rhs.m_vDirtySize;
+		m_ptDirtyOffset = rhs.m_ptDirtyOffset;
+		delete m_pTileIdArray;
+		m_pTileIdArray = HY_NEW std::array<uint16_t, HYASSETS_TileMapChunkSize *HYASSETS_TileMapChunkSize>(*rhs.m_pTileIdArray);
+	}
+	return *this;
 }
 
 HyTileSetHandle HyTileMapBatch::GetHandle() const
@@ -93,6 +120,11 @@ bool HyTileMapBatch::WriteTileMapTexel(glm::ivec2 ptChunkCellCoord, uint16_t uiT
 /*virtual*/ bool HyTileMapBatch::IsLoadDataValid() /*override*/
 {
 	return true;
+}
+
+/*virtual*/ IHyNode2d *HyTileMapBatch::OnClone() /*override*/
+{
+	return HY_NEW HyTileMapBatch(*this);
 }
 
 /*virtual*/ bool HyTileMapBatch::OnIsValidToRender() /*override*/

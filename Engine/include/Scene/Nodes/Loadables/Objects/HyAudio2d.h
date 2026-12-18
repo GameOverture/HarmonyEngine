@@ -23,14 +23,20 @@ public:
 	HyAudio2d(uint32 uiSoundChecksum, uint32 uiBankId, HyEntity2d *pParent);
 	HyAudio2d(HyAudioHandle hAudioHandle, HyEntity2d *pParent = nullptr);
 	HyAudio2d(std::string sFilePath, bool bIsStreaming, int32 iInstanceLimit = 0, int32 iCategoryId = 0, HyEntity2d *pParent = nullptr);
-	// TODO: copy ctor and move ctor
+	HyAudio2d(const HyAudio2d &copyRef);
+	HyAudio2d(HyAudio2d &&donor) noexcept = delete;
 	virtual ~HyAudio2d(void);
-	// TODO: assignment operator and move operator
+	
+	HyAudio2d &operator=(const HyAudio2d &rhs);
+	HyAudio2d &operator=(HyAudio2d &&donor) noexcept = delete;
 
 	using IHyLoadable2d::Init;
 	void Init(uint32 uiAudioChecksum, uint32 uiBankId, HyEntity2d *pParent);
 	void Init(HyAudioHandle hAudioHandle, HyEntity2d *pParent);
 	void Init(std::string sFilePath, bool bIsStreaming, int32 iInstanceLimit, int32 iCategoryId, HyEntity2d *pParent);
+
+protected:
+	virtual IHyNode2d *OnClone() override;
 
 private:
 	// Hide any transform functionality inherited from IHyNode2d

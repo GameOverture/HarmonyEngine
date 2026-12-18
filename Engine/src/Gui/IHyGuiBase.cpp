@@ -28,8 +28,38 @@ IHyGuiBase::IHyGuiBase(HyEntity2d *pParent /*= nullptr*/) :
 		m_SizePolicies[i] = HYSIZEPOLICY_Fixed;
 }
 
+IHyGuiBase::IHyGuiBase(const IHyGuiBase &copyRef) :
+	HyEntity2d(copyRef),
+	m_vActualSize(copyRef.m_vActualSize),
+	m_vMinSize(copyRef.m_vMinSize),
+	m_vMaxSize(copyRef.m_vMaxSize),
+	m_vSizeHint(copyRef.m_vSizeHint),
+	m_bSizeDirty(copyRef.m_bSizeDirty),
+	m_bLockProportions(copyRef.m_bLockProportions)
+{
+	for(int32 i = 0; i < HYNUM_ORIENTATIONS; ++i)
+		m_SizePolicies[i] = copyRef.m_SizePolicies[i];
+}
+
 /*virtual*/ IHyGuiBase::~IHyGuiBase()
 {
+}
+
+IHyGuiBase &IHyGuiBase::operator=(const IHyGuiBase &rhs)
+{
+	if(this != &rhs)
+	{
+		HyEntity2d::operator=(rhs);
+		m_vActualSize = rhs.m_vActualSize;
+		m_vMinSize = rhs.m_vMinSize;
+		m_vMaxSize = rhs.m_vMaxSize;
+		m_vSizeHint = rhs.m_vSizeHint;
+		m_bSizeDirty = rhs.m_bSizeDirty;
+		m_bLockProportions = rhs.m_bLockProportions;
+		for(int32 i = 0; i < HYNUM_ORIENTATIONS; ++i)
+			m_SizePolicies[i] = rhs.m_SizePolicies[i];
+	}
+	return *this;
 }
 
 /*virtual*/ float IHyGuiBase::GetWidth(float fPercent /*= 1.0f*/) /*override*/

@@ -35,7 +35,7 @@ HyText2d::~HyText2d(void)
 {
 }
 
-const HyText2d &HyText2d::operator=(const HyText2d &rhs)
+HyText2d &HyText2d::operator=(const HyText2d &rhs)
 {
 	IHyText<IHyDrawable2d, HyEntity2d>::operator=(rhs);
 	return *this;
@@ -64,6 +64,11 @@ const HyText2d &HyText2d::operator=(const HyText2d &rhs)
 
 	glm::vec2 ptCenter(ptBotLeft.x + fHalfWidth, ptBotLeft.y + fHalfHeight);
 	shapeOut.SetAsBox(HyRect(fHalfWidth, fHalfHeight, ptCenter, 0.0f));
+}
+
+/*virtual*/ IHyNode2d *HyText2d::OnClone() /*override*/
+{
+	return HY_NEW HyText2d(*this);
 }
 
 #ifdef HY_USE_TEXT_DEBUG_BOXES

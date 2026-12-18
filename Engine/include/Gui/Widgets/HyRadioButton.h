@@ -24,11 +24,18 @@ public:
 	HyRadioButton(HyEntity2d *pParent = nullptr);
 	HyRadioButton(const HyPanelInit &panelInit, HyEntity2d *pParent = nullptr);
 	HyRadioButton(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyRadioButton(const HyRadioButton &copyRef);
+	HyRadioButton(HyRadioButton &&donor) noexcept = delete;
 	virtual ~HyRadioButton();
+
+	HyRadioButton &operator=(const HyRadioButton &rhs);
+	HyRadioButton &operator=(HyRadioButton &&donor) noexcept = delete;
 
 	void SetCheckedChangedCallback(std::function<void(HyRadioButton *)> fpCallback);
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void OnSetup() override;
 	virtual void OnAssemble() override;
 

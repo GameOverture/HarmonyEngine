@@ -37,6 +37,7 @@ IHyBody3d::IHyBody3d(HyType eNodeType, const HyNodePath &nodePath, HyEntity3d *p
 IHyBody3d::IHyBody3d(const IHyBody3d &copyRef) :
 	IHyLoadable3d(copyRef),
 	IHyBody(copyRef),
+	m_fCachedAlpha(1.0f),
 	tint(*this, DIRTY_Color),
 	alpha(*this, DIRTY_Color)
 {
@@ -44,20 +45,6 @@ IHyBody3d::IHyBody3d(const IHyBody3d &copyRef) :
 
 	tint = copyRef.tint;
 	alpha = copyRef.alpha;
-}
-
-IHyBody3d::IHyBody3d(IHyBody3d &&donor) noexcept :
-	IHyLoadable3d(std::move(donor)),
-	IHyBody(std::move(donor)),
-	tint(*this, DIRTY_Color),
-	alpha(*this, DIRTY_Color)
-{
-	m_uiFlags |= NODETYPE_IsBody;
-
-	tint = std::move(donor.tint);
-	alpha = std::move(donor.alpha);
-
-	CalculateColor();
 }
 
 IHyBody3d::~IHyBody3d()
@@ -71,19 +58,6 @@ IHyBody3d &IHyBody3d::operator=(const IHyBody3d &rhs)
 
 	tint.Set(rhs.tint.Get());
 	alpha.Set(rhs.alpha.Get());
-
-	CalculateColor();
-
-	return *this;
-}
-
-IHyBody3d &IHyBody3d::operator=(IHyBody3d &&donor)
-{
-	IHyLoadable3d::operator=(std::move(donor));
-	IHyBody::operator=(std::move(donor));
-
-	tint = std::move(donor.tint);
-	alpha = std::move(donor.alpha);
 
 	CalculateColor();
 

@@ -20,9 +20,15 @@ public:
 	HyAudio3d(HyEntity3d *pParent = nullptr);
 	HyAudio3d(const HyNodePath &nodePath, HyEntity3d *pParent = nullptr);
 	HyAudio3d(const char *szPrefix, const char *szName, HyEntity3d *pParent = nullptr);
-	// TODO: copy ctor and move ctor
+	HyAudio3d(const HyAudio3d &copyRef);
+	HyAudio3d(HyAudio3d &&donor) noexcept = delete;
 	virtual ~HyAudio3d(void);
-	// TODO: assignment operator and move operator
+
+	HyAudio3d &operator=(const HyAudio3d &rhs);
+	HyAudio3d &operator=(HyAudio3d &&donor) noexcept = delete;
+
+protected:
+	//virtual IHyNode3d *OnClone() override;
 
 private:
 	// Hide visibilty modifiers because we're sound

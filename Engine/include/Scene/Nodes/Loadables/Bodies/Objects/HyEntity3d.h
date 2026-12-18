@@ -22,10 +22,17 @@ protected:
 
 public:
 	HyEntity3d(HyEntity3d *pParent = nullptr);
+	HyEntity3d(const HyEntity3d &copyRef); // NOTE: This copy constructor does NOT copy children or fixtures, only the entity's attributes.
+	HyEntity3d(HyEntity3d &&donor) noexcept = delete;
 	virtual ~HyEntity3d(void);
 
+	HyEntity3d &operator=(const HyEntity3d &rhs); // NOTE: This assignment operator does NOT copy children or fixtures, only the entity's attributes
+	HyEntity3d &operator=(HyEntity3d &&donor) noexcept = delete;
+
 	void ChildAppend(IHyNode3d &childRef);
+	void ChildPrepend(IHyNode3d &childRef);
 	virtual bool ChildInsert(IHyNode3d &insertBefore, IHyNode3d &childRef);
+	bool ChildInsertAfter(IHyNode3d &insertAfter, IHyNode3d &childRef);	
 	bool ChildExists(IHyNode3d &childRef);
 	virtual bool ChildRemove(IHyNode3d *pChild);
 	virtual void ChildrenTransfer(HyEntity3d &newParent);
@@ -34,6 +41,8 @@ public:
 	void ForEachChild(std::function<void(IHyNode3d *)> func);
 
 protected:
+	//virtual IHyNode3d *OnClone() override;
+
 	virtual void Update() override final;
 	virtual bool IsChildrenLoaded() const override final;
 

@@ -37,8 +37,8 @@ IHySprite<NODETYPE, ENTTYPE>::IHySprite(const IHySprite &copyRef) :
 	m_fAnimPlayRate(copyRef.m_fAnimPlayRate),
 	m_fElapsedFrameTime(copyRef.m_fElapsedFrameTime),
 	m_uiCurFrame(copyRef.m_uiCurFrame),
-	m_vTextureTiling(1.0f, 1.0f),
-	m_vTextureOffset(0.0f, 0.0f)
+	m_vTextureTiling(copyRef.m_vTextureTiling),
+	m_vTextureOffset(copyRef.m_vTextureOffset)
 {
 	for(uint32 i = 0; i < static_cast<uint32>(copyRef.m_AnimCtrlAttribList.size()); ++i)
 		m_AnimCtrlAttribList.push_back(copyRef.m_AnimCtrlAttribList[i]);
@@ -50,7 +50,7 @@ template<typename NODETYPE, typename ENTTYPE>
 }
 
 template<typename NODETYPE, typename ENTTYPE>
-const IHySprite<NODETYPE, ENTTYPE> &IHySprite<NODETYPE, ENTTYPE>::operator=(const IHySprite<NODETYPE, ENTTYPE> &rhs)
+IHySprite<NODETYPE, ENTTYPE> &IHySprite<NODETYPE, ENTTYPE>::operator=(const IHySprite<NODETYPE, ENTTYPE> &rhs)
 {
 	NODETYPE::operator=(rhs);
 
@@ -58,6 +58,8 @@ const IHySprite<NODETYPE, ENTTYPE> &IHySprite<NODETYPE, ENTTYPE>::operator=(cons
 	m_fAnimPlayRate = rhs.m_fAnimPlayRate;
 	m_fElapsedFrameTime = rhs.m_fElapsedFrameTime;
 	m_uiCurFrame = rhs.m_uiCurFrame;
+	m_vTextureTiling = rhs.m_vTextureTiling;
+	m_vTextureOffset = rhs.m_vTextureOffset;
 
 	m_AnimCtrlAttribList.clear();
 	for(uint32 i = 0; i < static_cast<uint32>(rhs.m_AnimCtrlAttribList.size()); ++i)

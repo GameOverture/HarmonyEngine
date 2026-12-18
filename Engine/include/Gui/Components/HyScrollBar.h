@@ -80,7 +80,12 @@ class HyScrollBar : public IHyGuiBase
 public:
 	HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d *pParent);
 	HyScrollBar(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit, HyEntity2d *pParent);
+	HyScrollBar(const HyScrollBar &copyRef) = delete;
+	HyScrollBar(HyScrollBar &&donor) noexcept = delete;
 	virtual ~HyScrollBar();
+
+	HyScrollBar &operator=(const HyScrollBar &rhs) = delete;
+	HyScrollBar &operator=(HyScrollBar &&donor) noexcept = delete;
 
 	void Setup(HyOrientation eOrientation, float fDiameter);
 	void Setup(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit);

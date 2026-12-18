@@ -26,8 +26,13 @@ class HySpacer : public IHyWidget
 	uint32					m_uiSizeHint;
 
 	HySpacer(HyOrientation eOrienType);
+	HySpacer(const HySpacer &copyRef) = delete;
+	HySpacer(HySpacer &&donor) noexcept = delete;
 public:
 	virtual ~HySpacer();
+
+	HySpacer &operator=(const HySpacer &rhs) = delete;
+	HySpacer &operator=(HySpacer &&donor) noexcept = delete;
 
 	HyOrientation GetOrientation() const;
 	int32 GetActualSize();

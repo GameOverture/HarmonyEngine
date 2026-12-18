@@ -40,7 +40,12 @@ public:
 	HyButton(HyEntity2d *pParent = nullptr);
 	HyButton(const HyPanelInit &panelInit, HyEntity2d *pParent = nullptr);
 	HyButton(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyButton(const HyButton &copyRef);
+	HyButton(HyButton &&donor) noexcept = delete;
 	virtual ~HyButton();
+
+	HyButton &operator=(const HyButton &rhs);
+	HyButton &operator=(HyButton &&donor) noexcept = delete;
 
 	virtual bool IsDepressed() const override;
 	
@@ -49,6 +54,8 @@ public:
 	bool IsChecked() const;
 	void SetChecked(bool bChecked);
 
+	std::function<void(HyButton *)> GetButtonClickedCallback() const;
+	HyNodePath GetAudioNodePath() const;
 	void SetButtonClickedCallback(std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath = HyNodePath());
 	void InvokeButtonClicked();
 

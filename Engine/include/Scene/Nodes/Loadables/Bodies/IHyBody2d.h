@@ -45,11 +45,11 @@ public:
 public:
 	IHyBody2d(HyType eNodeType, const HyNodePath &nodePath, HyEntity2d *pParent);
 	IHyBody2d(const IHyBody2d &copyRef);
-	IHyBody2d(IHyBody2d &&donor) noexcept;
+	IHyBody2d(IHyBody2d &&donor) noexcept = delete;
 	virtual ~IHyBody2d();
 
 	IHyBody2d &operator=(const IHyBody2d &rhs);
-	IHyBody2d &operator=(IHyBody2d &&donor) noexcept;
+	IHyBody2d &operator=(IHyBody2d &&donor) noexcept = delete;
 
 	void SetTint(HyColor color);
 	void SetTint(HyColor topColor, HyColor botColor);

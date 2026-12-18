@@ -27,9 +27,11 @@ public:
 	HyTexturedQuad2d(HyTextureQuadHandle hTextureQuadHandle, HyEntity2d *pParent = nullptr);
 	HyTexturedQuad2d(std::string sFilePath, HyImageInfo imageInfo, HyTextureInfo textureInfo, HyEntity2d *pParent = nullptr);
 	HyTexturedQuad2d(const HyTexturedQuad2d &copyRef);
+	HyTexturedQuad2d(HyTexturedQuad2d &&donor) noexcept = delete;
 	virtual ~HyTexturedQuad2d();
 
-	const HyTexturedQuad2d &operator=(const HyTexturedQuad2d &rhs);
+	HyTexturedQuad2d &operator=(const HyTexturedQuad2d &rhs);
+	HyTexturedQuad2d &operator=(HyTexturedQuad2d &&donor) noexcept = delete;
 
 	void Init(uint32 uiAtlasFrameChecksum, uint32 uiBankId, HyEntity2d *pParent);
 	void Init(HyTextureQuadHandle hTextureQuadHandle, HyEntity2d *pParent);
@@ -54,6 +56,8 @@ public:
 	virtual bool IsLoadDataValid() override;
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void OnDataAcquired() override;
 	virtual void OnLoaded() override;
 

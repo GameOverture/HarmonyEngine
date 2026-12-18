@@ -22,11 +22,11 @@ class IHyLoadable3d : public IHyNode3d, public IHyLoadable
 public:
 	IHyLoadable3d(HyType eNodeType, const HyNodePath &nodePath, HyEntity3d *pParent);
 	IHyLoadable3d(const IHyLoadable3d &copyRef);
-	IHyLoadable3d(IHyLoadable3d &&donor) noexcept;
+	IHyLoadable3d(IHyLoadable3d &&donor) noexcept = delete;
 	virtual ~IHyLoadable3d();
 
 	IHyLoadable3d &operator=(const IHyLoadable3d &rhs);
-	IHyLoadable3d &operator=(IHyLoadable3d &&donor);
+	IHyLoadable3d &operator=(IHyLoadable3d &&donor) noexcept = delete;
 
 	void Init(const HyNodePath &nodePath, HyEntity3d *pParent);
 	void Init(const char *szPrefix, const char *szName, HyEntity3d *pParent);

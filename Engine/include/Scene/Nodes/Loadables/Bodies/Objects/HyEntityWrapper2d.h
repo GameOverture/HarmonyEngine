@@ -40,10 +40,25 @@ public:
 		m_FusedNode.Init(szLeafPrefix, szLeafName, this);
 	}
 
+	HyEntityWrapper2d(const HyEntityWrapper2d<NODE2D> &copyRef) :
+		HyEntity2d(copyRef),
+		m_FusedNode(copyRef.m_FusedNode.GetPath(), this),
+		m_iFusedNodeChildIndex(0)
+	{
+		operator=(copyRef);
+	}
+
 	virtual ~HyEntityWrapper2d()
 	{
 		// Manually remove the defining fused item here so it doesn't assert when 'm_FusedNode' destructs and removes itself from this class
 		HyEntity2d::ChildRemove(&m_FusedNode);
+	}
+
+	HyEntityWrapper2d<NODE2D> &operator=(const HyEntityWrapper2d<NODE2D> &rhs)
+	{
+		HyEntity2d::operator=(rhs);
+		m_FusedNode = rhs.m_FusedNode;
+		return *this;
 	}
 
 	NODE2D &operator *()
@@ -215,6 +230,12 @@ public:
 			else
 				return m_ChildList[uiIndex + 1];
 		}
+	}
+
+protected:
+	virtual IHyNode2d *OnClone() override
+	{
+		return HY_NEW HyEntityWrapper2d<NODE2D>(*this);
 	}
 };
 

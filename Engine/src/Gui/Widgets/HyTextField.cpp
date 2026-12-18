@@ -75,8 +75,52 @@ HyTextField::HyTextField(const HyPanelInit &initRef, const HyTextInit &textInit,
 	SetHoverCursor(HYMOUSECURSOR_IBeam);
 }
 
+HyTextField::HyTextField(const HyTextField &copyRef) :
+	HyLabel(copyRef),
+	m_uiCursorIndex(copyRef.m_uiCursorIndex),
+	m_uiSelectionIndex(copyRef.m_uiSelectionIndex),
+	m_Selection(this),
+	m_Cursor(this),
+	m_fpOnSubmit(copyRef.m_fpOnSubmit)
+{
+	m_bUseWidgetStates = true;
+
+	m_Selection.alpha.Set(0.5f);
+	ChildInsert(m_Text, m_Selection);
+	ChildAppend(m_Cursor);
+
+	SetAlignment(HYALIGN_Left);
+	SetAsLine();
+
+	SetCursor(GetCursorIndex(), GetSelectionIndex());
+
+	m_BlinkTimer.SetExpiredCallback(
+		[this]()
+		{
+			m_Cursor.SetVisible(!m_Cursor.IsVisible());
+			m_BlinkTimer.InitStart(HYLINEEDIT_BLINKDUR);
+		});
+	m_BlinkTimer.Init(HYLINEEDIT_BLINKDUR);
+
+	SetKeyboardFocusAllowed(true);
+	SetHoverCursor(HYMOUSECURSOR_IBeam);
+}
+
 /*virtual*/ HyTextField::~HyTextField()
 {
+}
+
+HyTextField &HyTextField::operator=(const HyTextField &rhs)
+{
+	if(this != &rhs)
+	{
+		HyLabel::operator=(rhs);
+		m_uiCursorIndex = rhs.m_uiCursorIndex;
+		m_uiSelectionIndex = rhs.m_uiSelectionIndex;
+		m_fpOnSubmit = rhs.m_fpOnSubmit;
+		SetCursor(GetCursorIndex(), GetSelectionIndex());
+	}
+	return *this;
 }
 
 /*virtual*/ void HyTextField::SetText(const std::string &sUtf8Text) /*override*/
@@ -202,6 +246,11 @@ void HyTextField::Submit()
 {
 	if(m_fpOnSubmit != nullptr)
 		m_fpOnSubmit(this);
+}
+
+/*virtual*/ IHyNode2d *HyTextField::OnClone() /*override*/
+{
+	return HY_NEW HyTextField(*this);
 }
 
 /*virtual*/ void HyTextField::OnUiTextInput(std::string sNewUtf8Text) /*override*/

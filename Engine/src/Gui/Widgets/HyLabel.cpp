@@ -55,8 +55,44 @@ HyLabel::HyLabel(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEnt
 	Setup(panelInit, textInit);
 }
 
+HyLabel::HyLabel(const HyLabel &copyRef) :
+	IHyWidget(copyRef),
+	m_TextMargins(copyRef.m_TextMargins),
+	m_eStackedAlignment(copyRef.m_eStackedAlignment),
+	m_iSideBySidePadding(copyRef.m_iSideBySidePadding),
+	m_bUseWidgetStates(copyRef.m_bUseWidgetStates),
+	panel(copyRef.panel, this)
+{
+	RegisterAssembleEntity();
+
+	// m_uiEntityAttribs set by IHyWidget->IHyGuiBase->HyEntity2d copy constructor
+
+	Setup(copyRef.panel.ClonePanelInit(), copyRef.CloneTextInit());
+}
+
 /*virtual*/ HyLabel::~HyLabel()
 {
+}
+
+HyLabel &HyLabel::operator=(const HyLabel &rhs)
+{
+	if(this != &rhs)
+	{
+		IHyWidget::operator=(rhs);
+		m_Text = rhs.m_Text;
+		m_TextMargins = rhs.m_TextMargins;
+		m_eStackedAlignment = rhs.m_eStackedAlignment;
+		m_iSideBySidePadding = rhs.m_iSideBySidePadding;
+		m_bUseWidgetStates = rhs.m_bUseWidgetStates;
+		panel.Setup(rhs.panel.ClonePanelInit());
+		SetAssembleNeeded();
+	}
+	return *this;
+}
+
+HyTextInit HyLabel::CloneTextInit() const
+{
+	return HyTextInit(m_Text.GetPath(), m_TextMargins);
 }
 
 /*virtual*/ float HyLabel::GetWidth(float fPercent /*= 1.0f*/) /*override*/
@@ -479,6 +515,11 @@ void HyLabel::GuiOverrideTextNodeData(HyJsonObj itemDataObj, bool bUseGuiOverrid
 	m_Text.GuiOverrideData<HyTextData>(itemDataObj, bUseGuiOverrideName);
 }
 #endif
+
+/*virtual*/ IHyNode2d *HyLabel::OnClone() /*override*/
+{
+	return HY_NEW HyLabel(*this);
+}
 
 /*virtual*/ void HyLabel::OnAssemble() /*override*/
 {

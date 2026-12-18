@@ -22,11 +22,11 @@ class IHyDrawable2d : public IHyBody2d, public IHyDrawable
 public:
 	IHyDrawable2d(HyType eInstType, const HyNodePath &nodePath, HyEntity2d *pParent);
 	IHyDrawable2d(const IHyDrawable2d &copyRef);
-	IHyDrawable2d(IHyDrawable2d &&donor) noexcept;
+	IHyDrawable2d(IHyDrawable2d &&donor) noexcept = delete;
 	virtual ~IHyDrawable2d();
 
 	IHyDrawable2d &operator=(const IHyDrawable2d &rhs);
-	IHyDrawable2d &operator=(IHyDrawable2d &&donor) noexcept;
+	IHyDrawable2d &operator=(IHyDrawable2d &&donor) noexcept = delete;
 
 	virtual const b2AABB &GetSceneAABB() override;
 

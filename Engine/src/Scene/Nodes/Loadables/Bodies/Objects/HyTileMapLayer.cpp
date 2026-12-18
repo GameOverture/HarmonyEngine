@@ -41,21 +41,6 @@ HyTileMapLayer::~HyTileMapLayer(void)
 {
 }
 
-const HyTileMapLayer &HyTileMapLayer::operator=(HyTileMapLayer &&donor)
-{
-	HyEntity2d::operator=(std::move(donor));
-
-	m_RenderSettings = donor.m_RenderSettings;
-	m_vCellDimensions = donor.m_vCellDimensions;
-	m_eLayout = donor.m_eLayout;
-	m_fpLocalToCellFunc = donor.m_fpLocalToCellFunc;
-	m_fpCellToLocalFunc = donor.m_fpCellToLocalFunc;
-	m_fTotalWidth = donor.m_fTotalWidth;
-	m_fTotalHeight = donor.m_fTotalHeight;
-
-	return *this;
-}
-
 bool HyTileMapLayer::WriteCell(HyTileSetHandle hTileSet, uint16_t uiTileId, glm::ivec2 ptCellCoord)
 {
 	// Determine chunk coordinate (can reuse TileMapPointToCell_Square function for this purpose)

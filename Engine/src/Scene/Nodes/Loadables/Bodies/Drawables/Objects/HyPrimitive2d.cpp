@@ -31,17 +31,14 @@ HyPrimitive2d::~HyPrimitive2d(void)
 	RemoveAllLayers();
 }
 
-const HyPrimitive2d &HyPrimitive2d::operator=(const HyPrimitive2d &rhs)
+HyPrimitive2d &HyPrimitive2d::operator=(const HyPrimitive2d &rhs)
 {
 	IHyDrawable2d::operator=(rhs);
 
 	RemoveAllLayers();
 
 	for(int i = 0; i < rhs.m_LayerList.size(); ++i)
-	{
-		m_LayerList.push_back(HY_NEW Layer(*this));
-		//m_LayerList.at(i) = rhs.m_LayerList[i];
-	}
+		m_LayerList.push_back(HY_NEW Layer(*this, *rhs.m_LayerList[i]));
 
 	return *this;
 }
@@ -495,6 +492,11 @@ void HyPrimitive2d::RemoveAllLayers()
 /*virtual*/ bool HyPrimitive2d::IsLoadDataValid() /*override*/
 {
 	return true;
+}
+
+/*virtual*/ IHyNode2d *HyPrimitive2d::OnClone() /*override*/
+{
+	return HY_NEW HyPrimitive2d(*this);
 }
 
 /*virtual*/ void HyPrimitive2d::SetDirty(uint32 uiDirtyFlags) /*override*/

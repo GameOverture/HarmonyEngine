@@ -37,8 +37,13 @@ protected:
 	std::array<uint16_t, HYASSETS_TileMapChunkSize * HYASSETS_TileMapChunkSize>	*m_pTileIdArray; // 1D array layout of row major [HYASSETS_TileMapChunkSize][HYASSETS_TileMapChunkSize];
 
 	HyTileMapBatch(HyFileTileSet *pTileSet, HyTileMapLayer *pParent);
+	HyTileMapBatch(const HyTileMapBatch &copyRef);
+	HyTileMapBatch(HyTileMapBatch &&donor) noexcept = delete;
 public:
 	virtual ~HyTileMapBatch(void);
+
+	HyTileMapBatch &operator=(const HyTileMapBatch &rhs);
+	HyTileMapBatch &operator=(HyTileMapBatch &&donor) noexcept = delete;
 
 	HyTileSetHandle GetHandle() const;
 
@@ -51,6 +56,8 @@ public:
 	virtual bool IsLoadDataValid() override;
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual bool OnIsValidToRender() override;
 
 	virtual void OnUpdateUniforms(float fExtrapolatePercent) override;

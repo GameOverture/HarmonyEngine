@@ -83,6 +83,11 @@ void HyCamera2d::ProjectToWorld(const glm::vec2 &ptCameraCoordinate, glm::vec2 &
 	ptWorldPosOut = ptLowerBound + (ptCameraCoordinate * scale.Get());
 }
 
+/*virtual*/ IHyNode2d *HyCamera2d::OnClone() /*override*/
+{
+	return nullptr;//m_pWindowPtr->CreateCamera2d();
+}
+
 /*virtual*/ void HyCamera2d::Update() /*override*/
 {
 	IHyCamera<IHyNode2d>::Update();
@@ -109,4 +114,9 @@ HyCamera3d::~HyCamera3d()
 {
 	// Inverse the value before storing it in scale. This is done because the renderer will glm::inverse(pCamera->GetSceneTransform()) to get the view matrix
 	scale.SetZ(1.0f / fZoom);
+}
+
+/*virtual*/ IHyNode3d *HyCamera3d::OnClone() /*override*/
+{
+	return nullptr;
 }

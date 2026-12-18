@@ -29,6 +29,13 @@ HyRichLabel::HyRichLabel(const HyPanelInit &panelInit, const HyTextInit &textIni
 {
 }
 
+HyRichLabel::HyRichLabel(const HyRichLabel &copyRef) :
+	HyLabel(copyRef),
+	m_sRichText(copyRef.m_sRichText),
+	m_vTextDimensions(copyRef.m_vTextDimensions)
+{
+}
+
 /*virtual*/ HyRichLabel::~HyRichLabel()
 {
 	while(m_DrawableList.empty() == false)
@@ -36,6 +43,18 @@ HyRichLabel::HyRichLabel(const HyPanelInit &panelInit, const HyTextInit &textIni
 		delete m_DrawableList.back();
 		m_DrawableList.pop_back();
 	}
+}
+
+HyRichLabel &HyRichLabel::operator=(const HyRichLabel &rhs)
+{
+	if(this != &rhs)
+	{
+		HyLabel::operator=(rhs);
+		m_sRichText = rhs.m_sRichText;
+		m_vTextDimensions = rhs.m_vTextDimensions;
+		SetAssembleNeeded();
+	}
+	return *this;
 }
 
 /*virtual*/ float HyRichLabel::GetTextWidth(float fPercent /*= 1.0f*/) /*override*/
@@ -66,6 +85,11 @@ void HyRichLabel::ForEachDrawable(std::function<void(IHyDrawable2d *)> fpForEach
 	Assemble();
 	for(uint32 i = 0; i < m_DrawableList.size(); ++i)
 		fpForEachDrawable(m_DrawableList[i]);
+}
+
+/*virtual*/ IHyNode2d *HyRichLabel::OnClone() /*override*/
+{
+	return HY_NEW HyRichLabel(*this);
 }
 
 /*virtual*/ void HyRichLabel::OnAssemble() /*override*/

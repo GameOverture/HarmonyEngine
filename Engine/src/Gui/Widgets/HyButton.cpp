@@ -45,32 +45,42 @@ HyButton::HyButton(const HyPanelInit &panelInit, const HyTextInit &textInit, HyE
 	SetHoverCursor(HYMOUSECURSOR_Hand);
 }
 
-//HyButton::HyButton(const HyPanelInit &panelInit, const HyNodePath &textNodePath, HyEntity2d *pParent /*= nullptr*/) :
-//	HyLabel(panelInit, textNodePath, pParent),
-//	m_pButtonGroup(nullptr),
-//	m_fpBtnClickedCallback(nullptr)
-//{
-//	m_uiEntityAttribs |= WIDGETATTRIB_IsTypeButton;
-//	SetKeyboardFocusAllowed(true);
-//	SetHoverCursor(HYMOUSECURSOR_Hand);
-//	UsePanelStates();
-//}
-//
-//HyButton::HyButton(const HyPanelInit &panelInit, const HyNodePath &textNodePath, const HyMargins<float> &textMargins, HyEntity2d *pParent /*= nullptr*/) :
-//	HyLabel(panelInit, textNodePath, textMargins, pParent),
-//	m_pButtonGroup(nullptr),
-//	m_fpBtnClickedCallback(nullptr)
-//{
-//	m_uiEntityAttribs |= WIDGETATTRIB_IsTypeButton;
-//	SetKeyboardFocusAllowed(true);
-//	SetHoverCursor(HYMOUSECURSOR_Hand);
-//	UsePanelStates();
-//}
+HyButton::HyButton(const HyButton &copyRef) :
+	HyLabel(copyRef),
+	m_pButtonGroup(nullptr),
+	m_fpBtnClickedCallback(copyRef.m_fpBtnClickedCallback),
+	m_ClickedSound(copyRef.m_ClickedSound)
+{
+	m_uiEntityAttribs |= WIDGETATTRIB_IsTypeButton;
+	m_bUseWidgetStates = true;
+	SetKeyboardFocusAllowed(true);
+	SetHoverCursor(HYMOUSECURSOR_Hand);
+
+	if(copyRef.m_pButtonGroup)
+	{
+		m_pButtonGroup = copyRef.m_pButtonGroup;
+		copyRef.m_pButtonGroup->AddButton(*this, copyRef.m_pButtonGroup->GetId(const_cast<HyButton *>(&copyRef)));
+	}
+}
 
 /*virtual*/ HyButton::~HyButton()
 {
 	if(m_pButtonGroup)
 		m_pButtonGroup->RemoveButton(*this);
+}
+
+HyButton &HyButton::operator=(const HyButton &rhs)
+{
+	if(this != &rhs)
+	{
+		HyLabel::operator=(rhs);
+		m_fpBtnClickedCallback = rhs.m_fpBtnClickedCallback;
+		m_pButtonGroup = rhs.m_pButtonGroup;
+		if(m_pButtonGroup)
+			m_pButtonGroup->AddButton(*this, rhs.m_pButtonGroup->GetId(const_cast<HyButton *>(&rhs)));
+		m_ClickedSound = rhs.m_ClickedSound;
+	}
+	return *this;
 }
 
 /*virtual*/ bool HyButton::IsDepressed() const /*override*/
@@ -116,6 +126,16 @@ void HyButton::SetChecked(bool bChecked)
 	
 	SetAssembleNeeded();
 	OnSetChecked(bChecked);
+}
+
+std::function<void(HyButton *)> HyButton::GetButtonClickedCallback() const
+{
+	return m_fpBtnClickedCallback;
+}
+
+HyNodePath HyButton::GetAudioNodePath() const
+{
+	return m_ClickedSound.GetPath();
 }
 
 void HyButton::SetButtonClickedCallback(std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath /*= HyNodePath()*/)

@@ -13,7 +13,6 @@
 
 HyComboBox::HyComboBox(HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(pParent),
-	m_Shape(this),
 	m_SubBtnPanel(HyPanelInit(), this),
 	m_fSubBtnSpacing(5.0f),
 	m_fElapsedExpandedTime(0.0f),
@@ -25,7 +24,6 @@ HyComboBox::HyComboBox(HyEntity2d *pParent /*= nullptr*/) :
 
 HyComboBox::HyComboBox(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent /*= nullptr*/) :
 	HyButton(panelInit, textInit, pParent),
-	m_Shape(this),
 	m_SubBtnPanel(HyPanelInit(),this),
 	m_fSubBtnSpacing(5.0f),
 	m_fElapsedExpandedTime(0.0f),
@@ -35,9 +33,40 @@ HyComboBox::HyComboBox(const HyPanelInit &panelInit, const HyTextInit &textInit,
 	SetButtonClickedCallback([this](HyButton *pThis) { ToggleExpanded(); });
 }
 
+HyComboBox::HyComboBox(const HyComboBox &copyRef) :
+	HyButton(copyRef),
+	m_SubBtnPanel(copyRef.m_SubBtnPanel.ClonePanelInit(), this),
+	m_fSubBtnSpacing(copyRef.m_fSubBtnSpacing),
+	m_fElapsedExpandedTime(0.0f),
+	m_fExpandedTimeout(copyRef.m_fExpandedTimeout),
+	m_ExpandAnimVec(*this, 0)
+{
+	SetButtonClickedCallback([this](HyButton *pThis) { ToggleExpanded(); });
+
+	for(HyButton *pSubBtn : copyRef.m_SubBtnList)
+		InsertSubButton(pSubBtn->panel.ClonePanelInit(), pSubBtn->CloneTextInit(), pSubBtn->GetButtonClickedCallback(), pSubBtn->GetAudioNodePath());
+}
+
 /*virtual*/ HyComboBox::~HyComboBox()
 {
 	ClearSubButtons();
+}
+
+HyComboBox &HyComboBox::operator=(const HyComboBox &rhs)
+{
+	if(this != &rhs)
+	{
+		HyButton::operator=(rhs);
+		m_SubBtnPanel.Setup(rhs.m_SubBtnPanel.ClonePanelInit());
+		m_fSubBtnSpacing = rhs.m_fSubBtnSpacing;
+		m_fElapsedExpandedTime = 0.0f;
+		m_fExpandedTimeout = rhs.m_fExpandedTimeout;
+
+		ClearSubButtons();
+		for(HyButton *pSubBtn : rhs.m_SubBtnList)
+			InsertSubButton(pSubBtn->panel.ClonePanelInit(), pSubBtn->CloneTextInit(), pSubBtn->GetButtonClickedCallback(), pSubBtn->GetAudioNodePath());
+	}
+	return *this;
 }
 
 uint32 HyComboBox::InsertSubButton(const HyPanelInit &panelInit, const HyTextInit &textInit, std::function<void(HyButton *)> fpCallBack, const HyNodePath &audioNodePath /*= HyNodePath()*/)

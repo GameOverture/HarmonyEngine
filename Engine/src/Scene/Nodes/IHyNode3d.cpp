@@ -55,27 +55,6 @@ IHyNode3d::IHyNode3d(const IHyNode3d &copyRef) :
 	scale_pivot.Set(copyRef.scale_pivot.Get());
 }
 
-IHyNode3d::IHyNode3d(IHyNode3d &&donor) noexcept :
-	IHyNode(std::move(donor)),
-	m_pParent(donor.ParentGet()),
-	m_mtxCached(std::move(donor.m_mtxCached)),
-	pos(*this, DIRTY_Transform | DIRTY_SceneAABB),
-	rot(*this, DIRTY_Transform | DIRTY_SceneAABB),
-	rot_pivot(*this, DIRTY_Transform | DIRTY_SceneAABB),
-	scale(*this, DIRTY_Transform | DIRTY_SceneAABB),
-	scale_pivot(*this, DIRTY_Transform | DIRTY_SceneAABB)
-{
-	m_uiFlags |= NODETYPE_Is2d;
-
-	pos = std::move(donor.pos);
-	rot = std::move(donor.rot);
-	rot_pivot = std::move(donor.rot_pivot);
-	scale = std::move(donor.scale);
-	scale_pivot = std::move(donor.scale_pivot);
-
-	donor.ParentDetach();
-}
-
 IHyNode3d::~IHyNode3d()
 {
 }
@@ -98,22 +77,31 @@ IHyNode3d &IHyNode3d::operator=(const IHyNode3d &rhs)
 	return *this;
 }
 
-IHyNode3d &IHyNode3d::operator=(IHyNode3d &&donor)
+IHyNode3d *IHyNode3d::Clone(HyCloneProcess eProcess)
 {
-	IHyNode::operator=(std::move(donor));
-	
-	pos = std::move(donor.pos);
-	rot = std::move(donor.rot);
-	rot_pivot = std::move(donor.rot_pivot);
-	scale = std::move(donor.scale);
-	scale_pivot = std::move(donor.scale_pivot);
-
-	if(donor.m_pParent)
-		donor.m_pParent->ChildAppend(*this);
-
-	donor.ParentDetach();
-
-	return *this;
+	IHyNode3d *pNewClone = OnClone();
+	switch(eProcess)
+	{
+	case HYCLONE_Detached:
+		break;
+	case HYCLONE_InsertIntoParent:
+		if(m_pParent)
+			m_pParent->ChildInsert(*this, *pNewClone);
+		break;
+	case HYCLONE_InsertAfterInParent:
+		if(m_pParent)
+			m_pParent->ChildInsertAfter(*this, *pNewClone);
+		break;
+	case HYCLONE_AppendIntoParent:
+		if(m_pParent)
+			m_pParent->ChildAppend(*pNewClone);
+		break;
+	case HYCLONE_PrependIntoParent:
+		if(m_pParent)
+			m_pParent->ChildPrepend(*pNewClone);
+		break;
+	}
+	return pNewClone;
 }
 
 void IHyNode3d::ParentDetach()

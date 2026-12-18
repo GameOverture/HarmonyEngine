@@ -194,9 +194,28 @@ HyPanel::HyPanel(const HyPanelInit &initRef, IHyGuiBase *pParent) :
 	Setup(initRef);
 }
 
+HyPanel::HyPanel(const HyPanel &copyRef, IHyGuiBase *pParent) :
+	m_pParent(pParent),
+	m_eNodeType(HYTYPE_Unknown),
+	m_Size(0.0f, 0.0f),
+	m_pNode(nullptr),
+	m_ptPosition(0.0f, 0.0f)
+{
+	HyAssert(m_pParent != nullptr, "HyPanel::HyPanel 'm_pParent' cannot be null");
+	Setup(copyRef.ClonePanelInit());
+}
+
 HyPanel::~HyPanel()
 {
 	DeleteData();
+}
+
+HyPanel &HyPanel::operator=(const HyPanel &rhs)
+{
+	if(this != &rhs)
+		Setup(rhs.ClonePanelInit());
+	
+	return *this;
 }
 
 void HyPanel::Setup(const HyPanelInit &initRef)

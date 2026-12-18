@@ -67,8 +67,9 @@ HyTexturedQuad2d::HyTexturedQuad2d(std::string sFilePath, HyImageInfo imageInfo,
 
 HyTexturedQuad2d::HyTexturedQuad2d(const HyTexturedQuad2d &copyRef) :
 	IHyDrawable2d(copyRef),
-	m_vTextureTiling(1.0f, 1.0f),
-	m_vTextureOffset(0.0f, 0.0f)
+	m_UvCoords(copyRef.m_UvCoords),
+	m_vTextureTiling(copyRef.m_vTextureTiling),
+	m_vTextureOffset(copyRef.m_vTextureOffset)
 {
 	m_ShaderUniforms.SetNumTexUnits(1);
 }
@@ -77,10 +78,12 @@ HyTexturedQuad2d::~HyTexturedQuad2d()
 {
 }
 
-const HyTexturedQuad2d &HyTexturedQuad2d::operator=(const HyTexturedQuad2d &rhs)
+HyTexturedQuad2d &HyTexturedQuad2d::operator=(const HyTexturedQuad2d &rhs)
 {
 	IHyDrawable2d::operator=(rhs);
 	m_UvCoords = rhs.m_UvCoords;
+	m_vTextureTiling = rhs.m_vTextureTiling;
+	m_vTextureOffset = rhs.m_vTextureOffset;
 
 	return *this;
 }
@@ -195,6 +198,11 @@ void HyTexturedQuad2d::SetTextureOffset(glm::vec2 vTileOffset)
 {
 	const HyTexturedQuadData *pData = static_cast<const HyTexturedQuadData *>(AcquireData());
 	return pData && pData->GetAtlas() != nullptr;
+}
+
+/*virtual*/ IHyNode2d *HyTexturedQuad2d::OnClone() /*override*/
+{
+	return HY_NEW HyTexturedQuad2d(*this);
 }
 
 /*virtual*/ void HyTexturedQuad2d::OnDataAcquired() /*override*/

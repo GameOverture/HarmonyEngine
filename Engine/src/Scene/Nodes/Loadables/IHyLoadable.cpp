@@ -30,14 +30,6 @@ IHyLoadable::IHyLoadable(const IHyLoadable &copyRef) :
 {
 }
 
-IHyLoadable::IHyLoadable(IHyLoadable &&donor) noexcept :
-	m_uiState(std::move(donor.m_uiState)),
-	m_eLoadState(HYLOADSTATE_Inactive),
-	m_pData(std::move(donor.m_pData)),
-	m_NodePath(std::move(donor.m_NodePath))
-{
-}
-
 /*virtual*/ IHyLoadable::~IHyLoadable()
 {
 }
@@ -57,28 +49,6 @@ IHyLoadable &IHyLoadable::operator=(const IHyLoadable &rhs)
 		Load();
 
 	m_uiState = rhs.m_uiState;
-
-	return *this;
-}
-
-IHyLoadable &IHyLoadable::operator=(IHyLoadable &&donor)
-{
-	if(m_NodePath != donor.m_NodePath)
-	{
-		if(m_eLoadState != HYLOADSTATE_Inactive)
-			Unload();
-
-		m_NodePath = std::move(donor.m_NodePath);
-		m_pData = nullptr;			// Ensures virtual OnDataAcquired() is invoked when the below Load() is invoked
-	}
-
-	if(donor.IsLoaded())
-	{
-		Load();
-		donor.Unload();
-	}
-
-	m_uiState = std::move(donor.m_uiState);
 
 	return *this;
 }

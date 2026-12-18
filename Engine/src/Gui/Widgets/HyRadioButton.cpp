@@ -38,13 +38,39 @@ HyRadioButton::HyRadioButton(const HyPanelInit &panelInit, const HyTextInit &tex
 	SetAsSideBySide();
 }
 
+HyRadioButton::HyRadioButton(const HyRadioButton &copyRef) :
+	HyButton(copyRef),
+	m_CheckCircle(copyRef.m_CheckCircle),
+	m_fpOnCheckedChanged(copyRef.m_fpOnCheckedChanged)
+{
+	ChildAppend(m_CheckCircle);
+	SetAsSideBySide();
+}
+
 /*virtual*/ HyRadioButton::~HyRadioButton()
 {
+}
+
+HyRadioButton &HyRadioButton::operator=(const HyRadioButton &rhs)
+{
+	if(this != &rhs)
+	{
+		HyButton::operator=(rhs);
+		m_CheckCircle = rhs.m_CheckCircle;
+		m_fpOnCheckedChanged = rhs.m_fpOnCheckedChanged;
+		SetAssembleNeeded();
+	}
+	return *this;
 }
 
 void HyRadioButton::SetCheckedChangedCallback(std::function<void(HyRadioButton *)> fpCallback)
 {
 	m_fpOnCheckedChanged = fpCallback;
+}
+
+/*virtual*/ IHyNode2d *HyRadioButton::OnClone() /*override*/
+{
+	return HY_NEW HyRadioButton(*this);
 }
 
 /*virtual*/ void HyRadioButton::OnSetup() /*override*/

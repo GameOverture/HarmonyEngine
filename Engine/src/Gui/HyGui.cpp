@@ -660,6 +660,11 @@ void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCame
 	m_SubSpacerMap[hSpacer]->SetDebugPrim(debugPrim, pCamera);
 }
 
+///*virtual*/ IHyNode2d *HyGui::OnClone() /*override*/
+//{
+//	return HY_NEW HyGui(*this);
+//}
+
 /*virtual*/ void HyGui::OnUpdate() /*override final*/
 {
 	if(IsSizeDirty())

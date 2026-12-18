@@ -74,27 +74,6 @@ IHyBody2d::IHyBody2d(const IHyBody2d &copyRef) :
 	m_fCachedAlpha = alpha.Get();
 }
 
-IHyBody2d::IHyBody2d(IHyBody2d &&donor) noexcept :
-	IHyLoadable2d(std::move(donor)),
-	IHyBody(std::move(donor)),
-	m_iDisplayOrder(std::move(donor.m_iDisplayOrder)),
-	m_SceneAABB(std::move(donor.m_SceneAABB)),
-	topColor(*this, DIRTY_Color),
-	botColor(*this, DIRTY_Color),
-	alpha(*this, DIRTY_Color),
-	m_hScissorStencil(std::move(donor.m_hScissorStencil))
-{
-	m_uiFlags |= NODETYPE_IsBody;
-
-	topColor = std::move(donor.topColor);
-	botColor = std::move(donor.botColor);
-	alpha = std::move(donor.alpha);
-
-	m_CachedTopColor = topColor.Get();
-	m_CachedBotColor = botColor.Get();
-	m_fCachedAlpha = alpha.Get();
-}
-
 IHyBody2d::~IHyBody2d()
 {
 	ClearScissor(true);
@@ -111,23 +90,6 @@ IHyBody2d &IHyBody2d::operator=(const IHyBody2d &rhs)
 	botColor = rhs.botColor;
 	alpha = rhs.alpha;
 	m_hScissorStencil = rhs.m_hScissorStencil;
-
-	CalculateColor(0.0f);
-
-	return *this;
-}
-
-IHyBody2d &IHyBody2d::operator=(IHyBody2d &&donor) noexcept
-{
-	IHyLoadable2d::operator=(std::move(donor));
-	IHyBody::operator=(std::move(donor));
-
-	m_iDisplayOrder = std::move(donor.m_iDisplayOrder);
-
-	topColor = std::move(donor.topColor);
-	botColor = std::move(donor.botColor);
-	alpha = std::move(donor.alpha);
-	m_hScissorStencil = std::move(donor.m_hScissorStencil);
 
 	CalculateColor(0.0f);
 

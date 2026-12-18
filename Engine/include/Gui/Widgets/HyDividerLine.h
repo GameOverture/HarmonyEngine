@@ -32,7 +32,12 @@ protected:
 public:
 	HyDividerLine(HyEntity2d *pParent = nullptr);
 	HyDividerLine(HyOrientation eOrientation, float fThickness, HyColor eColor, HyEntity2d *pParent = nullptr);
+	HyDividerLine(const HyDividerLine &copyRef);
+	HyDividerLine(HyDividerLine &&donor) noexcept = delete;
 	virtual ~HyDividerLine();
+
+	HyDividerLine &operator=(const HyDividerLine &rhs);
+	HyDividerLine &operator=(HyDividerLine &&donor) noexcept = delete;
 
 	virtual float GetWidth(float fPercent = 1.0f) override;
 	virtual float GetHeight(float fPercent = 1.0f) override;

@@ -28,8 +28,31 @@ HyDividerLine::HyDividerLine(HyOrientation eOrientation, float fThickness, HyCol
 	SetOrientation(eOrientation);
 }
 
+HyDividerLine::HyDividerLine(const HyDividerLine &copyRef) :
+	IHyWidget(copyRef),
+	m_Line(copyRef.m_Line),
+	m_fLength(copyRef.m_fLength),
+	m_fThickness(copyRef.m_fThickness)
+{
+	ChildAppend(m_Line);
+	SetOrientation(copyRef.GetOrientation());
+}
+
 /*virtual*/ HyDividerLine::~HyDividerLine()
 {
+}
+
+HyDividerLine &HyDividerLine::operator=(const HyDividerLine &rhs)
+{
+	if(this != &rhs)
+	{
+		IHyWidget::operator=(rhs);
+		m_Line = rhs.m_Line;
+		m_fLength = rhs.m_fLength;
+		m_fThickness = rhs.m_fThickness;
+		SetOrientation(rhs.GetOrientation());
+	}
+	return *this;
 }
 
 /*virtual*/ float HyDividerLine::GetWidth(float fPercent /*= 1.0f*/) /*override*/

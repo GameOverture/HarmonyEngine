@@ -42,7 +42,12 @@ protected:
 public:
 	HyTextField(HyEntity2d *pParent = nullptr);
 	HyTextField(const HyPanelInit &initRef, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyTextField(const HyTextField &copyRef);
+	HyTextField(HyTextField &&donor) noexcept = delete;
 	virtual ~HyTextField();
+
+	HyTextField &operator=(const HyTextField &rhs);
+	HyTextField &operator=(HyTextField &&donor) noexcept = delete;
 
 	virtual void SetText(const std::string &sUtf8Text) override;
 
@@ -63,6 +68,8 @@ public:
 	void Submit();
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void OnUiTextInput(std::string sNewUtf8Text) override;
 	virtual void OnUiKeyboardInput(HyKeyboardBtn eBtn, HyBtnPressState eBtnState, HyKeyboardModifer iMods) override;
 

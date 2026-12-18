@@ -82,11 +82,11 @@ protected:
 public:
 	IHyNode(HyType eNodeType);
 	IHyNode(const IHyNode &copyRef);
-	IHyNode(IHyNode &&donor) noexcept;
+	IHyNode(IHyNode &&donor) noexcept = delete;
 	virtual ~IHyNode();
 
 	IHyNode &operator=(const IHyNode &rhs);
-	IHyNode &operator=(IHyNode &&donor);
+	IHyNode &operator=(IHyNode &&donor) = delete;
 
 	HyTag GetTag() const;
 	void SetTag(HyTag iTag);

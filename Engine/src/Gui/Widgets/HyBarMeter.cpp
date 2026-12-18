@@ -50,36 +50,43 @@ HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit,
 	Setup(panelInit, barInit, textInit);
 }
 
-//HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyNodePath &textNodePath, HyEntity2d *pParent /*= nullptr*/) :
-//	HyLabel(pParent),
-//	m_iMinimum(0),
-//	m_iMaximum(0),
-//	m_iValue(0),
-//	m_BarMask(this),
-//	m_Bar(this),
-//	m_fBarProgressAmt(0.0f),
-//	m_BarProgressAmt(m_fBarProgressAmt, *this, 0)
-//{
-//	m_NumberFormat.SetFractionPrecision(0, 1);
-//	Setup(panelInit, barInit, textNodePath, HyMargins<float>());
-//}
-//
-//HyBarMeter::HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyNodePath &textNodePath, const HyMargins<float> &textMargins, HyEntity2d *pParent /*= nullptr*/) :
-//	HyLabel(pParent),
-//	m_iMinimum(0),
-//	m_iMaximum(0),
-//	m_iValue(0),
-//	m_BarMask(this),
-//	m_Bar(this),
-//	m_fBarProgressAmt(0.0f),
-//	m_BarProgressAmt(m_fBarProgressAmt, *this, 0)
-//{
-//	m_NumberFormat.SetFractionPrecision(0, 1);
-//	Setup(panelInit, barInit, textNodePath, textMargins);
-//}
+HyBarMeter::HyBarMeter(const HyBarMeter &copyRef) :
+	HyLabel(copyRef),
+	m_vBarOffset(copyRef.m_vBarOffset),
+	m_iMinimum(copyRef.m_iMinimum),
+	m_iMaximum(copyRef.m_iMaximum),
+	m_iValue(copyRef.m_iValue),
+	m_BarMask(copyRef.m_BarMask),
+	m_Bar(copyRef.m_Bar, this),
+	m_BarProgressAmt(*this, 0),
+	m_NumberFormat(copyRef.m_NumberFormat)
+{
+	ChildAppend(m_BarMask);
+	Setup(copyRef.panel.ClonePanelInit(), copyRef.m_Bar.ClonePanelInit(), copyRef.CloneTextInit());
+}
 
 /*virtual*/ HyBarMeter::~HyBarMeter()
 {
+}
+
+HyBarMeter &HyBarMeter::operator=(const HyBarMeter &rhs)
+{
+	if(this != &rhs)
+	{
+		HyLabel::operator=(rhs);
+		m_vBarOffset = rhs.m_vBarOffset;
+		m_iMinimum = rhs.m_iMinimum;
+		m_iMaximum = rhs.m_iMaximum;
+		m_iValue = rhs.m_iValue;
+		m_BarMask = rhs.m_BarMask;
+		m_Bar = rhs.m_Bar;
+		m_BarProgressAmt = rhs.m_BarProgressAmt;
+		m_NumberFormat = rhs.m_NumberFormat;
+		SetAssembleNeeded();
+		SetSizeDirty();
+		OnSetup();
+	}
+	return *this;
 }
 
 /*virtual*/ void HyBarMeter::SetText(const std::string &sUtf8Text) /*override*/

@@ -46,9 +46,11 @@ protected:
 public:
 	IHySprite(const HyNodePath &nodePath, ENTTYPE *pParent);
 	IHySprite(const IHySprite &copyRef);
+	IHySprite(IHySprite &&donor) noexcept = delete;
 	virtual ~IHySprite(void);
 
-	const IHySprite &operator=(const IHySprite &rhs);
+	IHySprite &operator=(const IHySprite &rhs);
+	IHySprite &operator=(IHySprite &&donor) noexcept = delete;
 
 	void SetAnimCtrl(HyAnimCtrl eAnimCtrl);							// Set how to playback the animation on the current state
 	void SetAnimCtrl(HyAnimCtrl eAnimCtrl, uint32 uiStateIndex);	// Set how to playback the animation on the specified state

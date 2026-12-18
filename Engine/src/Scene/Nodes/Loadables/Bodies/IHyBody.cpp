@@ -28,12 +28,6 @@ IHyBody::IHyBody(const IHyBody &copyRef) :
 {
 }
 
-IHyBody::IHyBody(IHyBody &&donor) :
-	m_iWindowIndex(std::move(donor.m_iWindowIndex)),
-	m_hStencil(std::move(donor.m_hStencil))
-{
-}
-
 IHyBody::~IHyBody()
 {
 }
@@ -42,14 +36,6 @@ IHyBody &IHyBody::operator=(const IHyBody &rhs)
 {
 	m_iWindowIndex = rhs.m_iWindowIndex;
 	m_hStencil = rhs.m_hStencil;
-
-	return *this;
-}
-
-IHyBody &IHyBody::operator=(IHyBody &&donor)
-{
-	m_iWindowIndex = std::move(donor.m_iWindowIndex);
-	m_hStencil = std::move(donor.m_hStencil);
 
 	return *this;
 }

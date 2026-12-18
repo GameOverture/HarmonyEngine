@@ -47,7 +47,14 @@ public:
 	HyLabel(HyEntity2d *pParent = nullptr);
 	HyLabel(const HyPanelInit &panelInit, HyEntity2d *pParent = nullptr);
 	HyLabel(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyLabel(const HyLabel &copyRef);
+	HyLabel(HyLabel &&donor) noexcept = delete;
 	virtual ~HyLabel();
+
+	HyLabel &operator=(const HyLabel &rhs);
+	HyLabel &operator=(HyLabel &&donor) noexcept = delete;
+
+	HyTextInit CloneTextInit() const;
 
 	virtual float GetWidth(float fPercent = 1.0f) override;
 	virtual float GetHeight(float fPercent = 1.0f) override;
@@ -124,6 +131,8 @@ public:
 #endif
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void OnSetup() { }				// Optional override. This may call SetAssembleNeeded() as its dirty flag will already be set
 	virtual void OnAssemble() override;
 

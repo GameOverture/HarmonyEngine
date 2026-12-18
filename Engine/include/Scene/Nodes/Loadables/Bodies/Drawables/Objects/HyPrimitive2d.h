@@ -48,13 +48,13 @@ protected:
 		{
 			delete[] m_pVertBuffer;
 		}
-		/*Layer(const Layer &copyRef) :
+		Layer(HyPrimitive2d &primRef, const Layer &copyRef) :
 			m_pVertBuffer(nullptr),
 			m_uiNumVerts(copyRef.m_uiNumVerts),
-			m_vOffset(copyRef.m_vOffset),
-			m_bVisible(true),
-			m_Color(HyColor::White),
-			m_Alpha(copyRef.m_Alpha),
+			m_Offset(primRef, IHyNode::DIRTY_Transform),
+			m_bVisible(copyRef.m_bVisible),
+			m_Color(copyRef.m_Color),
+			m_Alpha(primRef, IHyNode::DIRTY_Color),
 			m_eFixtureType(copyRef.m_eFixtureType),
 			m_fLineThickness(copyRef.m_fLineThickness),
 			m_uiNumSegments(copyRef.m_uiNumSegments)
@@ -65,20 +65,7 @@ protected:
 				memcpy(m_pVertBuffer, copyRef.m_pVertBuffer, m_uiNumVerts * sizeof(glm::vec2));
 			}
 		}
-		Layer(Layer &&donor) noexcept :
-			m_pVertBuffer(donor.m_pVertBuffer),
-			m_uiNumVerts(donor.m_uiNumVerts),
-			m_vOffset(donor.m_vOffset),
-			m_bVisible(donor.m_bVisible),
-			m_Color(donor.m_Color),
-			m_Alpha(donor.m_Alpha),
-			m_eFixtureType(donor.m_eFixtureType),
-			m_fLineThickness(donor.m_fLineThickness),
-			m_uiNumSegments(donor.m_uiNumSegments)
-		{
-			donor.m_pVertBuffer = nullptr;
-			donor.m_uiNumVerts = 0;
-		}*/
+		Layer(Layer &&donor) noexcept = delete;
 
 		const Layer &operator=(const Layer &rhs)
 		{
@@ -102,26 +89,7 @@ protected:
 			}
 			return *this;
 		}
-		
-		//Layer &operator=(Layer &&donor) noexcept
-		//{
-		//	if(this != &donor)
-		//	{
-		//		delete[] m_pVertBuffer;
-		//		m_pVertBuffer = donor.m_pVertBuffer;
-		//		m_uiNumVerts = donor.m_uiNumVerts;
-		//		m_vOffset = donor.m_vOffset;
-		//		m_bVisible = donor.m_bVisible;
-		//		m_Color = donor.m_Color;
-		//		m_Alpha = donor.m_Alpha;
-		//		m_eFixtureType = donor.m_eFixtureType;
-		//		m_fLineThickness = donor.m_fLineThickness;
-		//		m_uiNumSegments = donor.m_uiNumSegments;
-		//		donor.m_pVertBuffer = nullptr;
-		//		donor.m_uiNumVerts = 0;
-		//	}
-		//	return *this;
-		//}
+		Layer &operator=(Layer &&donor) noexcept = delete;
 	};
 	std::vector<Layer *>	m_LayerList;
 	bool					m_bUpdateShaderUniforms;
@@ -129,9 +97,11 @@ protected:
 public:
 	HyPrimitive2d(HyEntity2d *pParent = nullptr);
 	HyPrimitive2d(const HyPrimitive2d &copyRef);
+	HyPrimitive2d(HyPrimitive2d &&donor) noexcept = delete;
 	virtual ~HyPrimitive2d(void);
 
-	const HyPrimitive2d &operator=(const HyPrimitive2d &rhs);
+	HyPrimitive2d &operator=(const HyPrimitive2d &rhs);
+	HyPrimitive2d &operator=(HyPrimitive2d &&donor) noexcept = delete;
 
 	virtual void CalcLocalBoundingShape(HyShape2d &shapeOut) override;
 	virtual float GetWidth(float fPercent = 1.0f) override;
@@ -194,6 +164,8 @@ public:
 	virtual bool IsLoadDataValid() override;
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void SetDirty(uint32 uiDirtyFlags) override;
 
 	virtual bool OnIsValidToRender() override;

@@ -95,7 +95,12 @@ class HyPanel
 public:
 	HyPanel(IHyGuiBase *pParent);
 	HyPanel(const HyPanelInit &initRef, IHyGuiBase *pParent);
+	HyPanel(const HyPanel &copyRef, IHyGuiBase *pParent);
+	HyPanel(HyPanel &&donor) noexcept = delete;
 	~HyPanel();
+
+	HyPanel &operator=(const HyPanel &rhs);
+	HyPanel &operator=(HyPanel &&donor) noexcept = delete;
 
 	bool IsNull() const;
 	bool IsBvForPanel() const;

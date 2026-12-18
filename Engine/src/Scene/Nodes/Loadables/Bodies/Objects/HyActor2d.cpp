@@ -22,20 +22,20 @@ HyActor2d::HyActor2d(float fWidth, float fHeight, const HyLocomotionParams &loco
 {
 }
 
-HyActor2d::HyActor2d(HyActor2d &&donor) noexcept :
-	HyEntity2d(std::move(donor)),
-	m_ActorMover(donor.m_ActorMover)
+HyActor2d::HyActor2d(const HyActor2d &copyRef) :
+	HyEntity2d(copyRef)
 {
+	m_ActorMover = copyRef.m_ActorMover;
 }
 
 /*virtual*/ HyActor2d::~HyActor2d(void)
 {
 }
 
-HyActor2d &HyActor2d::operator=(HyActor2d &&donor) noexcept
+HyActor2d &HyActor2d::operator=(const HyActor2d &rhs)
 {
-	HyEntity2d::operator=(std::move(donor));
-
+	HyEntity2d::operator=(rhs);
+	m_ActorMover = rhs.m_ActorMover;
 	return *this;
 }
 
@@ -78,6 +78,11 @@ void HyActor2d::Jump()
 {
 	m_ActorMover.Jump();
 	m_uiEntityAttribs |= ACTORATTRIB_IsAirborne;
+}
+
+/*virtual*/ IHyNode2d *HyActor2d::OnClone() /*override*/
+{
+	return HY_NEW HyActor2d(*this);
 }
 
 /*virtual*/ void HyActor2d::Update() /*override*/

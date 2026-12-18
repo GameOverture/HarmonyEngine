@@ -22,12 +22,6 @@ IHyDrawable::IHyDrawable(const IHyDrawable &copyRef) :
 {
 }
 
-IHyDrawable::IHyDrawable(IHyDrawable &&donor) noexcept :
-	m_hShader(std::move(donor.m_hShader)),
-	m_ShaderUniforms(std::move(donor.m_ShaderUniforms))
-{
-}
-
 IHyDrawable::~IHyDrawable()
 {
 }
@@ -36,14 +30,6 @@ IHyDrawable &IHyDrawable::operator=(const IHyDrawable &rhs)
 {
 	m_hShader = rhs.m_hShader;
 	m_ShaderUniforms = rhs.m_ShaderUniforms;
-
-	return *this;
-}
-
-IHyDrawable &IHyDrawable::operator=(IHyDrawable &&donor) noexcept
-{
-	m_hShader = std::move(donor.m_hShader);
-	m_ShaderUniforms = std::move(donor.m_ShaderUniforms);
 
 	return *this;
 }

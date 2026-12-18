@@ -28,11 +28,11 @@ protected:
 public:
 	IHyBody();
 	IHyBody(const IHyBody &copyRef);
-	IHyBody(IHyBody &&donor);
+	IHyBody(IHyBody &&donor) noexcept = delete;
 	virtual ~IHyBody();
 
 	IHyBody &operator=(const IHyBody &rhs);
-	IHyBody &operator=(IHyBody &&donor);
+	IHyBody &operator=(IHyBody &&donor) noexcept = delete;
 
 	bool IsStencilSet() const;
 	HyStencil *GetStencil() const;

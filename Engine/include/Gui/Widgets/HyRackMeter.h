@@ -70,7 +70,12 @@ protected:
 public:
 	HyRackMeter(HyEntity2d *pParent = nullptr);
 	HyRackMeter(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyRackMeter(const HyRackMeter &copyRef);
+	HyRackMeter(HyRackMeter &&donor) noexcept = delete;
 	virtual ~HyRackMeter();
+
+	HyRackMeter &operator=(const HyRackMeter &rhs);
+	HyRackMeter &operator=(HyRackMeter &&donor) noexcept = delete;
 
 	int64 GetValue() const;
 	int64 GetCurrentValue() const;
@@ -95,6 +100,8 @@ public:
 	virtual void SetTextLayerColor(uint32 uiStateIndex, uint32 uiLayerIndex, HyColor topColor, HyColor botColor) override;
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void Update() override;
 	virtual void OnAssemble() override;
 

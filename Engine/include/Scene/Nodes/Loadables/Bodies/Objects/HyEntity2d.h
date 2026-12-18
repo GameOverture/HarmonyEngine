@@ -49,11 +49,12 @@ public:
 
 public:
 	HyEntity2d(HyEntity2d *pParent = nullptr);
-	HyEntity2d(const HyEntity2d &) = delete;
-	HyEntity2d(HyEntity2d &&donor) noexcept;
+	HyEntity2d(const HyEntity2d &copyRef); // NOTE: This copy constructor does NOT copy children or fixtures, only the entity's attributes. Use Clone() instead if you want to dynamically create new entity+children
+	HyEntity2d(HyEntity2d &&donor) noexcept = delete;
 	virtual ~HyEntity2d(void);
 
-	HyEntity2d &operator=(HyEntity2d &&donor) noexcept;
+	HyEntity2d &operator=(const HyEntity2d &rhs); // NOTE: This assignment operator does NOT copy children or fixtures, only the entity's attributes. Use Clone() instead if you want to dynamically create new entity+children
+	HyEntity2d &operator=(HyEntity2d &&donor) noexcept = delete;
 
 	// When children are established in the member-initializer list, it doesn't call SetNewChildAttributes().
 	// InitChildren() will call SetNewChildAttributes() on all the current children
@@ -96,6 +97,7 @@ public:
 	void ChildAppend(IHyNode2d &childRef);
 	virtual void ChildPrepend(IHyNode2d &childRef);
 	virtual bool ChildInsert(IHyNode2d &insertBefore, IHyNode2d &childRef);
+	virtual bool ChildInsertAfter(IHyNode2d &insertAfter, IHyNode2d &childRef);
 	bool ChildExists(IHyNode2d &childRef);
 	virtual bool ChildRemove(IHyNode2d *pChild);
 	virtual void ChildrenTransfer(HyEntity2d &newParent);
@@ -143,6 +145,8 @@ public:
 	void Assemble();
 	
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void SetDirty(uint32 uiDirtyFlags) override;
 	virtual void Update() override;
 	

@@ -22,11 +22,11 @@ class IHyDrawable3d : public IHyBody3d, public IHyDrawable
 public:
 	IHyDrawable3d(HyType eInstType, const HyNodePath &nodePath, HyEntity3d *pParent);
 	IHyDrawable3d(const IHyDrawable3d &copyRef);
-	IHyDrawable3d(IHyDrawable3d &&donor) noexcept;
+	IHyDrawable3d(IHyDrawable3d &&donor) noexcept = delete;
 	virtual ~IHyDrawable3d();
 
 	IHyDrawable3d &operator=(const IHyDrawable3d &rhs);
-	IHyDrawable3d &operator=(IHyDrawable3d &&donor) noexcept;
+	IHyDrawable3d &operator=(IHyDrawable3d &&donor) noexcept = delete;
 
 	virtual bool IsValidToRender() override final;
 

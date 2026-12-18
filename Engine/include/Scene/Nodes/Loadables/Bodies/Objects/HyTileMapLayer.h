@@ -63,9 +63,11 @@ public:
 	HyTileMapLayer(HyEntity2d *pParent = nullptr);
 	HyTileMapLayer(const HyNodePath &nodePath, HyEntity2d *pParent = nullptr);
 	HyTileMapLayer(const HyTileMapLayer &copyRef) = delete;
+	HyTileMapLayer(HyTileMapLayer &&donor) noexcept = delete;
 	virtual ~HyTileMapLayer(void);
 
-	const HyTileMapLayer &operator=(HyTileMapLayer &&donor);
+	HyTileMapLayer &operator=(const HyTileMapLayer &rhs) = delete;
+	HyTileMapLayer &operator=(HyTileMapLayer &&donor) noexcept = delete;
 
 	bool WriteCell(HyTileSetHandle hTileSet, uint16_t uiTileId, glm::ivec2 ptCellCoord);
 

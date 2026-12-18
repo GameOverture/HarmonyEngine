@@ -32,23 +32,6 @@ IHyNode::IHyNode(const IHyNode &copyRef) :
 		SetPauseUpdate(true);
 }
 
-IHyNode::IHyNode(IHyNode &&donor) noexcept :
-	m_iTag(std::move(donor.m_iTag)),
-	m_uiFlags(std::move(donor.m_uiFlags))
-{
-	if(donor.IsRegistered())
-	{
-		donor.SetRegistered(false);
-		SetRegistered(true);
-	}
-
-	if(donor.IsPauseUpdate())
-	{
-		donor.SetPauseUpdate(false);
-		SetPauseUpdate(true);
-	}
-}
-
 /*virtual*/ IHyNode::~IHyNode()
 {
 	SetPauseUpdate(false);
@@ -64,26 +47,6 @@ IHyNode &IHyNode::operator=(const IHyNode &rhs)
 
 	m_iTag = rhs.m_iTag;
 	m_uiFlags = rhs.m_uiFlags;
-
-	return *this;
-}
-
-IHyNode &IHyNode::operator=(IHyNode &&donor)
-{
-	if(donor.IsRegistered())
-	{
-		donor.SetRegistered(false);
-		SetRegistered(true);
-	}
-
-	if(donor.IsPauseUpdate())
-	{
-		donor.SetPauseUpdate(false);
-		SetPauseUpdate(true);
-	}
-
-	m_iTag = donor.m_iTag;
-	m_uiFlags = donor.m_uiFlags;
 
 	return *this;
 }

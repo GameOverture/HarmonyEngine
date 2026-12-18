@@ -39,19 +39,6 @@ protected:
 	std::vector<int64>						m_StepList;			// When used, only values present in this std::vector can be selected
 	int64									m_iValue;
 
-	//struct BarPrimitives : public HyEntity2d
-	//{
-	//	HyPrimitive2d						m_EndCapNeg;
-	//	HyPrimitive2d						m_EndCapPos;
-	//	HyPrimitive2d						m_BarPos;		// Colored side of the slider
-	//	HyPrimitive2d						m_BarNeg;		// Dimmed side of the slider
-
-	//	BarPrimitives(HyEntity2d *pParent);
-	//	void DoAssembly(HyOrientation eOrientation, float fBarThickness, float fBarLength, float fIndentAmt);
-	//};
-	//BarPrimitives							m_BarStroke;
-	//BarPrimitives							m_BarFill;
-
 	std::function<void(HySlider *)>			m_fpOnValueChanged;
 
 public:
@@ -61,7 +48,12 @@ public:
 public:
 	HySlider(HyEntity2d *pParent = nullptr);
 	HySlider(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef, HyEntity2d *pParent = nullptr);
+	HySlider(const HySlider &copyRef);
+	HySlider(HySlider &&donor) noexcept = delete;
 	virtual ~HySlider();
+
+	HySlider &operator=(const HySlider &rhs);
+	HySlider &operator=(HySlider &&donor) noexcept = delete;
 
 	void Setup(HyOrientation eOrien, const HyPanelInit &barInitRef, const HyPanelInit &handleInitRef);
 
@@ -80,6 +72,8 @@ public:
 	void SetValueChangedCallback(std::function<void(HySlider *)> fpCallback);
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void Update() override;
 	virtual void OnAssemble() override;
 

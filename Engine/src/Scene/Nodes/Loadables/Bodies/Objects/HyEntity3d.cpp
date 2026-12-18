@@ -18,11 +18,24 @@ HyEntity3d::HyEntity3d(HyEntity3d *pParent /*= nullptr*/) :
 {
 }
 
+// NOTE: This copy constructor does NOT copy children or fixtures, only the entity's attributes.
+HyEntity3d::HyEntity3d(const HyEntity3d &copyRef) :
+	IHyBody3d(copyRef)
+{
+}
+
 HyEntity3d::~HyEntity3d(void)
 {
 	//while(m_ChildList.empty() == false)
 	//	m_ChildList[m_ChildList.size() - 1]->ParentDetach();
 }
+
+HyEntity3d &HyEntity3d::operator=(const HyEntity3d &rhs)
+{
+	IHyBody3d::operator=(rhs);
+	return *this;
+}
+
 
 void HyEntity3d::ChildAppend(IHyNode3d &childRef)
 {
@@ -32,6 +45,17 @@ void HyEntity3d::ChildAppend(IHyNode3d &childRef)
 	childRef.m_pParent = this;
 
 	m_ChildList.push_back(&childRef);
+	SetNewChildAttributes(childRef);
+}
+
+void HyEntity3d::ChildPrepend(IHyNode3d &childRef)
+{
+	HyAssert(&childRef != this, "HyEntity3d::ChildPrepend was passed a child that was itself!");
+
+	childRef.ParentDetach();
+	childRef.m_pParent = this;
+
+	m_ChildList.insert(m_ChildList.begin(), &childRef);
 	SetNewChildAttributes(childRef);
 }
 
@@ -46,6 +70,26 @@ void HyEntity3d::ChildAppend(IHyNode3d &childRef)
 			childRef.m_pParent = this;
 
 			m_ChildList.insert(iter, &childRef);
+			SetNewChildAttributes(childRef);
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool HyEntity3d::ChildInsertAfter(IHyNode3d &insertAfter, IHyNode3d &childRef)
+{
+	for(auto iter = m_ChildList.begin(); iter != m_ChildList.end(); ++iter)
+	{
+		if((*iter) == &insertAfter ||
+			((*iter)->GetType() == HYTYPE_Entity && static_cast<HyEntity3d *>(*iter)->ChildExists(insertAfter)))
+		{
+			childRef.ParentDetach();
+			childRef.m_pParent = this;
+
+			m_ChildList.insert(iter + 1, &childRef);
 			SetNewChildAttributes(childRef);
 
 			return true;

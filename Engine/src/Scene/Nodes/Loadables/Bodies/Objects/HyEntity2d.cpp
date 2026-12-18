@@ -23,11 +23,10 @@ HyEntity2d::HyEntity2d(HyEntity2d *pParent /*= nullptr*/) :
 {
 }
 
-HyEntity2d::HyEntity2d(HyEntity2d &&donor) noexcept :
-	IHyBody2d(std::move(donor)),
-	m_ChildList(std::move(donor.m_ChildList)),
-	m_FixtureList(std::move(donor.m_FixtureList)),
-	m_uiEntityAttribs(std::move(donor.m_uiEntityAttribs)),
+// NOTE: This copy constructor does NOT copy children or fixtures, only the entity's attributes
+HyEntity2d::HyEntity2d(const HyEntity2d &copyRef) :
+	IHyBody2d(copyRef),
+	m_uiEntityAttribs(copyRef.m_uiEntityAttribs),
 	m_fDeferAmt(0.0f),
 	m_fpDeferFinishedFunc(nullptr),
 	physics(*this)
@@ -49,13 +48,11 @@ HyEntity2d::~HyEntity2d(void)
 	ClearScissor(true);
 }
 
-HyEntity2d &HyEntity2d::operator=(HyEntity2d &&donor) noexcept
+// NOTE: This assignment operator does NOT copy children or fixtures, only the entity's attributes
+HyEntity2d &HyEntity2d::operator=(const HyEntity2d &rhs)
 {
-	IHyBody2d::operator=(std::move(donor));
-
-	m_ChildList = std::move(donor.m_ChildList);
-	m_uiEntityAttribs = std::move(donor.m_uiEntityAttribs);
-
+	IHyBody2d::operator=(rhs);
+	m_uiEntityAttribs = rhs.m_uiEntityAttribs;
 	return *this;
 }
 
@@ -335,6 +332,24 @@ void HyEntity2d::ChildAppend(IHyNode2d &childRef)
 	}
 
 	HyLogWarning("HyEntity2d::ChildInsert failed - could not find 'insertBefore' node");
+	return false;
+}
+
+/*virtual*/ bool HyEntity2d::ChildInsertAfter(IHyNode2d &insertAfter, IHyNode2d &childRef)
+{
+	for(auto iter = m_ChildList.begin(); iter != m_ChildList.end(); ++iter)
+	{
+		if((*iter) == &insertAfter ||
+			((*iter)->GetType() == HYTYPE_Entity && static_cast<HyEntity2d *>(*iter)->ChildExists(insertAfter)))
+		{
+			childRef.ParentDetach();
+			childRef.m_pParent = this;
+			m_ChildList.insert(iter + 1, &childRef);
+			SetNewChildAttributes(childRef);
+			return true;
+		}
+	}
+	HyLogWarning("HyEntity2d::ChildInsertAfter failed - could not find 'insertAfter' node");
 	return false;
 }
 
@@ -619,6 +634,11 @@ void HyEntity2d::Assemble()
 
 	OnAssemble();
 	m_uiEntityAttribs &= ~ENTITYATTRIB_AssembleNeeded;
+}
+
+/*virtual*/ IHyNode2d *HyEntity2d::OnClone() /*override*/
+{
+	return HY_NEW HyEntity2d(*this);
 }
 
 /*virtual*/ void HyEntity2d::SetDirty(uint32 uiDirtyFlags)

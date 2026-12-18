@@ -110,9 +110,11 @@ protected:
 public:
 	IHyText(const HyNodePath &nodePath, ENTTYPE *pParent);
 	IHyText(const IHyText &copyRef);
+	IHyText(IHyText &&donor) noexcept = delete;
 	virtual ~IHyText(void);
 
-	const IHyText &operator=(const IHyText &rhs);
+	IHyText &operator=(const IHyText &rhs);
+	IHyText &operator=(IHyText &&donor) noexcept = delete;
 
 	HyTextType GetTextType() const;
 

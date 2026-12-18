@@ -29,11 +29,11 @@ protected:
 public:
 	IHyDrawable();
 	IHyDrawable(const IHyDrawable &copyRef);
-	IHyDrawable(IHyDrawable &&donor) noexcept;
+	IHyDrawable(IHyDrawable &&donor) noexcept = delete;
 	virtual ~IHyDrawable();
 
 	IHyDrawable &operator=(const IHyDrawable &rhs);
-	IHyDrawable &operator=(IHyDrawable &&donor) noexcept;
+	IHyDrawable &operator=(IHyDrawable &&donor) noexcept = delete;
 
 	// Passing nullptr will use built-in default shader
 	void SetShader(HyShader *pShader);

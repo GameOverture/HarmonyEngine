@@ -26,9 +26,11 @@ public:
 	HyText2d(const HyNodePath &nodePath, HyEntity2d *pParent = nullptr);
 	HyText2d(const char *szPrefix, const char *szName, HyEntity2d *pParent = nullptr);
 	HyText2d(const HyText2d &copyRef);
+	HyText2d(HyText2d &&donor) noexcept = delete;
 	virtual ~HyText2d(void);
 
-	const HyText2d &operator=(const HyText2d &rhs);
+	HyText2d &operator=(const HyText2d &rhs);
+	HyText2d &operator=(HyText2d &&donor) noexcept = delete;
 
 	virtual void CalcLocalBoundingShape(HyShape2d &shapeOut) override;
 
@@ -37,6 +39,8 @@ public:
 #endif
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 #ifdef HY_USE_TEXT_DEBUG_BOXES
 	virtual void OnSetDebugBox() override;
 #endif

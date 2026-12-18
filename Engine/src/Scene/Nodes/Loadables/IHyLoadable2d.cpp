@@ -28,12 +28,6 @@ IHyLoadable2d::IHyLoadable2d(const IHyLoadable2d &copyRef) :
 {
 }
 
-IHyLoadable2d::IHyLoadable2d(IHyLoadable2d &&donor) noexcept :
-	IHyNode2d(std::move(donor)),
-	IHyLoadable(std::move(donor))
-{
-}
-
 IHyLoadable2d::~IHyLoadable2d()
 {
 	ParentDetach();	// Detach from parent here, so parent entity isn't considered unloaded because of this node
@@ -44,14 +38,6 @@ IHyLoadable2d &IHyLoadable2d::operator=(const IHyLoadable2d &rhs)
 {
 	IHyNode2d::operator=(rhs);
 	IHyLoadable::operator=(rhs);
-
-	return *this;
-}
-
-IHyLoadable2d &IHyLoadable2d::operator=(IHyLoadable2d &&donor)
-{
-	IHyNode2d::operator=(std::move(donor));
-	IHyLoadable::operator=(std::move(donor));
 
 	return *this;
 }

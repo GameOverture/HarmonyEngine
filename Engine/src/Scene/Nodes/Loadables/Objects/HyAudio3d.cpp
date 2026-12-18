@@ -25,6 +25,17 @@ HyAudio3d::HyAudio3d(const char *szPrefix, const char *szName, HyEntity3d *pPare
 {
 }
 
+HyAudio3d::HyAudio3d(const HyAudio3d &copyRef) :
+	IHyAudio<IHyLoadable3d, HyEntity3d>(copyRef)
+{
+}
+
 /*virtual*/ HyAudio3d::~HyAudio3d(void)
 {
+}
+
+HyAudio3d &HyAudio3d::operator=(const HyAudio3d &rhs)
+{
+	IHyAudio<IHyLoadable3d, HyEntity3d>::operator=(rhs);
+	return *this;
 }

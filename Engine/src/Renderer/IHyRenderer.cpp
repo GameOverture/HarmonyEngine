@@ -13,6 +13,7 @@
 #include "Window/HyWindow.h"
 #include "Renderer/Effects/HyStencil.h"
 #include "Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable2d.h"
+#include "Scene/Nodes/Loadables/Bodies/Drawables/IHyDrawable3d.h"
 #include "Assets/Files/HyGLTF.h"
 #include "Assets/Nodes/Objects/HyPrefabData.h"
 #include "HyEngine.h"

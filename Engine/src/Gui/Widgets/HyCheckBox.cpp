@@ -32,8 +32,28 @@ HyCheckBox::HyCheckBox(const HyPanelInit &panelInit, const HyTextInit &textInit,
 	SetAsSideBySide();
 }
 
+HyCheckBox::HyCheckBox(const HyCheckBox &copyRef) :
+	HyButton(copyRef),
+	m_CheckMark(copyRef.m_CheckMark),
+	m_fpOnCheckedChanged(copyRef.m_fpOnCheckedChanged)
+{
+	ChildAppend(m_CheckMark);
+	SetAsSideBySide();
+}
+
 /*virtual*/ HyCheckBox::~HyCheckBox()
 {
+}
+
+HyCheckBox &HyCheckBox::operator=(const HyCheckBox &rhs)
+{
+	if(this != &rhs)
+	{
+		HyButton::operator=(rhs);
+		m_CheckMark = rhs.m_CheckMark;
+		m_fpOnCheckedChanged = rhs.m_fpOnCheckedChanged;
+	}
+	return *this;
 }
 
 void HyCheckBox::SetCheckedChangedCallback(std::function<void(HyCheckBox *)> fpCallback)

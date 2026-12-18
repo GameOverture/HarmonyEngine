@@ -41,7 +41,7 @@ HySprite2d::~HySprite2d(void)
 {
 }
 
-const HySprite2d &HySprite2d::operator=(const HySprite2d &rhs)
+HySprite2d &HySprite2d::operator=(const HySprite2d &rhs)
 {
 	IHySprite<IHyDrawable2d, HyEntity2d>::operator=(rhs);
 
@@ -103,6 +103,11 @@ void HySprite2d::SetAnimCallback(uint32 uiStateIndex, std::function<void(HySprit
 		m_AnimCallbackList[uiStateIndex] = NullAnimCallback;
 	else
 		m_AnimCallbackList[uiStateIndex] = fpAnimFinishedCallBack;
+}
+
+/*virtual*/ IHyNode2d *HySprite2d::OnClone() /*override*/
+{
+	return HY_NEW HySprite2d(*this);
 }
 
 /*virtual*/ void HySprite2d::OnInvokeCallback(uint32 uiStateIndex) /*override*/

@@ -33,9 +33,11 @@ public:
 	HySpine2d(const HyNodePath &nodePath, HyEntity2d *pParent = nullptr);
 	HySpine2d(const char *szPrefix, const char *szName, HyEntity2d *pParent = nullptr);
 	HySpine2d(const HySpine2d &copyRef);
+	HySpine2d(HySpine2d &&donor) noexcept = delete;
 	virtual ~HySpine2d(void);
 
-	const HySpine2d &operator=(const HySpine2d &rhs);
+	HySpine2d &operator=(const HySpine2d &rhs);
+	HySpine2d &operator=(HySpine2d &&donor) noexcept = delete;
 
 	virtual void CalcLocalBoundingShape(HyShape2d &shapeOut) override;
 	virtual float GetWidth(float fPercent) override;
@@ -99,6 +101,8 @@ public:
 	void SetAnimRate(float fPlayRate);	// Scales each frame duration by 'fPlayRate'. The default value of '1.0f' will play the animation as presented in the Editor. Negative 'fPlayRate' is invalid and is clamped to 0.0f
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void SetDirty(uint32 uiDirtyFlags) override;
 	virtual void OnUpdateUniforms(float fExtrapolatePercent) override;
 	virtual bool OnIsValidToRender() override;

@@ -35,18 +35,23 @@ public:
 
 public:
 	IHyNode2d(HyType eNodeType, HyEntity2d *pParent);
-	IHyNode2d(const IHyNode2d &copyRef);
-	IHyNode2d(IHyNode2d &&donor) noexcept;
+	IHyNode2d(const IHyNode2d &copyRef); // NOTE: This copy constructor does not set the parent. Use Clone() if you want more control
+	IHyNode2d(IHyNode2d &&donor) noexcept = delete;
 	virtual ~IHyNode2d();
 
 	IHyNode2d &operator=(const IHyNode2d &rhs);
-	IHyNode2d &operator=(IHyNode2d &&donor);
+	IHyNode2d &operator=(IHyNode2d &&donor) = delete;
+
+	IHyNode2d *Clone(HyCloneProcess eProcess);
 
 	void ParentDetach();
 	HyEntity2d *ParentGet() const;
 
 	void GetLocalTransform(glm::mat4 &mtxOut, float fExtrapolatePercent) const;
 	const glm::mat4 &GetSceneTransform(float fExtrapolatePercent);
+
+protected:
+	virtual IHyNode2d *OnClone() = 0;
 };
 
 #endif /* IHyNode2d_h__ */

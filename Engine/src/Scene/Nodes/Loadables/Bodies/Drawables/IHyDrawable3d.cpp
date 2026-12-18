@@ -24,13 +24,6 @@ IHyDrawable3d::IHyDrawable3d(const IHyDrawable3d &copyRef) :
 	m_uiFlags |= NODETYPE_IsDrawable;
 }
 
-IHyDrawable3d::IHyDrawable3d(IHyDrawable3d &&donor) noexcept :
-	IHyBody3d(std::move(donor)),
-	IHyDrawable(std::move(donor))
-{
-	m_uiFlags |= NODETYPE_IsDrawable;
-}
-
 IHyDrawable3d::~IHyDrawable3d()
 {
 	// Required Unload() here because we want to invoke this class's virtual IHyDrawable3d::OnUnloaded
@@ -41,14 +34,6 @@ IHyDrawable3d &IHyDrawable3d::operator=(const IHyDrawable3d &rhs)
 {
 	IHyLoadable3d::operator=(rhs);
 	IHyDrawable::operator=(rhs);
-
-	return *this;
-}
-
-IHyDrawable3d &IHyDrawable3d::operator=(IHyDrawable3d &&donor) noexcept
-{
-	IHyLoadable3d::operator=(std::move(donor));
-	IHyDrawable::operator=(std::move(donor));
 
 	return *this;
 }

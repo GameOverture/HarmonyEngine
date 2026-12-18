@@ -42,8 +42,19 @@ HyAudio2d::HyAudio2d(std::string sFilePath, bool bIsStreaming, int32 iInstanceLi
 {
 }
 
+HyAudio2d::HyAudio2d(const HyAudio2d &copyRef) :
+	IHyAudio<IHyLoadable2d, HyEntity2d>(copyRef)
+{
+}
+
 /*virtual*/ HyAudio2d::~HyAudio2d(void)
 {
+}
+
+HyAudio2d &HyAudio2d::operator=(const HyAudio2d &rhs)
+{
+	IHyAudio<IHyLoadable2d, HyEntity2d>::operator=(rhs);
+	return *this;
 }
 
 void HyAudio2d::Init(uint32 uiAudioChecksum, uint32 uiBankId, HyEntity2d *pParent)
@@ -63,4 +74,9 @@ void HyAudio2d::Init(std::string sFilePath, bool bIsStreaming, int32 iInstanceLi
 	IHyNode::sm_pScene->ProcessAudioCue(this, HYSOUNDCUE_Stop);
 	HyAudioHandle hAudioHandle = HyEngine::CreateAudio(HyIO::CleanPath(sFilePath.c_str()), bIsStreaming, iInstanceLimit, iCategoryId);
 	IHyLoadable2d::Init(HyNodePath(hAudioHandle.first, hAudioHandle.second), pParent);
+}
+
+/*virtual*/ IHyNode2d *HyAudio2d::OnClone() /*override*/
+{
+	return HY_NEW HyAudio2d(*this);
 }

@@ -23,7 +23,12 @@ public:
 	HyCheckBox(HyEntity2d *pParent = nullptr);
 	HyCheckBox(const HyPanelInit &panelInit, HyEntity2d *pParent = nullptr);
 	HyCheckBox(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyCheckBox(const HyCheckBox &copyRef);
+	HyCheckBox(HyCheckBox &&donor) noexcept = delete;
 	virtual ~HyCheckBox();
+
+	HyCheckBox &operator=(const HyCheckBox &rhs);
+	HyCheckBox &operator=(HyCheckBox &&donor) noexcept = delete;
 
 	void SetCheckedChangedCallback(std::function<void(HyCheckBox *)> fpCallback);
 

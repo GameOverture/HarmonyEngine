@@ -47,7 +47,12 @@ public:
 	HyBarMeter(HyEntity2d *pParent = nullptr);
 	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, HyEntity2d *pParent = nullptr);
 	HyBarMeter(const HyPanelInit &panelInit, const HyPanelInit &barInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyBarMeter(const HyBarMeter &copyRef);
+	HyBarMeter(HyBarMeter &&donor) noexcept = delete;
 	virtual ~HyBarMeter();
+
+	HyBarMeter &operator=(const HyBarMeter &rhs);
+	HyBarMeter &operator=(HyBarMeter &&donor) noexcept = delete;
 
 	virtual void SetText(const std::string &sUtf8Text) override;
 

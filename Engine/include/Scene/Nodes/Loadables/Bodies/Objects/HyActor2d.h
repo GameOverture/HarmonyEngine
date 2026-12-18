@@ -32,11 +32,12 @@ protected:
 public:
 	HyActor2d(HyEntity2d *pParent = nullptr);
 	HyActor2d(float fWidth, float fHeight, const HyLocomotionParams &locomotionInit, HyEntity2d *pParent = nullptr);
-	HyActor2d(const HyEntity2d &) = delete;
-	HyActor2d(HyActor2d &&donor) noexcept;
+	HyActor2d(const HyActor2d &copyRef);
+	HyActor2d(HyActor2d &&donor) noexcept = delete;
 	virtual ~HyActor2d(void);
 
-	HyActor2d &operator=(HyActor2d &&donor) noexcept;
+	HyActor2d &operator=(const HyActor2d &rhs);
+	HyActor2d &operator=(HyActor2d &&donor) noexcept = delete;
 
 	bool IsSimulated() const;
 	void EnableSimulation();
@@ -51,6 +52,8 @@ public:
 	void Jump();
 	
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void Update() override;
 };
 typedef HyActor2d HyActor;

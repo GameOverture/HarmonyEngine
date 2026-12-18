@@ -24,7 +24,12 @@ protected:
 public:
 	HyRichLabel(HyEntity2d *pParent = nullptr);
 	HyRichLabel(const HyPanelInit &panelInit, const HyTextInit &textInit, HyEntity2d *pParent = nullptr);
+	HyRichLabel(const HyRichLabel &copyRef);
+	HyRichLabel(HyRichLabel &&donor) noexcept = delete;
 	virtual ~HyRichLabel();
+
+	HyRichLabel &operator=(const HyRichLabel &rhs);
+	HyRichLabel &operator=(HyRichLabel &&donor) noexcept = delete;
 
 	virtual float GetTextWidth(float fPercent = 1.0f) override;		// Includes formatted sprites
 	virtual float GetTextHeight(float fPercent = 1.0f) override;	// Includes formatted sprites
@@ -39,6 +44,8 @@ public:
 	void ForEachDrawable(std::function<void(IHyDrawable2d *)> fpForEachDrawable);
 
 protected:
+	virtual IHyNode2d *OnClone() override;
+
 	virtual void OnAssemble() override;
 
 private:

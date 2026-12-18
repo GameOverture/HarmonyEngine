@@ -62,7 +62,12 @@ public:
 
 public:
 	HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyEntity2d *pParent = nullptr);
+	HyGui(const HyGui &copyRef) = delete; // TODO: I guess implement matching layout hierarchy?
+	HyGui(HyGui &&donor) noexcept = delete;
 	virtual ~HyGui();
+
+	HyGui &operator=(const HyGui &rhs) = delete;
+	HyGui &operator=(HyGui &&donor) noexcept = delete;
 
 	static bool IsModalActive();
 
@@ -117,6 +122,8 @@ public:
 	void CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera, HySpacerHandle hSpacer);
 
 protected:
+	//virtual IHyNode2d *OnClone() override;
+
 	virtual void OnUpdate() override final;
 	virtual glm::ivec2 OnCalcPreferredSize() override;
 	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;
