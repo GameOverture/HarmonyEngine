@@ -40,8 +40,8 @@ public:
 	virtual void OnKeyPressEvent(QKeyEvent *pEvent) override;
 	virtual void OnKeyReleaseEvent(QKeyEvent *pEvent) override;
 
-	virtual void OnMouseMoveEvent(QMouseEvent *pEvent) override;
 	virtual void OnMousePressEvent(QMouseEvent *pEvent) override;
+	virtual void OnMouseMoveEvent(QMouseEvent *pEvent) override;
 	virtual void OnMouseReleaseEvent(QMouseEvent *pEvent) override;
 
 	virtual void RefreshTransforms() override;

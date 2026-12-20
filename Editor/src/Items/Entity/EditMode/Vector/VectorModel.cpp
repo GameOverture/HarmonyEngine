@@ -121,6 +121,10 @@ void VectorModel::FlushPrimLayer()
 	m_sMalformedReason = DeserializeData(serializedObj);
 	if(m_sMalformedReason.isEmpty() == false || m_pFixture == nullptr) // *this is a prim layer, update the parent primitive node
 	{
+
+		m_GrabPointList.clear();
+		m_GrabPointCenter = GfxGrabPointModel(GRABPOINT_Center);
+
 		HyPrimitive2d *pHyPrimNode = GetHyNode();
 		if(pHyPrimNode)
 			pHyPrimNode->SetAsNothing(m_iPrimLayerIndex);
@@ -137,7 +141,7 @@ void VectorModel::FlushPrimLayer()
 	switch(eResult)
 	{
 	case VECTORACTION_Creation:
-		MainWindow::SetStatus("Edit Mode - Click + Drag to Create", 0);
+		MainWindow::SetStatus("Edit Mode - Click or Drag to Create", 0);
 		return Qt::CrossCursor;
 
 	case VECTORACTION_Outside:
@@ -1738,7 +1742,7 @@ VectorAction VectorModel::DoMouseMoveIdle()
 			return VECTORACTION_HoverGrabPoint;
 		}
 	}
-	if(m_GrabPointCenter.IsMouseHover())
+	if(m_GrabPointList.empty() == false && m_GrabPointCenter.IsMouseHover())
 		return VECTORACTION_HoverCenter;
 
 	if((m_eEditModeType == EDITMODETYPE_PrimitiveLineChain || m_eEditModeType == EDITMODETYPE_FixtureChain) ||

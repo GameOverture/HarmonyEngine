@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>313</width>
+    <width>322</width>
     <height>797</height>
    </rect>
   </property>
@@ -59,7 +59,7 @@
      <item>
       <widget class="QGroupBox" name="grpNodes">
        <property name="title">
-        <string>Nodes:</string>
+        <string>Nodes</string>
        </property>
        <layout class="QVBoxLayout" name="verticalLayout_3">
         <property name="spacing">

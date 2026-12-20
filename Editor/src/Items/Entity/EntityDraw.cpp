@@ -87,6 +87,71 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 	IDrawEx::OnKeyReleaseEvent(pEvent);
 }
 
+/*virtual*/ void EntityDraw::OnMousePressEvent(QMouseEvent *pEvent) /*override*/
+{
+	IDrawEx::OnMousePressEvent(pEvent);
+
+	if(GetCurAction() != HYACTION_EditMode)
+		return;
+
+	EntityDrawItem *pCurEditItem = GetCurEditItem();
+	if(pCurEditItem == nullptr)
+	{
+		HyGuiLog("EntityDraw::OnMousePressEvent - with null edit item", LOGTYPE_Error);
+		return;
+	}
+	EntityTreeItemData *pTreeItemData = pCurEditItem->GetEntityTreeItemData();
+	if(pTreeItemData->GetEditModel() == nullptr)
+	{
+		HyGuiLog("EntityDraw::OnMousePressEvent - with null edit model", LOGTYPE_Error);
+		return;
+	}
+
+	switch(m_eEditModeState)
+	{
+	case EDITMODE_Off:
+		HyGuiLog("EntityDraw::OnMousePressEvent - EDITMODE_Off reached in Edit Mode!", LOGTYPE_Error);
+		break;
+
+	case EDITMODE_Idle: {
+		if(pEvent->button() == Qt::RightButton)
+		{
+			pTreeItemData->GetEditModel()->MouseIdleRightClick();
+			break;
+		}
+
+		m_pCamera->ProjectToWorld(HyEngine::Input().GetMousePos(), m_ptDragStart);
+		
+		bool bCtrlHeld = (QApplication::keyboardModifiers() & Qt::ControlModifier);
+		bool bShiftHeld = (QApplication::keyboardModifiers() & Qt::ShiftModifier);
+		bool bStartTransform = pTreeItemData->GetEditModel()->MousePressEvent(bCtrlHeld, bShiftHeld, m_eEditModeState, m_ptDragStart);
+		if(bStartTransform)
+		{
+			Harmony::GetHarmonyWidget(&m_pProjItem->GetProject())->setCursor(Qt::BlankCursor);
+			m_eEditModeState = EDITMODE_MouseClickTransform;
+		}
+		else
+		{
+			Harmony::GetHarmonyWidget(&m_pProjItem->GetProject())->setCursor(Qt::ArrowCursor);
+			m_eEditModeState = EDITMODE_MouseDownOutside;
+		}
+		break; }
+
+	default:
+		// Cancel any in-progress marquee or transform on right-click
+		if(pEvent->buttons() & Qt::RightButton)
+		{
+			// TODO: Need to undo whatever change to the model has occurred already
+
+			pTreeItemData->GetEditModel()->ClearAction();
+			m_eEditModeState = EDITMODE_Idle;
+		}
+		else
+			HyGuiLog("EntityDraw::OnMousePressEvent - Unhandled EditModeState reached!", LOGTYPE_Error);
+		break;
+	}
+}
+
 /*virtual*/ void EntityDraw::OnMouseMoveEvent(QMouseEvent *pEvent) /*override*/
 {
 	IDrawEx::OnMouseMoveEvent(pEvent);
@@ -164,71 +229,6 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 
 	default:
 		HyGuiLog("EntityDraw::OnMouseMoveEvent - Unknown EditModeState reached!", LOGTYPE_Error);
-		break;
-	}
-}
-
-/*virtual*/ void EntityDraw::OnMousePressEvent(QMouseEvent *pEvent) /*override*/
-{
-	IDrawEx::OnMousePressEvent(pEvent);
-
-	if(GetCurAction() != HYACTION_EditMode)
-		return;
-
-	EntityDrawItem *pCurEditItem = GetCurEditItem();
-	if(pCurEditItem == nullptr)
-	{
-		HyGuiLog("EntityDraw::OnMousePressEvent - with null edit item", LOGTYPE_Error);
-		return;
-	}
-	EntityTreeItemData *pTreeItemData = pCurEditItem->GetEntityTreeItemData();
-	if(pTreeItemData->GetEditModel() == nullptr)
-	{
-		HyGuiLog("EntityDraw::OnMousePressEvent - with null edit model", LOGTYPE_Error);
-		return;
-	}
-
-	switch(m_eEditModeState)
-	{
-	case EDITMODE_Off:
-		HyGuiLog("EntityDraw::OnMousePressEvent - EDITMODE_Off reached in Edit Mode!", LOGTYPE_Error);
-		break;
-
-	case EDITMODE_Idle: {
-		if(pEvent->button() == Qt::RightButton)
-		{
-			pTreeItemData->GetEditModel()->MouseIdleRightClick();
-			break;
-		}
-
-		m_pCamera->ProjectToWorld(HyEngine::Input().GetMousePos(), m_ptDragStart);
-		
-		bool bCtrlHeld = (QApplication::keyboardModifiers() & Qt::ControlModifier);
-		bool bShiftHeld = (QApplication::keyboardModifiers() & Qt::ShiftModifier);
-		bool bStartTransform = pTreeItemData->GetEditModel()->MousePressEvent(bCtrlHeld, bShiftHeld, m_eEditModeState, m_ptDragStart);
-		if(bStartTransform)
-		{
-			Harmony::GetHarmonyWidget(&m_pProjItem->GetProject())->setCursor(Qt::BlankCursor);
-			m_eEditModeState = EDITMODE_MouseClickTransform;
-		}
-		else
-		{
-			Harmony::GetHarmonyWidget(&m_pProjItem->GetProject())->setCursor(Qt::ArrowCursor);
-			m_eEditModeState = EDITMODE_MouseDownOutside;
-		}
-		break; }
-
-	default:
-		// Cancel any in-progress marquee or transform on right-click
-		if(pEvent->buttons() & Qt::RightButton)
-		{
-			// TODO: Need to undo whatever change to the model has occurred already
-
-			pTreeItemData->GetEditModel()->ClearAction();
-			m_eEditModeState = EDITMODE_Idle;
-		}
-		else
-			HyGuiLog("EntityDraw::OnMousePressEvent - Unhandled EditModeState reached!", LOGTYPE_Error);
 		break;
 	}
 }
