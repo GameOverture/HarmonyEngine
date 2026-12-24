@@ -285,22 +285,22 @@ void ProjectItemData::DrawLoad()
 	switch(m_eTYPE)
 	{
 	case ITEM_Sprite:
-		m_pDraw = new SpriteDraw(this, m_ItemFileData);
+		m_pDraw = new SpriteDraw(this, &m_ItemFileData);
 		break;
 	case ITEM_Text:
-		m_pDraw = new TextDraw(this, m_ItemFileData);
+		m_pDraw = new TextDraw(this, &m_ItemFileData);
 		break;
 	case ITEM_Spine:
-		m_pDraw = new SpineDraw(this, m_ItemFileData);
+		m_pDraw = new SpineDraw(this, &m_ItemFileData);
 		break;
 	case ITEM_Entity:
-		m_pDraw = new EntityDraw(this, m_ItemFileData);
+		m_pDraw = new EntityDraw(this, &m_ItemFileData);
 		break;
 	case ITEM_Model:
-		m_pDraw = new PrefabDraw(this, m_ItemFileData);
+		m_pDraw = new PrefabDraw(this, &m_ItemFileData);
 		break;
 	case ITEM_Audio:
-		m_pDraw = new AudioDraw(this, m_ItemFileData);
+		m_pDraw = new AudioDraw(this, &m_ItemFileData);
 		break;
 	default:
 		HyGuiLog("Unimplemented DrawLoad() type: " % QString::number(m_eTYPE), LOGTYPE_Error);

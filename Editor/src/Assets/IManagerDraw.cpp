@@ -22,7 +22,7 @@
 #define KEY_PanCamera Qt::Key_Space
 
 IManagerDraw::IManagerDraw() :
-	IDraw(nullptr, FileDataPair())
+	IDraw(nullptr, nullptr)
 {
 }
 

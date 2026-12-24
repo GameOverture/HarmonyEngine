@@ -36,14 +36,6 @@ class EntityStateData;
 class EntityTreeItemData;
 class EntityFrameMimeData;
 
-// NOTE: If you update this enum, apply the update to AuxDopeSheet's constructor
-enum AuxDopeWidgetsSection
-{
-	AUXDOPEWIDGETSECTION_FramesPerSecond = 0,
-
-	NUM_AUXDOPEWIDGETSECTIONS
-};
-
 enum DopeSheetGfxItemType
 {
 	GFXITEM_PropertyKeyFrame = 0,
@@ -191,7 +183,7 @@ class EntityDopeSheetScene : public QGraphicsScene
 
 	QPoint																			m_ScrollPos;
 
-	// These maps store the sole location of the property data for the entire entity
+	// These maps store the sole location of the (non ctor) property data for the entire entity
 	QMap<EntityTreeItemData *, QMap<int, QJsonObject>>								m_KeyFramesMap;			// Store properties and tween values
 	QMap<EntityTreeItemData *, QMap<int, QJsonObject>>								m_PoppedKeyFramesMap;	// Keep removed items' keyframes, in case they are re-added with UNDO
 	QMap<int, QList<QString *>>														m_CallbacksMap;			// KEY: frame index, VALUE: a list of strings that are the callback name(s)

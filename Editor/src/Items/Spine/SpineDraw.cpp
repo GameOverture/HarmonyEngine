@@ -13,8 +13,8 @@
 #include "SpineModel.h"
 #include "Harmony.h"
 
-SpineDraw::SpineDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDraw(pProjItem, initFileDataRef)
+SpineDraw::SpineDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDraw(pProjItem, pInitFileDataRef)
 {
 	m_Spine.Init("", "+GuiPreview", this);
 

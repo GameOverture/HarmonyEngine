@@ -17,15 +17,21 @@
 #include <QKeyEvent>
 #include <QApplication>
 
-EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDrawEx(pProjItem, initFileDataRef),
+EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDrawEx(pProjItem, pInitFileDataRef),
 	m_pRootEntity(nullptr),
 	m_bPlayingPreview(false),
 	m_eEditModeState(EDITMODE_Off),
 	m_EditModeWindowOutline(this),
 	m_CursorFill(QPixmap(":/icons22x22/paint-bucket-fill.png"), 1, 20),
 	m_CursorEyeDrop(QPixmap(":/icons22x22/color-picker.png"), 1, 21),
-	m_CursorEraser(QPixmap(":/icons22x22/draw-eraser.png"), 1, 20)
+	m_CursorEraser(QPixmap(":/icons22x22/draw-eraser.png"), 1, 20),
+	m_bSubTimelinePaused(false),
+	m_iSubTimelineStartFrame(0),
+	m_iSubTimelineRemainingFrames(0),
+	m_bSubTimelineDirty(false),
+	m_iSubElapsedTimelineFrames(0),
+	m_iSubRemainingTimelineFrames(0)
 {
 	m_EditModeWindowOutline.UseWindowCoordinates();
 	m_EditModeWindowOutline.SetTint(HyGlobal::GetEditorColor(EDITORCOLOR_EditMode));
@@ -314,9 +320,9 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileD
 
 /*virtual*/ void EntityDraw::RefreshTransforms() /*override*/
 {
-	IDrawEx::RefreshTransforms();
 	if(m_pProjItem->GetWidget() == nullptr)
 		return;
+	IDrawEx::RefreshTransforms();
 
 	ShowLayoutsSetting eShowLayoutsSetting = static_cast<EntityWidget *>(m_pProjItem->GetWidget())->GetShowLayoutsSetting();
 
@@ -443,34 +449,22 @@ EntityDrawItem *EntityDraw::GetCurEditItem() const
 	return nullptr;
 }
 
-void EntityDraw::SetExtrapolatedProperties()
+void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef)
 {
-	if(m_pProjItem->GetWidget() == nullptr)
-		HyGuiLog("EntityDraw::SetExtrapolatedProperties - m_pProjItem->GetWidget() is nullptr", LOGTYPE_Error);
-
-	// Acquire references and parameters needed to extrapolate
 	EntityModel *pEntityModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
-	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(m_pProjItem->GetModel()->GetStateData(m_pProjItem->GetWidget()->GetCurStateIndex()))->GetDopeSheetScene();
-	QMap<EntityTreeItemData *, QJsonObject> &ctorKeyFrameMapRef = pEntityModel->GetCtorKeyFramesMap();
-	const float fFRAME_DURATION = 1.0f / pEntityModel->GetFramesPerSecond();
-	const int iDESTINATION_FRAME = entityDopeSheetSceneRef.GetCurrentFrame();
-
-	// Set the extrapolated properties for the 'm_pRootEntity' item
 	EntityTreeItemData *pRootTreeItemData = pEntityModel->GetTreeModel().GetRootTreeItemData();
-	QMap<int, QJsonObject> rootEntityCombinedFrameMap = entityDopeSheetSceneRef.GetKeyFramesMap()[pRootTreeItemData];
-	rootEntityCombinedFrameMap[-1] = ctorKeyFrameMapRef[pRootTreeItemData];
+	MergeKeyFrames(keyFramesMapRef, pRootTreeItemData, pEntityModel);
+
 	FlushRootEntity();
 	ExtrapolateProperties(m_pProjItem->GetProject(),
-							m_pRootEntity,
-							nullptr,
-							false,
-							false,
-							ITEM_None, // 'ITEM_None' indicates this is the root
-							fFRAME_DURATION,
-							-1,
-							iDESTINATION_FRAME,
-							rootEntityCombinedFrameMap,
-							pRootTreeItemData->GetPreviewComponent());
+						  m_pRootEntity,
+						  pRootTreeItemData,
+						  false,
+						  ITEM_Entity, // 'ITEM_Entity' indicates this is the root
+						  -1,
+						  iDESTINATION_FRAME,
+						  keyFramesMapRef[pRootTreeItemData],
+						  pRootTreeItemData->GetPreviewComponent());
 
 	// Set the extrapolated properties for all the children items
 	for(IDrawExItem *pDrawItem : m_ItemList)
@@ -481,21 +475,22 @@ void EntityDraw::SetExtrapolatedProperties()
 		if(eItemType == ITEM_Prefix) // aka Fixture folder
 			continue;
 
-		if(eItemType == ITEM_Entity) // Sub-entity
+		if(eItemType == ITEM_SubEntity)
 		{
-			QMap<int, QJsonObject> combinedFrameMap = entityDopeSheetSceneRef.GetKeyFramesMap()[pEntityTreeItemData];
-			combinedFrameMap[-1] = ctorKeyFrameMapRef[pEntityTreeItemData];
+			// NOTE: Must use the source EntityTreeItemData pointers as keys into `keyFramesMapRef`
+			EntityModel *pSourceSubEntityModel = static_cast<EntityModel *>(static_cast<EntityDraw *>(pEntDrawItem->GetHyNode())->GetProjItemData()->GetModel());
+			EntityTreeItemData *pSourceSubEntTreeItemData = pSourceSubEntityModel->GetTreeModel().GetRootTreeItemData();
 
-			static_cast<SubEntity *>(pEntDrawItem->GetHyNode())->Extrapolate(combinedFrameMap,
-																			 pEntityTreeItemData->GetPreviewComponent(),
-																			 pEntityTreeItemData->IsSelected(),
-																			 fFRAME_DURATION,
-																			 iDESTINATION_FRAME);
+			// NOTE: `subEntMapRef` uses the "fake" sub-entity EntityTreeItemData pointer as the key (which comes from the root, and takes precendence)
+			const auto &subEntMapRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(GetState()))->GetDopeSheetScene().GetKeyFramesMap()[pEntityTreeItemData];
+			keyFramesMapRef[pSourceSubEntTreeItemData] = subEntMapRef;
+			keyFramesMapRef[pSourceSubEntTreeItemData][-1] = pEntityModel->GetCtorKeyFramesMap()[pEntityTreeItemData];
+
+			static_cast<EntityDraw *>(pEntDrawItem->GetHyNode())->SetExtrapolatedDrawProperties(iDESTINATION_FRAME, keyFramesMapRef);
 		}
 		else
 		{
-			QMap<int, QJsonObject> combinedFrameMap = entityDopeSheetSceneRef.GetKeyFramesMap()[pEntityTreeItemData];
-			combinedFrameMap[-1] = ctorKeyFrameMapRef[pEntityTreeItemData];
+			MergeKeyFrames(keyFramesMapRef, pEntityTreeItemData, pEntityModel);
 
 			// FlushHyNode (and clearing edit model) makes properties that aren't keyed on the timeline until later show the proper default values
 			pEntDrawItem->FlushHyNode(m_pRootEntity);
@@ -503,18 +498,17 @@ void EntityDraw::SetExtrapolatedProperties()
 			if(static_cast<EntityModel *>(m_pProjItem->GetModel())->GetBaseClassType() == ENTBASECLASS_HyGui)
 			{
 				HyGui *pRootGui = static_cast<HyGui *>(m_pRootEntity);
-				EntityTreeItemData *pEntItemData = static_cast<EntityDrawItem *>(pDrawItem)->GetEntityTreeItemData();
 
-				if(pEntItemData->GetType() == ITEM_UiLayout)
+				if(pEntityTreeItemData->GetType() == ITEM_UiLayout)
 				{
-					EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntItemData);
+					EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntityTreeItemData);
 					if(pGuiItem == nullptr)
-						HyGuiLog("EntityDraw::SetExtrapolatedProperties() - Layout item not found", LOGTYPE_Error);
+						HyGuiLog("EntityDraw::SetExtrapolatedDrawProperties() - Layout item not found", LOGTYPE_Error);
 
 					pGuiItem->m_hHandle = HY_UNUSED_HANDLE;
 					if(pGuiItem->m_Uuid != pEntityModel->GetFusedItem()->GetThisUuid()) // The root layout is already "fused" in pRootGui
 					{
-						QJsonObject layoutCtorObj = ctorKeyFrameMapRef[pEntItemData];
+						QJsonObject layoutCtorObj = keyFramesMapRef[pEntityTreeItemData][-1];
 						HyOrientation eLayoutOrientation = HYORIENT_Horizontal;
 						if(layoutCtorObj.contains("Layout"))
 						{
@@ -523,24 +517,24 @@ void EntityDraw::SetExtrapolatedProperties()
 								eLayoutOrientation = HyGlobal::GetOrientationFromString(layoutObj["Orientation"].toString());
 						}
 
-						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData, false));
+						HyLayoutHandle hParentHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntityTreeItemData, false));
 						pGuiItem->m_hHandle = pRootGui->InsertLayout(eLayoutOrientation, hParentHandle);
 					}
 				}
-				else if(pEntItemData->IsWidgetItem())
+				else if(pEntityTreeItemData->IsWidgetItem())
 				{
-					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData, false));
+					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntityTreeItemData, false));
 					pRootGui->InsertWidget(*static_cast<IHyWidget *>(pDrawItem->GetHyNode()), hLayoutHandle);
 				}
-				else if(pEntItemData->GetType() == ITEM_UiSpacer)
+				else if(pEntityTreeItemData->GetType() == ITEM_UiSpacer)
 				{
-					EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntItemData);
+					EntityTreeModel::GuiItem *pGuiItem = pEntityModel->GetTreeModel().FindGuiItem(pEntityTreeItemData);
 					if(pGuiItem == nullptr)
-						HyGuiLog("EntityDraw::SetExtrapolatedProperties() - Layout item not found", LOGTYPE_Error);
+						HyGuiLog("EntityDraw::SetExtrapolatedDrawProperties() - Layout item not found", LOGTYPE_Error);
 
 					pGuiItem->m_hHandle = HY_UNUSED_HANDLE;
 
-					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntItemData, false));
+					HyLayoutHandle hLayoutHandle = pEntityModel->GetTreeModel().GetGuiHandle(pEntityModel->GetTreeModel().FindGuiLayoutUuid(pEntityTreeItemData, false));
 					pGuiItem->m_hHandle = pRootGui->InsertSpacer(HYSIZEPOLICY_PriorityExpand, 0, hLayoutHandle);
 				}
 			}
@@ -552,13 +546,11 @@ void EntityDraw::SetExtrapolatedProperties()
 			ExtrapolateProperties(m_pProjItem->GetProject(),
 								  pEntDrawItem->GetHyNode(),
 								  pEntDrawItem->GetEntityTreeItemData(),
-								  pEntityTreeItemData->IsSelected(),
 								  bIsActiveEditModeItem,
 								  eItemType,
-								  fFRAME_DURATION,
 								  -1,
 								  iDESTINATION_FRAME,
-								  combinedFrameMap,
+								  keyFramesMapRef[pEntityTreeItemData],
 								  pEntityTreeItemData->GetPreviewComponent());
 		}
 	}
@@ -572,6 +564,119 @@ void EntityDraw::SetExtrapolatedProperties()
 	}
 
 	RefreshTransforms();
+}
+
+void EntityDraw::MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, EntityTreeItemData *pEntTreeItemData, EntityModel *pEntityModel)
+{
+	if(keyFramesMapRef.contains(pEntTreeItemData) == false)
+		keyFramesMapRef[pEntTreeItemData] = QMap<int, QJsonObject>();
+	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(GetState()))->GetDopeSheetScene();
+
+	QMap<int, QJsonObject> &destFrameMapRef = keyFramesMapRef[pEntTreeItemData];
+	const QMap<int, QJsonObject> &srcFrameMapRef = entityDopeSheetSceneRef.GetKeyFramesMap()[pEntTreeItemData];
+	for(int iFrame : srcFrameMapRef.keys())
+	{
+		if(destFrameMapRef.contains(iFrame) == false)
+			destFrameMapRef[iFrame] = srcFrameMapRef[iFrame];
+		else
+		{
+			// Merge frame properties. Only copy unique properties into `keyFramesMapRef`
+			for(QString sCategoryKey : srcFrameMapRef[iFrame].keys())
+			{
+				if(destFrameMapRef[iFrame].contains(sCategoryKey) == false)
+					destFrameMapRef[iFrame].insert(sCategoryKey, srcFrameMapRef[iFrame][sCategoryKey]);
+				else
+				{
+					QJsonObject mergeCategoryObj = destFrameMapRef[iFrame][sCategoryKey].toObject();
+
+					QJsonObject srcCategoryObj = srcFrameMapRef[iFrame][sCategoryKey].toObject();
+					for(QString sPropertyKey : srcCategoryObj.keys())
+					{
+						if(mergeCategoryObj.contains(sPropertyKey) == false)
+							mergeCategoryObj.insert(sPropertyKey, srcCategoryObj[sPropertyKey]);
+					}
+
+					destFrameMapRef[iFrame].insert(sCategoryKey, mergeCategoryObj);
+				}
+			}
+		}
+	}
+
+	QMap<EntityTreeItemData *, QJsonObject> &srcCtorKeyFrameMapRef = pEntityModel->GetCtorKeyFramesMap();
+	QJsonObject srcCtorObj = srcCtorKeyFrameMapRef[pEntTreeItemData];
+
+	if(destFrameMapRef.contains(-1) == false)
+		destFrameMapRef.insert(-1, srcCtorObj);
+	else
+	{
+		for(QString sCategoryKey : srcCtorObj.keys())
+		{
+			if(destFrameMapRef[-1].contains(sCategoryKey) == false)
+				destFrameMapRef[-1].insert(sCategoryKey, srcCtorObj[sCategoryKey]);
+			else
+			{
+				QJsonObject mergeCategoryObj = destFrameMapRef[-1][sCategoryKey].toObject();
+
+				QJsonObject srcCategoryObj = srcCtorObj[sCategoryKey].toObject();
+				for(QString sPropertyKey : srcCategoryObj.keys())
+				{
+					if(mergeCategoryObj.contains(sPropertyKey) == false)
+						mergeCategoryObj.insert(sPropertyKey, srcCategoryObj[sPropertyKey]);
+				}
+
+				destFrameMapRef[-1].insert(sCategoryKey, mergeCategoryObj);
+			}
+		}
+	}
+}
+
+bool EntityDraw::IsSubTimelinePaused() const
+{
+	return m_bSubTimelinePaused;
+}
+
+int EntityDraw::GetSubTimelineFrame() const
+{
+	return m_iSubTimelineStartFrame;
+}
+
+bool EntityDraw::SubTimelineEvent(int iMainTimelineFrame, QJsonObject timelineObj)
+{
+	int iPrevState = GetState(); // If the state is changing, we need to extrapolate the children on the current state's timeline up to this point
+
+	// Extrapolate the children on the current state timeline, up until this event was invoked on `iMainTimelineFrame`
+	bool bStateUpdated = timelineObj.contains("State") && SetState(timelineObj["State"].toInt());
+	bool bPausedUpdated = timelineObj.contains("Paused");
+	bool bFrameUpdated = timelineObj.contains("Frame");
+	if(bStateUpdated || bPausedUpdated || bFrameUpdated)
+	{
+		int iNumFramesPassed = iMainTimelineFrame - m_iSubElapsedTimelineFrames;
+
+		if(m_bSubTimelinePaused == false) // Checking if we were paused prior, NOT if we just got paused
+		{
+			// TODO:
+			//ExtrapolateChildProperties(iNumFramesPassed, iPrevState);
+		}
+
+		iNumFramesPassed += 1; // This frame has been processed, so add 1 when offsetting frame counters below
+
+		m_iSubElapsedTimelineFrames += iNumFramesPassed;
+		m_iSubRemainingTimelineFrames -= iNumFramesPassed;
+		m_iSubTimelineRemainingFrames -= iNumFramesPassed;
+	}
+
+	// After extrapolating children up until this point, now update the timeline properties, which will be re-merged
+	// NOTE: If the state was set, it has already been done above when initializing `bStateUpdated`
+	if(bPausedUpdated)
+		m_bSubTimelinePaused = timelineObj["Paused"].toBool();
+
+	if(bFrameUpdated) // If both state and frame are updated, the specified frame will take precedence (runtime invokes setframe after setstate)
+		m_iSubTimelineStartFrame = timelineObj["Frame"].toInt();
+	else if(bStateUpdated)
+		m_iSubTimelineStartFrame = 0;
+
+	m_bSubTimelineDirty = bStateUpdated || bPausedUpdated || bFrameUpdated;
+	return m_bSubTimelineDirty;
 }
 
 EntityDrawItem *EntityDraw::FindDrawItem(EntityTreeItemData *pEntTreeItemData)
@@ -595,7 +700,8 @@ void EntityDraw::DeleteClones()
 void EntityDraw::FlushRootEntity()
 {
 	EntityModel *pEntModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
-	HyEntity2d *pOldRootEntity = m_pRootEntity;
+
+	delete m_pRootEntity;
 	m_pRootEntity = nullptr;
 
 	switch(pEntModel->GetBaseClassType())
@@ -670,8 +776,6 @@ void EntityDraw::FlushRootEntity()
 		HyGuiLog("EntityDraw::FlushRootEntity - Unsupported base class type!", LOGTYPE_Error);
 		break;
 	}
-
-	delete pOldRootEntity;
 }
 
 
@@ -882,8 +986,14 @@ void EntityDraw::FlushRootEntity()
 	}
 	staleItemList.clear();
 
-	// EXTRAPOLATE ALL ITEMS' PROPERTIES TO THE CURRENT FRAME IN DOPESHEET
-	SetExtrapolatedProperties();
+	// EXTRAPOLATE ALL ITEMS' PROPERTIES TO THE CURRENT STATE AND FRAME IN DOPESHEET
+	IWidget *pWidget = m_pProjItem->GetWidget();
+	if(pWidget)
+		SetState(pWidget->GetCurStateIndex());
+	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(m_pProjItem->GetModel()->GetStateData(GetState()))->GetDopeSheetScene();
+
+	QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
+	SetExtrapolatedDrawProperties(entityDopeSheetSceneRef.GetCurrentFrame(), frameMap);
 
 	// Based on mode and `m_SelectedItemList`, show/hide transform and shape edit ctrls
 	for(IDrawExItem *pItem : m_ItemList)
@@ -933,7 +1043,7 @@ void EntityDraw::FlushRootEntity()
 	{
 		EntityDrawItem *pEntDrawItem = static_cast<EntityDrawItem *>(pDrawItem);
 
-		newTransformList.push_back(pEntDrawItem->GetHyNode()->GetSceneTransform(0.0f));
+		newTransformList.push_back(pEntDrawItem->GetHyNode()->GetSceneTransform(0.0f)); // TODO: Understand why sub-entities get odd values
 
 		EntityTreeItemData *pTreeItemData = static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().FindTreeItemData(static_cast<EntityDrawItem *>(pDrawItem)->GetEntityTreeItemData()->GetThisUuid());
 		treeItemDataList.push_back(pTreeItemData);

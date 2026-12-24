@@ -41,102 +41,15 @@ const EntityDopeSheetScene &EntityStateData::GetDopeSheetScene() const
 	return m_DopeSheetScene;
 }
 
-//void EntityStateData::InsertNewPropertiesModel(EntityTreeItemData *pItemData, QJsonObject propObj)
-//{
-//	if(m_PropertiesMap.contains(pItemData))
-//	{
-//		HyGuiLog("EntityStateData::InsertNewPropertiesModel - item already was added", LOGTYPE_Error);
-//		return;
-//	}
-//
-//	PropertiesTreeModel *pNewProperties = new PropertiesTreeModel(m_ModelRef.GetItem(), m_iINDEX, QVariant());
-//	InitalizePropertyModel(pItemData, *pNewProperties);
-//	pNewProperties->DeserializeJson(propObj);
-//
-//	m_PropertiesMap.insert(pItemData, pNewProperties);
-//}
-
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-EntityModel::AuxWidgetsModel::AuxWidgetsModel(EntityModel &entityModelRef, int iFramesPerSecond, bool bAutoInitialize) :
-	m_EntityModelRef(entityModelRef),
-	m_iFramesPerSecond(iFramesPerSecond),
-	m_bAutoInitialize(bAutoInitialize)
-{
-	if(m_iFramesPerSecond <= 0)
-		m_iFramesPerSecond = 60;
-	dataChanged(index(0, 0), index(0, NUM_AUXDOPEWIDGETSECTIONS - 1));
-}
-
-/*virtual*/ int EntityModel::AuxWidgetsModel::rowCount(const QModelIndex &parent /*= QModelIndex()*/) const /*override*/
-{
-	return 1;
-}
-
-/*virtual*/ int EntityModel::AuxWidgetsModel::columnCount(const QModelIndex &parent /*= QModelIndex()*/) const /*override*/
-{
-	return NUM_AUXDOPEWIDGETSECTIONS;
-}
-
-/*virtual*/ QVariant EntityModel::AuxWidgetsModel::data(const QModelIndex &modelIndex, int role /*= Qt::DisplayRole*/) const /*override*/
-{
-	if(role == Qt::UserRole || role == Qt::EditRole)
-	{
-		if(modelIndex.column() == AUXDOPEWIDGETSECTION_FramesPerSecond)
-			return QVariant(m_iFramesPerSecond);
-		else
-			return QVariant(m_bAutoInitialize);
-	}
-	return QVariant();
-}
-
-/*virtual*/ bool EntityModel::AuxWidgetsModel::setData(const QModelIndex &modelIndex, const QVariant &value, int role /*= Qt::EditRole*/) /*override*/
-{
-	if(role == Qt::EditRole)
-	{
-		if(modelIndex.column() == AUXDOPEWIDGETSECTION_FramesPerSecond)
-		{
-			if(m_iFramesPerSecond == value.toInt())
-				return false;
-
-			EntityUndoCmd_FramesPerSecond *pCmd = new EntityUndoCmd_FramesPerSecond(m_EntityModelRef, value.toInt());
-			m_EntityModelRef.GetItem().GetUndoStack()->push(pCmd);
-		}
-		//else if(modelIndex.column() == AUXDOPEWIDGETSECTION_AutoInitialize)
-		//{
-		//	if(m_bAutoInitialize == value.toBool())
-		//		return false;
-
-		//	EntityUndoCmd_AutoInitialize *pCmd = new EntityUndoCmd_AutoInitialize(m_EntityModelRef, value.toBool());
-		//	m_EntityModelRef.GetItem().GetUndoStack()->push(pCmd);
-		//}
-
-		return false;
-	}
-	if(role == Qt::UserRole) // This occurs from the above undo commands
-	{
-		if(modelIndex.column() == AUXDOPEWIDGETSECTION_FramesPerSecond)
-			m_iFramesPerSecond = value.toInt();
-		//else if(modelIndex.column() == AUXDOPEWIDGETSECTION_AutoInitialize)
-		//	m_bAutoInitialize = value.toBool();
-		else
-			return false;
-
-		dataChanged(modelIndex, modelIndex);
-		//m_DopeSheetSceneRef.RefreshAllGfxItems();
-		return true;
-	}
-	return QAbstractTableModel::setData(modelIndex, value, role);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 EntityModel::EntityModel(ProjectItemData &itemRef, const FileDataPair &itemFileDataRef) :
 	IModel(itemRef, itemFileDataRef),
 	m_bEnableAnimStates(itemFileDataRef.m_Meta["isAnimStates"].toBool(false)),
 	m_eBaseClass(HyGlobal::GetEntityBaseClassType(itemFileDataRef.m_Meta["baseClass"].toString(ENTITYBASECLASSTYPE_STRINGS[ENTBASECLASS_HyEntity2d]))),
 	m_sCustomBaseClass(itemFileDataRef.m_Meta["customBaseClass"].toString()),
-	m_TreeModel(*this, m_ItemRef.GetName(false), itemFileDataRef.m_Meta, this),
-	m_AuxWidgetsModel(*this, itemFileDataRef.m_Meta["framesPerSecond"].toInt(60), itemFileDataRef.m_Meta["autoInitialize"].toBool(true))
+	m_TreeModel(*this, m_ItemRef.GetName(false), itemFileDataRef.m_Meta, this)
+	//m_AuxWidgetsModel(*this, itemFileDataRef.m_Meta["framesPerSecond"].toInt(60), itemFileDataRef.m_Meta["autoInitialize"].toBool(true))
 {
 	// The EntityTreeModel ('m_TreeModel') was initialized first so that all the EntityTreeItemData's exist.
 	// InitStates will look them up using their UUID when initializing its Key Frames map within the state's DopeSheetScene
@@ -202,10 +115,10 @@ const EntityTreeModel &EntityModel::GetTreeModel() const
 	return m_TreeModel;
 }
 
-QAbstractItemModel *EntityModel::GetAuxWidgetsModel()
-{
-	return &m_AuxWidgetsModel;
-}
+//QAbstractItemModel *EntityModel::GetAuxWidgetsModel()
+//{
+//	return &m_AuxWidgetsModel;
+//}
 
 QMap<EntityTreeItemData *, QJsonObject> &EntityModel::GetCtorKeyFramesMap()
 {
@@ -225,11 +138,6 @@ QList<QString *> &EntityModel::GetCallbacksList()
 int EntityModel::GetFinalFrameIndex(int iStateIndex) const
 {
 	return static_cast<const EntityStateData *>(GetStateData(iStateIndex))->GetDopeSheetScene().GetFinalFrame();
-}
-
-int EntityModel::GetFramesPerSecond() const
-{
-	return m_AuxWidgetsModel.data(m_AuxWidgetsModel.index(0, AUXDOPEWIDGETSECTION_FramesPerSecond), Qt::UserRole).toInt();
 }
 
 void EntityModel::Cmd_SetAnimStatesEnabled(bool bEnable)
@@ -481,7 +389,7 @@ QList<EntityTreeItemData *> EntityModel::Cmd_CreateNewArray(QList<EntityTreeItem
 			EntityStateData *pStateData = static_cast<EntityStateData *>(m_StateList[j]);
 
 			QJsonObject stateKeyFramesObj = stateKeyFramesArray[j].toObject();
-			if(pStateData->GetName() != stateKeyFramesObj["name"].toString() || GetFramesPerSecond() != stateKeyFramesObj["framesPerSecond"].toInt())
+			if(pStateData->GetName() != stateKeyFramesObj["name"].toString())
 				HyGuiLog("EntityModel::Cmd_CreateNewArray - states mismatch", LOGTYPE_Error);
 			
 			QJsonArray keyFramesArray = stateKeyFramesObj["keyFrames"].toArray();
@@ -619,7 +527,7 @@ QString EntityModel::GenerateSrc_FileIncludes() const
 
 	for(EntityTreeItemData *pItem : itemList)
 	{
-		if(pItem->GetType() != ITEM_Entity)
+		if(pItem->GetType() != ITEM_SubEntity)
 			continue;
 
 		QString sIncludeFileName = "hy_" + pItem->GetHyNodeTypeName(false) + ".h";
@@ -832,7 +740,8 @@ QString EntityModel::GenerateSrc_MemberInitializerList() const
 
 	if(m_bEnableAnimStates)
 	{
-		sSrc += ",\n\tm_fTIMELINE_FRAME_DURATION(" + QString::number(1.0 / GetFramesPerSecond(), 'f') + "f)";
+		int iFramesPerSec = GetItem().GetProject().GetEntityUpdatesPerSec();
+		sSrc += ",\n\tm_fTIMELINE_FRAME_DURATION(" + QString::number(1.0 / iFramesPerSec, 'f') + "f)";
 		sSrc += ",\n\tm_fpTimelineUpdate(nullptr)";
 		sSrc += ",\n\tm_fTimelineFrameTime(0.0f)";
 		sSrc += ",\n\tm_uiTimelineFrame(0)";
@@ -867,7 +776,7 @@ QString EntityModel::GenerateSrc_MemberInitializerList() const
 		case ITEM_PrimNode:
 		case ITEM_ShapeFixture:
 		case ITEM_ChainFixture:
-		case ITEM_Entity:
+		case ITEM_SubEntity:
 		case ITEM_UiLabel:
 		case ITEM_UiRichLabel:
 		case ITEM_UiButton:
@@ -1009,9 +918,11 @@ QString EntityModel::GenerateSrc_Ctor() const
 	return sSrc;
 }
 
-// NOTE: The listed 4 functions below share logic that process all item properties. Any updates should reflect to all of them
+// NOTE: The listed 5 functions below share logic that process all item properties. Any updates should reflect to all of them
+//       Specifically any Category/Property naming changes, node API changes, etc. TODO: Create data structure of unique IDs + name pairs
 //             - EntityTreeItemData::InitalizePropertyModel
 //             - EntityModel::GenerateSrc_SetStateImpl
+//             - EntityModel::GenerateSrc_SetProperties
 //             - EntityDrawItem::ExtractPropertyData
 //             - ExtrapolateProperties
 QString EntityModel::GenerateSrc_SetStateImpl() const
@@ -1099,6 +1010,13 @@ QString EntityModel::GenerateSrc_SetStateImpl() const
 	return sSrc;
 }
 
+// NOTE: The listed 5 functions below share logic that process all item properties. Any updates should reflect to all of them
+//       Specifically any Category/Property naming changes, node API changes, etc. TODO: Create data structure of unique IDs + name pairs
+//             - EntityTreeItemData::InitalizePropertyModel
+//             - EntityModel::GenerateSrc_SetStateImpl
+//             - EntityModel::GenerateSrc_SetProperties
+//             - EntityDrawItem::ExtractPropertyData
+//             - ExtrapolateProperties
 QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, EntityTreeItemData *pItemData, QJsonObject propObj, QString sNewLine) const
 {
 	QString sSrc;
@@ -1947,7 +1865,6 @@ QString EntityModel::DeserializeShapeDataAsRuntimeCode(bool &bVertListDeclaredRe
 	itemSpecificFileDataOut.m_Meta.insert("baseClass", HyGlobal::GetEntityBaseClassName(m_eBaseClass));
 	itemSpecificFileDataOut.m_Meta.insert("customBaseClass", GetCustomBaseClass());
 	itemSpecificFileDataOut.m_Meta.insert("codeName", m_TreeModel.GetRootTreeItemData()->GetCodeName());
-	itemSpecificFileDataOut.m_Meta.insert("framesPerSecond", GetFramesPerSecond());
 	itemSpecificFileDataOut.m_Meta.insert("ctor", m_CtorKeyFramesMap[m_TreeModel.GetRootTreeItemData()]);
 
 	QList<EntityTreeItemData *> fusedItemList = m_TreeModel.GetAllFusedItemData();

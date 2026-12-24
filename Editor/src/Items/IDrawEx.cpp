@@ -15,8 +15,8 @@
 #include <QKeyEvent>
 #include <QApplication>
 
-IDrawEx::IDrawEx(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDraw(pProjItem, initFileDataRef),
+IDrawEx::IDrawEx(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDraw(pProjItem, pInitFileDataRef),
 	m_MarqueeCtrl(this),
 	m_MultiTransform(this),
 	m_fMultiTransformStartRot(0.0f),

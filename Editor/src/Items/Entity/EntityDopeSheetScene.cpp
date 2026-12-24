@@ -13,6 +13,7 @@
 #include "EntityWidget.h"
 #include "EntityDraw.h"
 #include "EntityItemMimeData.h"
+#include "Project.h"
 
 #include <QGraphicsRectItem>
 #include <QGraphicsSceneHoverEvent>
@@ -271,7 +272,10 @@ void EntityDopeSheetScene::SetCurrentFrame(int iFrameIndex)
 
 	IDraw *pDraw = m_pEntStateData->GetModel().GetItem().GetDraw();
 	if(pDraw)
-		static_cast<EntityDraw *>(pDraw)->SetExtrapolatedProperties();
+	{
+		QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
+		static_cast<EntityDraw *>(pDraw)->SetExtrapolatedDrawProperties(GetCurrentFrame(), frameMap);
+	}
 }
 
 int EntityDopeSheetScene::GetFinalFrame() const
@@ -1738,7 +1742,7 @@ void EntityDopeSheetScene::AllocKeyFrames(EntityTreeItemData *pCurItemData, floa
 
 			// Calculate the dash-line "Duration"
 			double dDuration = GetKeyFrameProperty(pCurItemData, iFrameIndex, "Tween " % propPair.second, "Duration").toDouble();
-			int iNumFrames = (dDuration * static_cast<EntityModel &>(m_pEntStateData->GetModel()).GetFramesPerSecond());
+			int iNumFrames = (dDuration * pCurItemData->GetEntityModel().GetItem().GetProject().GetEntityUpdatesPerSec());
 			qreal fLineLength = iNumFrames * TIMELINE_NOTCH_SUBLINES_WIDTH;
 			if(bPropKeyFrame)
 				fLineLength -= (KEYFRAME_WIDTH + 1.0f);

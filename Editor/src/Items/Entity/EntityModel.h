@@ -50,21 +50,6 @@ class EntityModel : public IModel
 
 	EntityTreeModel											m_TreeModel;
 
-	// This 'AuxWidgetsModel' is used to map (QDataWidgetMapper) to the widgets in AuxDopeSheet. It also contains the data for the widgets
-	class AuxWidgetsModel : public QAbstractTableModel
-	{
-		EntityModel &										m_EntityModelRef;
-		int													m_iFramesPerSecond;
-		bool 												m_bAutoInitialize;
-	public:
-		AuxWidgetsModel(EntityModel &entityModelRef, int iFramesPerSecond, bool bAutoInitialize);
-		virtual int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-		virtual int columnCount(const QModelIndex &parent = QModelIndex()) const override;
-		virtual QVariant data(const QModelIndex &modelIndex, int role = Qt::DisplayRole) const override;
-		virtual bool setData(const QModelIndex &modelIndex, const QVariant &value, int role = Qt::EditRole) override;
-	};
-	AuxWidgetsModel											m_AuxWidgetsModel;
-
 	QList<QString *>										m_CallbacksList;	// All callbacks (aka QString) is referenced from this list. 'EntityDopeSheetScene' will create and modify its state's callbacks using this list.
 
 public:
@@ -80,15 +65,12 @@ public:
 	EntityTreeModel &GetTreeModel();
 	const EntityTreeModel &GetTreeModel() const;
 
-	QAbstractItemModel *GetAuxWidgetsModel();
-
 	QMap<EntityTreeItemData *, QJsonObject> &GetCtorKeyFramesMap();
 	QMap<EntityTreeItemData *, QJsonObject> &GetCtorPoppedMap();
 
 	QList<QString *> &GetCallbacksList();
 
 	int GetFinalFrameIndex(int iStateIndex) const;
-	int GetFramesPerSecond() const;
 
 	// Command Modifiers (Cmd_) - These mutate the internal state and should only be called from UndoCmd's
 	void Cmd_SetAnimStatesEnabled(bool bEnable);

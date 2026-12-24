@@ -81,7 +81,7 @@ private:
 	QString												m_sZoomStatus;
 
 public:
-	IDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	IDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 	virtual ~IDraw();
 
 	static bool IsPaintAllowed();

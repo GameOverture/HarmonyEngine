@@ -141,7 +141,7 @@ QString EntityTreeItemData::GetHyNodeTypeName(bool bIncludeNamespace) const
 	case ITEM_ShapeFixture: 	return "HyShape2d";
 	case ITEM_ChainFixture: 	return "HyChain2d";
 	case ITEM_PointFixture:		return "glm::vec2";
-	case ITEM_Entity: {
+	case ITEM_SubEntity: {
 		QUuid referencedItemUuid = GetReferencedItemUuid();
 		ProjectItemData *pReferencedItemData = static_cast<ProjectItemData *>(m_EntityModelRef.GetItem().GetProject().FindItemData(referencedItemUuid));
 		if(pReferencedItemData == nullptr)
@@ -298,9 +298,11 @@ void EntityTreeItemData::InsertJsonInfo_Desc(QJsonObject &childObjRef)
 		childObjRef.insert("ctor", QJsonObject());
 }
 
-// NOTE: The listed 4 functions below share logic that process all item properties. Any updates should reflect to all of them
+// NOTE: The listed 5 functions below share logic that process all item properties. Any updates should reflect to all of them
+//       Specifically any Category/Property naming changes, node API changes, etc. TODO: Create data structure of unique IDs + name pairs
 //             - EntityTreeItemData::InitalizePropertyModel
 //             - EntityModel::GenerateSrc_SetStateImpl
+//             - EntityModel::GenerateSrc_SetProperties
 //             - EntityDrawItem::ExtractPropertyData
 //             - ExtrapolateProperties
 void EntityTreeItemData::InitalizePropertyModel()
@@ -314,7 +316,7 @@ void EntityTreeItemData::InitalizePropertyModel()
 	const bool bIsBody = GetType() != ITEM_Audio;
 	if(HyGlobal::IsItemType_Project(m_eTYPE) || IsWidgetItem() || m_eTYPE == ITEM_PrimNode || m_eTYPE == ITEM_TileMap)
 	{
-		if(GetEntType() == ENTTYPE_Root || GetType() == ITEM_Entity)
+		if(GetEntType() == ENTTYPE_Root || GetType() == ITEM_SubEntity)
 		{
 			m_pPropertiesModel->InsertCategory(-1, "Timeline");
 			m_pPropertiesModel->AppendProperty("Timeline", "State", PROPERTIESTYPE_StatesComboBox, 0, "Jump to a new state after processing this frame", PROPERTIESACCESS_ToggleUnchecked, QVariant(), QVariant(), QVariant(), QString(), QString(), GetReferencedItemUuid());
@@ -423,6 +425,7 @@ void EntityTreeItemData::InitalizePropertyModel()
 		break;
 
 	case ITEM_Entity:
+	case ITEM_SubEntity:
 		m_pPropertiesModel->InsertCategory(0, "Entity", QVariant(), false, "Entity is an object that controls multiple nodes and components");
 		m_pPropertiesModel->AppendProperty("Entity", "Mouse Input", PROPERTIESTYPE_bool, Qt::Unchecked, "Mouse hover and button inputs over this bounding volume or specified shapes", PROPERTIESACCESS_ToggleUnchecked);
 		break;

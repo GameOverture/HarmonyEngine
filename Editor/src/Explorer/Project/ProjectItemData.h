@@ -73,7 +73,7 @@ public:
 	
 	virtual void DeleteFromProject() override;
 	
-private:
+//private:
 	void WidgetLoad();
 	void WidgetUnload();
 	

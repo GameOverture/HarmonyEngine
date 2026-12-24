@@ -10,8 +10,8 @@
 #include "Global.h"
 #include "PrefabDraw.h"
 
-PrefabDraw::PrefabDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDraw(pProjItem, initFileDataRef)
+PrefabDraw::PrefabDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDraw(pProjItem, pInitFileDataRef)
 {
 }
 

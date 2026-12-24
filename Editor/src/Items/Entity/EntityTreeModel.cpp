@@ -816,7 +816,8 @@ bool EntityTreeModel::IsItemValid(TreeModelItemData *pItem, bool bShowDialogsOnF
 					return false;
 				}
 
-				if(childObj["itemType"].toString() == HyGlobal::ItemName(ITEM_Entity, false))
+				if(childObj["itemType"].toString() == HyGlobal::ItemName(ITEM_Entity, false) ||
+				   childObj["itemType"].toString() == HyGlobal::ItemName(ITEM_SubEntity, false))
 				{
 					ProjectItemData *pEntTreeItem = static_cast<ProjectItemData *>(m_ModelRef.GetItem().GetProject().FindItemData(childUuid));
 					pEntTreeItem->GetLatestFileData(entFileDataPair);
@@ -913,7 +914,11 @@ EntityTreeItemData *EntityTreeModel::Cmd_AllocChildTreeItem(ProjectItemData *pPr
 	// Generate a unique code name for this new item
 	QString sCodeName = GenerateCodeName(sCodeNamePrefix + pProjItem->GetName(false));
 
-	EntityTreeItemData *pNewItem = new EntityTreeItemData(m_ModelRef, ENTDECLTYPE_Static, sCodeName, pProjItem->GetType(), ENTTYPE_Item, pProjItem->GetUuid(), QUuid::createUuid());
+	ItemType eItemType = pProjItem->GetType();
+	if(eItemType == ITEM_Entity)
+		eItemType = ITEM_SubEntity;
+
+	EntityTreeItemData *pNewItem = new EntityTreeItemData(m_ModelRef, ENTDECLTYPE_Static, sCodeName, eItemType, ENTTYPE_Item, pProjItem->GetUuid(), QUuid::createUuid());
 	InsertTreeItem(m_ModelRef.GetItem().GetProject(), pNewItem, GetRootTreeItem(), iRow);
 
 	return pNewItem;

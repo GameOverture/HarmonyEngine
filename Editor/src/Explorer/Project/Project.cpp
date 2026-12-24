@@ -458,6 +458,15 @@ QString Project::GetTitle() const
 	return GetSettingsObj()["Title"].toString();
 }
 
+int Project::GetEntityUpdatesPerSec() const
+{
+	int iUpdatesPerSec = GetSettingsObj()["UpdatesPerSec"].toInt();
+	if(iUpdatesPerSec == 0)
+		iUpdatesPerSec = 60;
+	
+	return iUpdatesPerSec;
+}
+
 QString Project::GetAbsPath() const
 {
 	return m_sName;

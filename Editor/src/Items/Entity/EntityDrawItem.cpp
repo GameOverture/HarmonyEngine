@@ -52,9 +52,11 @@ EntityTreeItemData *EntityDrawItem::GetEntityTreeItemData() const
 
 void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 {
-	// Cache old node pointer to be deleted after reallocating (to avoid Harmony unloading and reloading assets)
-	IHyBody2d *pOldChild = m_pChild;
-	IEditModeView *pOldEditView = m_pEditView;
+	// Delete the old cached nodes (if they existed)
+	if(m_pChild != m_pEditView)
+		delete m_pEditView;
+	delete m_pChild;
+
 	m_pChild = nullptr;
 	m_pEditView = nullptr;
 
@@ -125,20 +127,17 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 
 		ProjectItemData *pReferencedProjItemData = static_cast<ProjectItemData *>(pReferencedItemData);
 
-		FileDataPair fileDataPair;
-		pReferencedProjItemData->GetSavedFileData(fileDataPair);
-
-		if(m_pEntityTreeItemData->GetType() == ITEM_Entity)
+		if(m_pEntityTreeItemData->GetType() == ITEM_SubEntity)
 		{
-			m_pChild = new SubEntity(projectRef,
-									 //fileDataPair.m_Meta["framesPerSecond"].toInt(),
-									 QUuid(fileDataPair.m_Meta["UUID"].toString()),
-									 fileDataPair.m_Meta["descChildList"].toArray(),
-									 fileDataPair.m_Meta["stateArray"].toArray(),
-									 pParent);
+			m_pChild = new EntityDraw(pReferencedProjItemData, nullptr);
+			pParent->ChildAppend(*m_pChild);
+			static_cast<EntityDraw *>(m_pChild)->ApplyJsonData();
 		}
 		else
 		{
+			FileDataPair fileDataPair;
+			pReferencedProjItemData->GetSavedFileData(fileDataPair);
+
 			QByteArray src = JsonValueToSrc(fileDataPair.m_Data);
 			HyJsonDoc itemDataDoc;
 			if(itemDataDoc.ParseInsitu(src.data()).HasParseError())
@@ -257,11 +256,6 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 		m_pChild->Load();
 	else
 		HyGuiLog("EntityDrawItem ctor - m_pChild remained null for item type: " % HyGlobal::ItemName(m_pEntityTreeItemData->GetType(), false), LOGTYPE_Error);
-
-	// Delete the old cached nodes (if they existed)
-	if(pOldChild != pOldEditView)
-		delete pOldEditView;
-	delete pOldChild;
 }
 
 /*virtual*/ bool EntityDrawItem::IsSelectable() const /*override*/
@@ -346,9 +340,11 @@ IEditModeView *EntityDrawItem::GetEditView()
 	return m_pEditView;
 }
 
-// NOTE: The listed 4 functions below share logic that process all item properties. Any updates should reflect to all of them
+// NOTE: The listed 5 functions below share logic that process all item properties. Any updates should reflect to all of them
+//       Specifically any Category/Property naming changes, node API changes, etc. TODO: Create data structure of unique IDs + name pairs
 //             - EntityTreeItemData::InitalizePropertyModel
 //             - EntityModel::GenerateSrc_SetStateImpl
+//             - EntityModel::GenerateSrc_SetProperties
 //             - EntityDrawItem::ExtractPropertyData
 //             - ExtrapolateProperties
 QJsonValue EntityDrawItem::ExtractPropertyData(QString sCategory, QString sPropertyName)
@@ -359,14 +355,14 @@ QJsonValue EntityDrawItem::ExtractPropertyData(QString sCategory, QString sPrope
 
 	// TODO: Use conditional checks against the item type instead of testing every string compare
 
-	if(sCategory == "Timeline")
+	if(pThisHyNode->GetType() == ITEM_SubEntity && sCategory == "Timeline")
 	{
 		if(sPropertyName == "State")
 			return QJsonValue(static_cast<qint64>(pThisHyNode->GetState()));
 		if(sPropertyName == "Pause")
-			return QJsonValue(static_cast<SubEntity *>(pThisHyNode)->IsTimelinePaused());
+			return QJsonValue(static_cast<EntityDraw *>(pThisHyNode)->IsSubTimelinePaused());
 		if(sPropertyName == "Frame")
-			return QJsonValue(static_cast<SubEntity *>(pThisHyNode)->GetTimelineFrame());
+			return QJsonValue(static_cast<EntityDraw *>(pThisHyNode)->GetSubTimelineFrame());
 	}
 	else if(sCategory == "Common")
 	{
@@ -617,339 +613,28 @@ QJsonValue EntityDrawItem::ExtractPropertyData(QString sCategory, QString sPrope
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-SubEntity::SubEntity(Project &projRef, QUuid subEntityUuid, const QJsonArray &descArray, const QJsonArray &stateArray, HyEntity2d *pParent) :
-	HyEntity2d(pParent),
-	m_ProjectRef(projRef),
-	m_bSubTimelinePaused(false),
-	m_iSubTimelineStartFrame(0),
-	m_iSubTimelineRemainingFrames(0),
-	m_bSubTimelineDirty(false),
-	m_iElapsedTimelineFrames(0),
-	m_iRemainingTimelineFrames(0)
-{
-	QMap<QUuid, IHyLoadable2d *> uuidChildMap; // Temporary map to hold the QUuid's of the children so we can link them up with their key frame properties
-	
-	for(int i = 0; i < descArray.size(); ++i)
-	{
-		if(descArray[i].isObject())
-		{
-			QJsonObject childObj = descArray[i].toObject();
-			CtorInitJsonObj(uuidChildMap, childObj);
-		}
-		else // isArray()
-		{
-			QJsonArray childArray = descArray[i].toArray();
-			for(int i = 0; i < childArray.size(); ++i)
-			{
-				QJsonObject childObj = childArray[i].toObject();
-				CtorInitJsonObj(uuidChildMap, childObj);
-			}
-		}
-	}
 
-	for(int i = 0; i < stateArray.size(); ++i)
-	{
-		m_StateInfoList.push_back(StateInfo());
-
-		// Store the child properties
-		QJsonObject stateObj = stateArray[i].toObject();
-		QJsonObject keyFramesObj = stateObj["keyFrames"].toObject();
-		for(auto iter = keyFramesObj.begin(); iter != keyFramesObj.end(); ++iter)
-		{
-			QUuid uuid(iter.key());
-			QJsonArray itemKeyFrameArray = iter.value().toArray();
-
-			if(subEntityUuid == uuid)
-			{
-				for(int iKeyFrameArrayIndex = 0; iKeyFrameArrayIndex < itemKeyFrameArray.size(); ++iKeyFrameArrayIndex)
-				{
-					QJsonObject itemKeyFrameObj = itemKeyFrameArray[iKeyFrameArrayIndex].toObject();
-					int iFrame = itemKeyFrameObj["frame"].toInt();
-					QJsonObject propsObj = itemKeyFrameObj["props"].toObject();
-
-					m_StateInfoList.back().m_RootPropertiesMap.insert(iFrame, propsObj);
-				}
-			}
-			else
-			{
-				m_StateInfoList.back().m_ChildPropertiesMap.insert(uuidChildMap[uuid], QMap<int, QJsonObject>());
-				QMap<int, QJsonObject> &childPropMapRef = m_StateInfoList.back().m_ChildPropertiesMap[uuidChildMap[uuid]];
-
-				for(int iKeyFrameArrayIndex = 0; iKeyFrameArrayIndex < itemKeyFrameArray.size(); ++iKeyFrameArrayIndex)
-				{
-					QJsonObject itemKeyFrameObj = itemKeyFrameArray[iKeyFrameArrayIndex].toObject();
-					int iFrame = itemKeyFrameObj["frame"].toInt();
-					QJsonObject propsObj = itemKeyFrameObj["props"].toObject();
-
-					childPropMapRef.insert(iFrame, propsObj);
-				}
-			}
-		}
-	}
-}
-/*virtual*/ SubEntity::~SubEntity()
-{
-	for(ChildInfo &childInfo : m_ChildInfoList)
-	{
-		if(childInfo.m_pChild == this)
-			continue;
-
-		delete childInfo.m_pChild;
-		delete childInfo.m_pPreviewComponent;
-	}
-}
-void SubEntity::CtorInitJsonObj(QMap<QUuid, IHyLoadable2d *> &uuidChildMapRef, const QJsonObject &childObj)
-{
-	ItemType eItemType = HyGlobal::GetTypeFromString(childObj["itemType"].toString());
-	IHyLoadable2d *pNewChild = nullptr;
-	switch(eItemType)
-	{
-	case ITEM_PrimNode:
-		pNewChild = new HyPrimitive2d(this);
-		break;
-
-	case ITEM_PrimLayer:
-		HyGuiLog("SubEntity ctor - PrimLayer not implemented", LOGTYPE_Error);
-		break;
-
-	case ITEM_Audio:
-		pNewChild = new HyAudio2d("", HY_GUI_DATAOVERRIDE, this);
-		HyError("SubEntity ctor - Audio not implemented");
-		// TODO: how do we GuiOverrideData for audio?
-		//static_cast<HyAudio2d *>(pNewChild)->GuiOverrideData<HyAudioData>(itemDataDoc.GetObject());
-		break;
-
-	case ITEM_Particles:
-		HyError("SubEntity ctor - Particles not implemented");
-		break;
-
-	case ITEM_Text: {
-		pNewChild = new HyText2d("", HY_GUI_DATAOVERRIDE, this);
-
-		TreeModelItemData *pReferencedItemData = m_ProjectRef.FindItemData(QUuid(childObj["itemUUID"].toString()));
-		FileDataPair fileDataPair;
-		static_cast<ProjectItemData *>(pReferencedItemData)->GetSavedFileData(fileDataPair);
-		QByteArray src = JsonValueToSrc(fileDataPair.m_Data);
-		HyJsonDoc itemDataDoc;
-		if(itemDataDoc.ParseInsitu(src.data()).HasParseError())
-			HyGuiLog("SubEntity ctor failed to parse audio: " % HyGlobal::ItemName(eItemType, false) % " JSON data", LOGTYPE_Error);
-
-		static_cast<HyText2d *>(pNewChild)->GuiOverrideData<HyTextData>(itemDataDoc.GetObject());
-		break; }
-
-	case ITEM_Spine: {
-		pNewChild = new HySpine2d("", HY_GUI_DATAOVERRIDE, this);
-
-		TreeModelItemData *pReferencedItemData = m_ProjectRef.FindItemData(QUuid(childObj["itemUUID"].toString()));
-		FileDataPair fileDataPair;
-		static_cast<ProjectItemData *>(pReferencedItemData)->GetSavedFileData(fileDataPair);
-		QByteArray src = JsonValueToSrc(fileDataPair.m_Data);
-		HyJsonDoc itemDataDoc;
-		if(itemDataDoc.ParseInsitu(src.data()).HasParseError())
-			HyGuiLog("SubEntity ctor failed to parse audio: " % HyGlobal::ItemName(eItemType, false) % " JSON data", LOGTYPE_Error);
-
-		static_cast<HySpine2d *>(pNewChild)->GuiOverrideData<HySpineData>(itemDataDoc.GetObject());
-		break; }
-
-	case ITEM_Sprite: {
-		pNewChild = new HySprite2d("", HY_GUI_DATAOVERRIDE, this);
-
-		TreeModelItemData *pReferencedItemData = m_ProjectRef.FindItemData(QUuid(childObj["itemUUID"].toString()));
-		FileDataPair fileDataPair;
-		static_cast<ProjectItemData *>(pReferencedItemData)->GetSavedFileData(fileDataPair);
-		QByteArray src = JsonValueToSrc(fileDataPair.m_Data);
-		HyJsonDoc itemDataDoc;
-		if(itemDataDoc.ParseInsitu(src.data()).HasParseError())
-			HyGuiLog("SubEntity ctor failed to parse audio: " % HyGlobal::ItemName(eItemType, false) % " JSON data", LOGTYPE_Error);
-
-		static_cast<HySprite2d *>(pNewChild)->GuiOverrideData<HySpriteData>(itemDataDoc.GetObject());
-		break; }
-
-	case ITEM_Model:
-		HyGuiLog("SubEntity ctor - Prefab not implemented", LOGTYPE_Error);
-		break;
-
-	case ITEM_Entity: {
-		TreeModelItemData *pReferencedItemData = m_ProjectRef.FindItemData(QUuid(childObj["itemUUID"].toString()));
-		FileDataPair fileDataPair;
-		static_cast<ProjectItemData *>(pReferencedItemData)->GetSavedFileData(fileDataPair);
-		pNewChild = new SubEntity(m_ProjectRef,
-			//fileDataPair.m_Meta["framesPerSecond"].toInt(),
-			QUuid(fileDataPair.m_Meta["UUID"].toString()),
-			fileDataPair.m_Meta["descChildList"].toArray(),
-			fileDataPair.m_Meta["stateArray"].toArray(),
-			this);
-		break; }
-
-	case ITEM_AtlasFrame: {
-		TreeModelItemData *pReferencedItemData = m_ProjectRef.FindItemData(QUuid(childObj["itemUUID"].toString()));
-		pNewChild = new HyTexturedQuad2d(static_cast<IAssetItemData *>(pReferencedItemData)->GetChecksum(),
-			static_cast<IAssetItemData *>(pReferencedItemData)->GetBankId(),
-			this);
-		break; }
-
-	default:
-		HyGuiLog("SubEntity ctor - unhandled child node type: " % HyGlobal::ItemName(eItemType, false), LOGTYPE_Error);
-		break;
-	}
-
-	m_ChildInfoList.append(ChildInfo(pNewChild, eItemType, new EntityPreviewComponent()));
-	uuidChildMapRef.insert(QUuid(childObj["UUID"].toString()), pNewChild);
-
-	pNewChild->Load();
-}
-
-void SubEntity::Extrapolate(const QMap<int, QJsonObject> &propMapRef, EntityPreviewComponent &previewComponentRef, bool bIsSelected, float fFrameDuration, int iMainDestinationFrame)
-{
-	m_bSubTimelinePaused = false;
-	m_iElapsedTimelineFrames = 0;
-	m_iRemainingTimelineFrames = iMainDestinationFrame;
-	m_iSubTimelineStartFrame = 0;
-	m_iSubTimelineRemainingFrames = iMainDestinationFrame;
-	do
-	{
-		m_bSubTimelineDirty = false;
-
-		QMap<int, QJsonObject> mergedMap = propMapRef;
-		MergeRootProperties(mergedMap);
-
-		// NOTE: ExtrapolateProperties may invoke `this::TimelineEvent()` and exit early.
-		//       If so, it will set `m_bSubTimelineDirty` to true in order to re-merge the properties and then continue the extrapolation
-		ExtrapolateProperties(m_ProjectRef,
-							  this,
-							  nullptr,
-							  bIsSelected,
-							  false,
-							  ITEM_Entity,
-							  fFrameDuration,
-							  m_iElapsedTimelineFrames, // Starting frame to extrapolate from
-							  m_iElapsedTimelineFrames + m_iRemainingTimelineFrames,
-							  mergedMap,
-							  previewComponentRef);
-
-	} while(m_bSubTimelineDirty);
-
-	if(m_iSubTimelineRemainingFrames > 0 && m_bSubTimelinePaused == false)
-		ExtrapolateChildProperties(m_iSubTimelineRemainingFrames, GetState());
-}
-
-void SubEntity::MergeRootProperties(QMap<int, QJsonObject> &mergeMapOut)
-{
-	m_ConflictingPropsList.clear(); // TODO: Fix this because of re-merging timelines
-
-	QMap<int, QJsonObject> &rootPropMapRef = m_StateInfoList[GetState()].m_RootPropertiesMap;
-	for(auto iter = rootPropMapRef.begin(); iter != rootPropMapRef.end(); ++iter)
-	{
-		int iFrameIndex = iter.key() + m_iElapsedTimelineFrames; // NOTE: Ensure to offset the frames by 'm_iElapsedTimelineFrames' to align with the main timeline
-		QJsonObject &subEntPropsObjRef = iter.value();
-
-		if(mergeMapOut.contains(iFrameIndex) == false)
-			mergeMapOut.insert(iFrameIndex, subEntPropsObjRef);
-		else
-		{
-			QJsonObject &mergePropsObjRef = mergeMapOut[iFrameIndex];
-
-			for(auto subEntIter = subEntPropsObjRef.begin(); subEntIter != subEntPropsObjRef.end(); ++subEntIter)
-			{
-				QString sSubEntCategoryName = subEntIter.key();
-
-				if(mergePropsObjRef.contains(sSubEntCategoryName) == false) // Doesn't contain the category
-					mergePropsObjRef.insert(sSubEntCategoryName, subEntIter.value());
-				else // Contains the same category, check if the properties are unique to merge. If not, add to `m_ConflictingPropsList`
-				{
-					QJsonObject mergePropsCatObj = mergePropsObjRef[sSubEntCategoryName].toObject();
-					QJsonObject subEntCatObj = subEntIter.value().toObject();
-
-					for(QString sSubEntPropertyName : subEntCatObj.keys())
-					{
-						if(mergePropsCatObj.contains(sSubEntPropertyName) == false)
-							mergePropsCatObj.insert(sSubEntPropertyName, subEntCatObj[sSubEntPropertyName]);
-						else // Conflict detected - don't overwrite main ent's property and store in conflict list
-							m_ConflictingPropsList.push_back(QPair<int, QString>(iFrameIndex, sSubEntCategoryName + '/' + sSubEntPropertyName));
-					}
-
-					mergePropsObjRef[sSubEntCategoryName] = mergePropsCatObj;
-				}
-			}
-		}
-	}
-}
-bool SubEntity::IsTimelinePaused() const
-{
-	return m_bSubTimelinePaused;
-}
-int SubEntity::GetTimelineFrame() const
-{
-	return m_iSubTimelineStartFrame;
-}
-bool SubEntity::TimelineEvent(int iMainTimelineFrame, QJsonObject timelineObj)
-{
-	int iPrevState = GetState(); // If the state is changing, we need to extrapolate the children on the current state's timeline up to this point
-
-	// Extrapolate the children on the current state timeline, up until this event was invoked on `iMainTimelineFrame`
-	bool bStateUpdated = timelineObj.contains("State") && SetState(timelineObj["State"].toInt());
-	bool bPausedUpdated = timelineObj.contains("Paused");
-	bool bFrameUpdated = timelineObj.contains("Frame");
-	if(bStateUpdated || bPausedUpdated || bFrameUpdated)
-	{
-		int iNumFramesPassed = iMainTimelineFrame - m_iElapsedTimelineFrames;
-
-		if(m_bSubTimelinePaused == false) // Checking if we were paused prior, NOT if we just got paused
-			ExtrapolateChildProperties(iNumFramesPassed, iPrevState);
-
-		iNumFramesPassed += 1; // This frame has been processed, so add 1 when offsetting frame counters below
-
-		m_iElapsedTimelineFrames += iNumFramesPassed;
-		m_iRemainingTimelineFrames -= iNumFramesPassed;
-		m_iSubTimelineRemainingFrames -= iNumFramesPassed;
-	}
-
-	// After extrapolating children up until this point, now update the timeline properties, which will be re-merged
-	// NOTE: If the state was set, it has already been done above when initializing `bStateUpdated`
-	if(bPausedUpdated)
-		m_bSubTimelinePaused = timelineObj["Paused"].toBool();
-
-	if(bFrameUpdated) // If both state and frame are updated, the specified frame will take precedence (runtime invokes setframe after setstate)
-		m_iSubTimelineStartFrame = timelineObj["Frame"].toInt();
-	else if(bStateUpdated)
-		m_iSubTimelineStartFrame = 0;
-
-	m_bSubTimelineDirty = bStateUpdated || bPausedUpdated || bFrameUpdated;
-	return m_bSubTimelineDirty;
-}
-
-void SubEntity::ExtrapolateChildProperties(int iNumFramesDuration, uint32 uiStateIndex)
-{
-	const QMap<IHyNode2d *, QMap<int, QJsonObject>> &childPropMapRef = m_StateInfoList[uiStateIndex].m_ChildPropertiesMap;
-
-	for(ChildInfo &childInfoRef : m_ChildInfoList)
-		ExtrapolateProperties(m_ProjectRef, childInfoRef.m_pChild, nullptr, false, false, childInfoRef.m_eItemType, 1.0f / 60, m_iSubTimelineStartFrame, m_iSubTimelineStartFrame + iNumFramesDuration, childPropMapRef[childInfoRef.m_pChild], *childInfoRef.m_pPreviewComponent);
-}
-// SubEntity
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// NOTE: The listed 4 functions below share logic that process all item properties. Any updates should reflect to all of them
+// NOTE: The listed 5 functions below share logic that process all item properties. Any updates should reflect to all of them
+//       Specifically any Category/Property naming changes, node API changes, etc. TODO: Create data structure of unique IDs + name pairs
 //             - EntityTreeItemData::InitalizePropertyModel
 //             - EntityModel::GenerateSrc_SetStateImpl
+//             - EntityModel::GenerateSrc_SetProperties
 //             - EntityDrawItem::ExtractPropertyData
 //             - ExtrapolateProperties
 void ExtrapolateProperties(Project &projectRef,
 						   IHyLoadable2d *pThisHyNode,
 						   EntityTreeItemData *pEntityTreeItemData,
-						   bool bIsSelected,
 						   bool bIsActiveEditModeItem,
 						   ItemType eItemType,
-						   const float fFRAME_DURATION,
 						   const int iSTART_FRAME,
 						   const int iDESTINATION_FRAME,
 						   const QMap<int, QJsonObject> &keyFrameMapRef,
 						   EntityPreviewComponent &previewComponentRef)
 {
-	// Flush pThisHyNode & pEditModel if iSTART_FRAME == -1?
-
 	if(eItemType == ITEM_Sprite)
 		static_cast<HySprite2d *>(pThisHyNode)->SetAnimPause(true); // We always pause the animation because it is set manually by extrapolating what frame it should be, and don't want time passing to affect it.
 
+	const float fFRAME_DURATION = 1.0f / projectRef.GetEntityUpdatesPerSec();
 	for(int iFrame : keyFrameMapRef.keys())
 	{
 		if(iFrame > iDESTINATION_FRAME)
@@ -1068,8 +753,12 @@ void ExtrapolateProperties(Project &projectRef,
 
 		switch(eItemType)
 		{
-		case ITEM_None:		// 'ITEM_None' is passed for the main entity root node
-		case ITEM_Entity:	// 'ITEM_Entity' is passed when this is a sub-entity (NOTE: sub-entity timeline events are handled above)
+		case ITEM_None:
+			HyGuiLog("ExtrapolateProperties - ITEM_None is not a valid type", LOGTYPE_Error);
+			break;
+
+		case ITEM_Entity:		// 'ITEM_Entity' is passed for the main entity root node (overrides ITEM_SubEntity)
+		case ITEM_SubEntity:
 			break;
 
 		case ITEM_TileMap:
@@ -1582,9 +1271,9 @@ void ExtrapolateProperties(Project &projectRef,
 		}
 
 		// Lastly, if this is a sub-entity, determine if the timeline is changing based on properties this frame
-		if(eItemType == ITEM_Entity &&
+		if(eItemType == ITEM_SubEntity &&
 			propsObj.contains("Timeline") &&
-			static_cast<SubEntity *>(pThisHyNode)->TimelineEvent(iFrame, propsObj["Timeline"].toObject()))
+			static_cast<EntityDraw *>(pThisHyNode)->SubTimelineEvent(iFrame, propsObj["Timeline"].toObject()))
 		{
 			return; // This indicates we need to re-extrapolate, from this point on but with a newly merged sub-entity's timeline
 		}

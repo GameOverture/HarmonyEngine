@@ -10,8 +10,8 @@
 #include "Global.h"
 #include "AudioDraw.h"
 
-AudioDraw::AudioDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDraw(pProjItem, initFileDataRef)
+AudioDraw::AudioDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDraw(pProjItem, pInitFileDataRef)
 {
 }
 

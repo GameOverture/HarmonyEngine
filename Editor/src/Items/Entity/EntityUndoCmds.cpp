@@ -1192,7 +1192,6 @@ EntityUndoCmd_NudgeSelectedKeyFrames::EntityUndoCmd_NudgeSelectedKeyFrames(Entit
 		QString sCategoryProp = std::get<GFXDATAKEY_CategoryPropString>(tupleKey);
 		TweenProperty eTweenProp = HyGlobal::GetTweenPropFromString(sCategoryProp.split('/')[1]);
 
-		int iFramesPerSec = static_cast<EntityModel &>(m_DopeSheetSceneRef.GetStateData()->GetModel()).GetFramesPerSecond();
 		int iTweenStartKeyFrame = std::get<GFXDATAKEY_FrameIndex>(tupleKey);
 
 		GraphicsKeyFrameItem *pGfxTweenFrame = m_DopeSheetSceneRef.FindTweenKeyFrameItem(tupleKey);
@@ -1203,6 +1202,8 @@ EntityUndoCmd_NudgeSelectedKeyFrames::EntityUndoCmd_NudgeSelectedKeyFrames(Entit
 		}
 		int iTweenEndKeyFrame = pGfxTweenFrame->GetTweenFramesDuration() + iTweenStartKeyFrame + m_iFrameOffset;
 		iTweenEndKeyFrame = HyMath::Max(iTweenStartKeyFrame, iTweenEndKeyFrame);
+
+		int iFramesPerSec = static_cast<EntityModel &>(m_DopeSheetSceneRef.GetStateData()->GetModel()).GetItem().GetProject().GetEntityUpdatesPerSec();
 
 		double dNewDuration = (iTweenEndKeyFrame - iTweenStartKeyFrame) * (1.0 / iFramesPerSec);
 		m_DopeSheetSceneRef.SetKeyFrameProperty(std::get<GFXDATAKEY_TreeItemData>(tupleKey),
@@ -1344,7 +1345,8 @@ EntityUndoCmd_ConvertToTween::EntityUndoCmd_ConvertToTween(EntityDopeSheetScene 
 		QPair<QString, QString> propPair = HyGlobal::ConvertTweenPropToRegularPropPair(contextTweenData.m_eTweenProperty);
 		m_DopeSheetSceneRef.RemoveKeyFrameProperty(contextTweenData.m_pTreeItemData, contextTweenData.m_iEndFrame, propPair.first, propPair.second, false);
 
-		double dDuration = (contextTweenData.m_iEndFrame - contextTweenData.m_iStartFrame) * (1.0 / static_cast<EntityModel &>(m_DopeSheetSceneRef.GetStateData()->GetModel()).GetFramesPerSecond());
+		int iFramesPerSec = static_cast<EntityModel &>(m_DopeSheetSceneRef.GetStateData()->GetModel()).GetItem().GetProject().GetEntityUpdatesPerSec();
+		double dDuration = (contextTweenData.m_iEndFrame - contextTweenData.m_iStartFrame) * (1.0 / iFramesPerSec);
 		TweenJsonValues tweenValues(contextTweenData.m_EndValue, QJsonValue(dDuration), QJsonValue(HyGlobal::TweenFuncName(TWEENFUNC_Linear)));
 		m_DopeSheetSceneRef.SetKeyFrameTween(contextTweenData.m_pTreeItemData, contextTweenData.m_iStartFrame, contextTweenData.m_eTweenProperty, tweenValues, i == (m_ContextTweenDataList.size() - 1));
 	}
@@ -1408,7 +1410,8 @@ EntityUndoCmd_BreakTween::EntityUndoCmd_BreakTween(EntityDopeSheetScene &entityD
 		m_DopeSheetSceneRef.RemoveKeyFrameProperty(contextTweenData.m_pTreeItemData, contextTweenData.m_iStartFrame, propPair.first, propPair.second, false);
 		m_DopeSheetSceneRef.RemoveKeyFrameProperty(contextTweenData.m_pTreeItemData, contextTweenData.m_iEndFrame, propPair.first, propPair.second, false);
 
-		double dDuration = (contextTweenData.m_iEndFrame - contextTweenData.m_iStartFrame) * (1.0 / static_cast<EntityModel &>(m_DopeSheetSceneRef.GetStateData()->GetModel()).GetFramesPerSecond());
+		int iFramesPerSec = static_cast<EntityModel &>(m_DopeSheetSceneRef.GetStateData()->GetModel()).GetItem().GetProject().GetEntityUpdatesPerSec();
+		double dDuration = (contextTweenData.m_iEndFrame - contextTweenData.m_iStartFrame) * (1.0 / iFramesPerSec);
 		TweenJsonValues tweenValues(contextTweenData.m_EndValue, QJsonValue(dDuration), m_TweenFuncValueList[i]);
 		m_DopeSheetSceneRef.SetKeyFrameTween(contextTweenData.m_pTreeItemData, contextTweenData.m_iStartFrame, contextTweenData.m_eTweenProperty, tweenValues, i == (m_BreakTweenDataList.size() - 1));
 	}
@@ -1501,56 +1504,6 @@ EntityUndoCmd_RenameCallback::EntityUndoCmd_RenameCallback(EntityDopeSheetScene 
 	m_DopeSheetSceneRef.RenameCallback(m_iFrameIndex, m_sNewCallback, m_sOldCallback);
 	static_cast<AuxDopeSheet *>(MainWindow::GetAuxWidget(AUXTAB_DopeSheet))->UpdateWidgets();
 }
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-EntityUndoCmd_FramesPerSecond::EntityUndoCmd_FramesPerSecond(EntityModel &entityModelRef, int iNewFPS, QUndoCommand *pParent /*= nullptr*/) :
-	QUndoCommand(pParent),
-	m_EntityModelRef(entityModelRef),
-	m_iNewFPS(iNewFPS)
-{
-	setText("Change Frames Per Second");
-	m_iOldFPS = m_EntityModelRef.GetFramesPerSecond();
-}
-
-/*virtual*/ EntityUndoCmd_FramesPerSecond::~EntityUndoCmd_FramesPerSecond()
-{
-}
-
-/*virtual*/ void EntityUndoCmd_FramesPerSecond::redo() /*override*/
-{
-	m_EntityModelRef.GetAuxWidgetsModel()->setData(m_EntityModelRef.GetAuxWidgetsModel()->index(0, AUXDOPEWIDGETSECTION_FramesPerSecond), m_iNewFPS, Qt::UserRole);
-}
-
-/*virtual*/ void EntityUndoCmd_FramesPerSecond::undo() /*override*/
-{
-	m_EntityModelRef.GetAuxWidgetsModel()->setData(m_EntityModelRef.GetAuxWidgetsModel()->index(0, AUXDOPEWIDGETSECTION_FramesPerSecond), m_iOldFPS, Qt::UserRole);
-}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-//EntityUndoCmd_AutoInitialize::EntityUndoCmd_AutoInitialize(EntityModel &entityModelRef, bool bNewValue, QUndoCommand *pParent /*= nullptr*/) :
-//	QUndoCommand(pParent),
-//	m_EntityModelRef(entityModelRef),
-//	m_bNewValue(bNewValue)
-//{
-//	setText("Toggle Auto Initialize");
-//	m_bOldValue = m_EntityModelRef.IsAutoInitialize();
-//}
-//
-///*virtual*/ EntityUndoCmd_AutoInitialize::~EntityUndoCmd_AutoInitialize()
-//{
-//}
-//
-///*virtual*/ void EntityUndoCmd_AutoInitialize::redo() /*override*/
-//{
-//	m_EntityModelRef.GetAuxWidgetsModel()->setData(m_EntityModelRef.GetAuxWidgetsModel()->index(0, AUXDOPEWIDGETSECTION_AutoInitialize), m_bNewValue, Qt::UserRole);
-//}
-//
-///*virtual*/ void EntityUndoCmd_AutoInitialize::undo() /*override*/
-//{
-//	m_EntityModelRef.GetAuxWidgetsModel()->setData(m_EntityModelRef.GetAuxWidgetsModel()->index(0, AUXDOPEWIDGETSECTION_AutoInitialize), m_bOldValue, Qt::UserRole);
-//}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

@@ -13,8 +13,8 @@
 #include "TextModel.h"
 #include "Harmony.h"
 
-TextDraw::TextDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDraw(pProjItem, initFileDataRef),
+TextDraw::TextDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDraw(pProjItem, pInitFileDataRef),
 	m_hTexture(HY_UNUSED_HANDLE)
 {
 	m_Text.Init("", "+GuiPreview", this);

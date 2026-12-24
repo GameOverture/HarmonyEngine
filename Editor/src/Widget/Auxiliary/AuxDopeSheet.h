@@ -24,7 +24,7 @@ class AuxDopeSheet : public QWidget
 {
 	Q_OBJECT
 
-	QDataWidgetMapper		m_WidgetMapper;
+	//QDataWidgetMapper		m_WidgetMapper;
 
 	// These are actions the user can take to manipulate the timeline within the editor.
 	// These are not used to serialize actions to be used during runtime

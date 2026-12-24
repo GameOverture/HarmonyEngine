@@ -15,7 +15,7 @@
 class AudioDraw : public IDraw
 {
 public:
-	AudioDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	AudioDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 
 	virtual void OnResizeRenderer() override;
 };

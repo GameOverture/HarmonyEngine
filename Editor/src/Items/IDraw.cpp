@@ -29,7 +29,7 @@
 /*static*/ bool IDraw::sm_bIsPaintAllowed = true;
 const QString g_sZoomLevels[HYNUM_ZOOMLEVELS] = { "6.25%","12.5%", "25%",  "33.33%","50%", "75%","100%","200%","300%","400%","500%","600%","800%","1200%","1600%" };
 
-IDraw::IDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
+IDraw::IDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
 	m_pProjItem(pProjItem),
 	m_pCamera(HyEngine::Window().GetCamera2d(0)),
 	m_eDrawAction(HYACTION_None),
@@ -40,11 +40,11 @@ IDraw::IDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
 	m_iGuideOldMovePos(0),
 	m_sZoomStatus("100%")
 {
-	if(HyGlobal::IsItemFileDataValid(initFileDataRef))
+	if(pInitFileDataRef && HyGlobal::IsItemFileDataValid(*pInitFileDataRef))
 	{
-		HySetVec(m_ptCamPos, initFileDataRef.m_Meta["CameraPos"].isArray() ? static_cast<float>(initFileDataRef.m_Meta["CameraPos"].toArray()[0].toDouble()) : 0.0f,
-							 initFileDataRef.m_Meta["CameraPos"].isArray() ? static_cast<float>(initFileDataRef.m_Meta["CameraPos"].toArray()[1].toDouble()) : 0.0f);
-		m_fCamZoom = static_cast<float>(initFileDataRef.m_Meta["CameraZoom"].toDouble());
+		HySetVec(m_ptCamPos, pInitFileDataRef->m_Meta["CameraPos"].isArray() ? static_cast<float>(pInitFileDataRef->m_Meta["CameraPos"].toArray()[0].toDouble()) : 0.0f,
+							 pInitFileDataRef->m_Meta["CameraPos"].isArray() ? static_cast<float>(pInitFileDataRef->m_Meta["CameraPos"].toArray()[1].toDouble()) : 0.0f);
+		m_fCamZoom = static_cast<float>(pInitFileDataRef->m_Meta["CameraZoom"].toDouble());
 
 		m_pCamera->SetZoom(m_fCamZoom);
 		HyZoomLevel eZoomLevel = m_pCamera->SetZoomLevel();
@@ -52,11 +52,11 @@ IDraw::IDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
 		m_fCamZoom = m_pCamera->GetZoom();
 		m_sZoomStatus = g_sZoomLevels[eZoomLevel];
 
-		QJsonArray guideHorzArray = initFileDataRef.m_Meta["guideHorzArray"].toArray();
+		QJsonArray guideHorzArray = pInitFileDataRef->m_Meta["guideHorzArray"].toArray();
 		for(int i = 0; i < guideHorzArray.size(); ++i)
 			AllocateGuide(HYORIENT_Horizontal, guideHorzArray[i].toInt());
 		
-		QJsonArray guideVertArray = initFileDataRef.m_Meta["guideVertArray"].toArray();
+		QJsonArray guideVertArray = pInitFileDataRef->m_Meta["guideVertArray"].toArray();
 		for(int i = 0; i < guideVertArray.size(); ++i)
 			AllocateGuide(HYORIENT_Vertical, guideVertArray[i].toInt());
 	}

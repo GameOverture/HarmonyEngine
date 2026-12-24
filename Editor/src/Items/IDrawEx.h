@@ -72,7 +72,7 @@ protected:
 	HyPrimitive2d							m_SnapGuideVert;
 
 public:
-	IDrawEx(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	IDrawEx(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 	virtual ~IDrawEx();
 
 	QList<IDrawExItem *> GetDrawItemList();

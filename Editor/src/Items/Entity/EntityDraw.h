@@ -31,8 +31,16 @@ class EntityDraw : public IDrawEx
 	QCursor									m_CursorEyeDrop;
 	QCursor									m_CursorEraser;
 
+	// SubEntity
+	bool									m_bSubTimelinePaused;
+	int										m_iSubTimelineStartFrame;
+	int										m_iSubTimelineRemainingFrames;
+	bool									m_bSubTimelineDirty;			// If a timeline property has been modified, this indicates we need to re-extrapolate the properties with new inputs
+	int										m_iSubElapsedTimelineFrames;
+	int										m_iSubRemainingTimelineFrames;
+
 public:
-	EntityDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	EntityDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 	virtual ~EntityDraw();
 
 	virtual void OnUndoStackIndexChanged(int iIndex) override;
@@ -52,7 +60,13 @@ public:
 	bool OnSetEditMode(bool bEnable);
 	EntityDrawItem *GetCurEditItem() const;
 
-	void SetExtrapolatedProperties();
+	// Pass an valid/empty QMap for `keyFramesMapRef` when invoking this function from the root entity. It will be used and populated with the proper (sub-entity overriding) keyframes internally.
+	void SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef);
+	void MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, EntityTreeItemData *pEntItemData, EntityModel *pEntityModel);
+
+	bool IsSubTimelinePaused() const;
+	int GetSubTimelineFrame() const;
+	bool SubTimelineEvent(int iMainTimelineFrame, QJsonObject timelineObj);
 
 	EntityDrawItem *FindDrawItem(EntityTreeItemData *pEntTreeItemData);
 

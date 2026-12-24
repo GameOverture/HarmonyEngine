@@ -44,7 +44,7 @@ AuxDopeSheet::AuxDopeSheet(QWidget *pParent /*= nullptr*/) :
 	ui->btnTweenScale->setDefaultAction(ui->actionCreateScaleTween);
 	ui->btnTweenAlpha->setDefaultAction(ui->actionCreateAlphaTween);
 
-	m_WidgetMapper.setSubmitPolicy(QDataWidgetMapper::AutoSubmit);
+	//m_WidgetMapper.setSubmitPolicy(QDataWidgetMapper::AutoSubmit);
 	UpdateWidgets();
 }
 
@@ -67,19 +67,6 @@ void AuxDopeSheet::SetEntityStateModel(EntityStateData *pEntStateData)
 		ui->graphicsView->GetScene()->SetScrollPos(QPoint(ui->graphicsView->horizontalScrollBar()->value(), ui->graphicsView->verticalScrollBar()->value()));
 
 	ui->graphicsView->SetScene(this, pEntStateData);
-
-	m_WidgetMapper.clearMapping();
-
-	if(pEntStateData)
-	{
-		m_WidgetMapper.setModel(static_cast<EntityModel &>(pEntStateData->GetModel()).GetAuxWidgetsModel());
-		m_WidgetMapper.addMapping(ui->sbFramesPerSecond, AUXDOPEWIDGETSECTION_FramesPerSecond);
-
-		m_WidgetMapper.toFirst();
-		m_WidgetMapper.revert();
-	}
-	else
-		m_WidgetMapper.setModel(nullptr);
 
 	UpdateWidgets();
 
@@ -408,8 +395,6 @@ void AuxDopeSheet::UpdateWidgets()
 
 	if(ui->graphicsView->scene())
 	{
-		ui->sbFramesPerSecond->setEnabled(true);
-
 		EntityDopeSheetScene &dopeSheetSceneRef = GetEntityStateModel()->GetDopeSheetScene();
 
 		// Determine if a context quick-tween button(s) should be shown
@@ -482,8 +467,6 @@ void AuxDopeSheet::UpdateWidgets()
 	}
 	else
 	{
-		ui->sbFramesPerSecond->setEnabled(false);
-
 		ui->actionCopyFrames->setEnabled(false);
 		ui->actionCutFrames->setEnabled(false);
 		ui->actionDeleteFrames->setEnabled(false);

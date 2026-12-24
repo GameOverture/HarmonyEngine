@@ -100,7 +100,7 @@ enum ItemType
 	ITEM_Shader,
 	ITEM_Model,
 	ITEM_Entity,
-	ITEM_Entity3d, // TODO: Determine whether to remove this
+	ITEM_SubEntity,
 	// Asset items
 	ITEM_Filter,
 	ITEM_AtlasFrame,

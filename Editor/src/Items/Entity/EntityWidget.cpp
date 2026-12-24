@@ -1918,8 +1918,8 @@ void EntityWidget::on_actionPasteEntityItems_triggered()
 			EntityStateData *pStateData = static_cast<EntityStateData *>(m_ItemRef.GetModel()->GetStateData(iStateIndex));
 			if(pStateData->GetName() != stateKeyFramesArray[iStateIndex].toObject()["name"].toString())
 				bIsStatesMatch = false;
-			else if(static_cast<EntityModel *>(m_ItemRef.GetModel())->GetFramesPerSecond() != stateKeyFramesArray[iStateIndex].toObject()["framesPerSecond"].toInt())
-				bIsStatesMatch = false;
+			//else if(static_cast<EntityModel *>(m_ItemRef.GetModel())->GetFramesPerSecond() != stateKeyFramesArray[iStateIndex].toObject()["framesPerSecond"].toInt())
+			//	bIsStatesMatch = false;
 		}
 		if(bIsStatesMatch == false)
 		{
@@ -1996,10 +1996,9 @@ void EntityWidget::OnPreviewUpdate()
 	}
 
 	// Using the elapsed time and 'm_iPreviewStartingFrame', set the current frame
-	int iFPS = static_cast<EntityModel *>(m_ItemRef.GetModel())->GetFramesPerSecond();
 	qint64 iElapsedMs = m_PreviewElapsedTimer.elapsed();
 
-	int iCurrentFrame = m_iPreviewStartingFrame + (iElapsedMs * iFPS) / 1000;
+	int iCurrentFrame = m_iPreviewStartingFrame + (iElapsedMs * GetItem().GetProject().GetEntityUpdatesPerSec()) / 1000;
 	if(iCurFrame != iCurrentFrame)
 	{
 		entityDopeSheetSceneRef.SetCurrentFrame(iCurrentFrame);

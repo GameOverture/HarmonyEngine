@@ -50,8 +50,8 @@ void SpriteDraw::SpriteDrawItem::OnApplyJsonData(HyJsonDoc &itemDataDocRef, bool
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-SpriteDraw::SpriteDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef) :
-	IDrawEx(pProjItem, initFileDataRef),
+SpriteDraw::SpriteDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef) :
+	IDrawEx(pProjItem, pInitFileDataRef),
 	m_pSpriteDrawItem(nullptr)
 {
 	m_pSpriteDrawItem = new SpriteDrawItem(this);

@@ -19,7 +19,7 @@ class SpineDraw : public IDraw
 	QList<HyTextureHandle>	m_hTextureList;
 
 public:
-	SpineDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	SpineDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 	virtual ~SpineDraw();
 
 	virtual void OnApplyJsonData(HyJsonDoc &itemDataDocRef) override;

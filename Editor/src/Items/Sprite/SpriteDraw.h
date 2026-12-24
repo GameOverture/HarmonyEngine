@@ -55,7 +55,7 @@ class SpriteDraw : public IDrawEx
 	SpriteDrawItem *		m_pSpriteDrawItem;
 
 public:
-	SpriteDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	SpriteDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 	virtual ~SpriteDraw();
 
 	void PlayAnim(quint32 uiFrameIndex);

@@ -906,7 +906,7 @@ void MainWindow::on_actionNewPrefab_triggered()
 
 void MainWindow::on_actionNewEntity3d_triggered()
 {
-	NewItem(ITEM_Entity3d);
+	//NewItem(ITEM_Entity3d);
 }
 
 void MainWindow::on_actionSave_triggered()

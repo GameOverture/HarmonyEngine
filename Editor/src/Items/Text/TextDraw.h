@@ -18,7 +18,7 @@ class TextDraw : public IDraw
 	HyTextureHandle		m_hTexture;
 
 public:
-	TextDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	TextDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 	virtual ~TextDraw();
 
 	void SetTextState(uint uiStateIndex);

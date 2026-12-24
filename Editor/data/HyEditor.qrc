@@ -434,5 +434,14 @@
         <file>icons16x16/shapes/shapes_point.png</file>
         <file>icons16x16/layout-horizontal-reverse.png</file>
         <file>icons16x16/layout-vertical-reverse.png</file>
+        <file>icons16x16/items/SubEntity.png</file>
+        <file>icons16x16/items/SubEntity-Close.png</file>
+        <file>icons16x16/items/SubEntity-Delete.png</file>
+        <file>icons16x16/items/SubEntity-Dirty.png</file>
+        <file>icons16x16/items/SubEntity-New.png</file>
+        <file>icons16x16/items/SubEntity-Open.png</file>
+        <file>icons16x16/items/SubEntity-Pending.png</file>
+        <file>icons16x16/items/SubEntity-Settings.png</file>
+        <file>icons16x16/items/SubEntity-Warning.png</file>
     </qresource>
 </RCC>

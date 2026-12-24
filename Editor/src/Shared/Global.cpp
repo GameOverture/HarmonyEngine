@@ -58,7 +58,7 @@
 	sm_sItemNames[ITEM_Shader] = "Shader";
 	sm_sItemNames[ITEM_Model] = "Model";
 	sm_sItemNames[ITEM_Entity] = "Entity";
-	sm_sItemNames[ITEM_Entity3d] = "Entity3d";
+	sm_sItemNames[ITEM_SubEntity] = "SubEntity";
 	sm_sItemNames[ITEM_Filter] = "Filter";
 	sm_sItemNames[ITEM_AtlasFrame] = "AtlasFrame";
 	sm_sItemNames[ITEM_AtlasTileSet] = "TileSet";
@@ -95,7 +95,7 @@
 	sm_sItemNamesPlural[ITEM_Shader] = "Shaders";
 	sm_sItemNamesPlural[ITEM_Model] = "Models";
 	sm_sItemNamesPlural[ITEM_Entity] = "Entities";
-	sm_sItemNamesPlural[ITEM_Entity3d] = "Entities3d";
+	sm_sItemNamesPlural[ITEM_SubEntity] = "SubEntities";
 	sm_sItemNamesPlural[ITEM_Filter] = "Filters";
 	sm_sItemNamesPlural[ITEM_AtlasFrame] = "AtlasFrames";
 	sm_sItemNamesPlural[ITEM_AtlasTileSet] = "TileSets";
@@ -313,7 +313,7 @@
 	list.append(ITEM_Shader);
 	list.append(ITEM_Model);
 	list.append(ITEM_Entity);
-	list.append(ITEM_Entity3d);
+	list.append(ITEM_SubEntity);
 	list.append(ITEM_Filter);
 	list.append(ITEM_AtlasFrame);
 	list.append(ITEM_AtlasTileSet);
@@ -357,7 +357,7 @@
 	list.append(ITEM_Shader);
 	list.append(ITEM_Model);
 	list.append(ITEM_Entity);
-	list.append(ITEM_Entity3d);
+	list.append(ITEM_SubEntity);
 
 	return list;
 }

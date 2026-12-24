@@ -114,6 +114,8 @@ public:
 	QString GetDirPath() const;
 	QString GetTitle() const;
 
+	int GetEntityUpdatesPerSec() const; // Returns "UpdatesPerSec", unless "UpdatesPerSec" is 0, then returns 60
+
 	QString GetAbsPath() const;
 	QString GetAssetsAbsPath() const;
 	QString GetAssetsRelPath() const;

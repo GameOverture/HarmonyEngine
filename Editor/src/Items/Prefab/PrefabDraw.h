@@ -16,7 +16,7 @@
 class PrefabDraw : public IDraw
 {
 public:
-	PrefabDraw(ProjectItemData *pProjItem, const FileDataPair &initFileDataRef);
+	PrefabDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFileDataRef);
 
 	virtual void OnResizeRenderer() override;
 };
