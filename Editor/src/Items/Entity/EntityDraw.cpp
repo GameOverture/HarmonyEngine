@@ -1043,7 +1043,10 @@ void EntityDraw::FlushRootEntity()
 	{
 		EntityDrawItem *pEntDrawItem = static_cast<EntityDrawItem *>(pDrawItem);
 
-		newTransformList.push_back(pEntDrawItem->GetHyNode()->GetSceneTransform(0.0f)); // TODO: Understand why sub-entities get odd values
+		if(pEntDrawItem->GetEntityTreeItemData()->GetType() == ITEM_SubEntity)
+			newTransformList.push_back(static_cast<EntityDraw *>(pEntDrawItem->GetHyNode())->GetRootEntity()->GetSceneTransform(0.0f));
+		else
+			newTransformList.push_back(pEntDrawItem->GetHyNode()->GetSceneTransform(0.0f));
 
 		EntityTreeItemData *pTreeItemData = static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().FindTreeItemData(static_cast<EntityDrawItem *>(pDrawItem)->GetEntityTreeItemData()->GetThisUuid());
 		treeItemDataList.push_back(pTreeItemData);
