@@ -11,121 +11,6 @@
 #include "Gui/Components/HyScrollBar.h"
 #include "HyEngine.h"
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//// PageControl class
-//HyScrollBar::PageControl::PageControl(HyOrientation eOrientation, uint32 uiLength, uint32 uiDiameter, HyEntity2d *pParent) :
-//	HyPrimitive2d(pParent),
-//	m_uiDiameter(uiDiameter),
-//	m_bIsDragging(false)
-//{
-//	SetMetrics(eOrientation, uiLength, uiDiameter, 1.0f);
-//}
-//
-///*virtual*/ HyScrollBar::PageControl::~PageControl()
-//{
-//
-//}
-//
-//uint32 HyScrollBar::PageControl::GetDiameter() const
-//{
-//	return m_uiDiameter;
-//}
-//
-//void HyScrollBar::PageControl::SetDiameter(uint32 uiDiameter)
-//{
-//	m_uiDiameter = uiDiameter;
-//}
-//
-//void HyScrollBar::PageControl::SetMetrics(HyOrientation eOrientation, uint32 uiLength, uint32 uiDiameter, float fSliderPercent)
-//{
-//
-//}
-//
-//void HyScrollBar::PageControl::SetSliderPos(HyOrientation eOrientation, float fAnimScrollPos, float fClientTotalSize, float fClientShownSize)
-//{
-//
-//}
-//
-//void HyScrollBar::PageControl::SetColor(HyColor color)
-//{
-//	
-//}
-//
-///*virtual*/ void HyScrollBar::PageControl::OnUpdate() /*override*/
-//{
-//	if(m_bIsDragging)
-//	{
-//		if(HyEngine::Input().IsMouseBtnDown(HYMOUSE_BtnLeft) == false)
-//		{
-//			m_bIsDragging = false;
-//			return;
-//		}
-//
-//		glm::vec2 ptMousePos;
-//		if(GetCoordinateSystem() >= 0)
-//		{
-//			if(HyEngine::Input().GetMouseWindowIndex() == GetCoordinateSystem())
-//				ptMousePos = HyEngine::Input().GetMousePos();
-//			else
-//				return;
-//		}
-//		else
-//			HyEngine::Input().GetWorldMousePos(ptMousePos);
-//
-//		glm::vec2 vDist = ptMousePos - m_ptDragPos;
-//
-//		HyScrollBar *pScrollBar = static_cast<HyScrollBar *>(m_pParent);
-//		if(pScrollBar->GetOrientation() == HYORIENT_Vertical)
-//			pScrollBar->OffsetSlider(vDist.y, false);
-//		else
-//			pScrollBar->OffsetSlider(vDist.x, false);
-//
-//		m_ptDragPos = ptMousePos;
-//	}
-//}
-//
-///*virtual*/ void HyScrollBar::PageControl::OnMouseDown() /*override*/
-//{
-
-//}
-//
-///*virtual*/ void HyScrollBar::PageControl::OnMouseClicked() /*override*/
-//{
-//	
-//}
-//
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//// Button class
-//HyScrollBar::Button::Button(HyOrientation eOrientation, bool bPositive, uint32 uiDiameter, HyEntity2d *pParent) :
-//	HyButton(pParent),
-//	m_Panel(this),
-//	m_Decal(this)
-//{
-//	EnableMouseInput();
-//	SetMetrics(eOrientation, bPositive, uiDiameter);
-//}
-//
-///*virtual*/ HyScrollBar::Button::~Button()
-//{
-//
-//}
-//
-//void HyScrollBar::Button::SetColor(HyColor color)
-//{
-//	m_Panel.SetTint(color);
-//	if(color.IsLight())
-//		m_Decal.SetTint(color.Darken());
-//	else
-//		m_Decal.SetTint(color.Lighten());
-//}
-//
-//void HyScrollBar::Button::SetMetrics(HyOrientation eOrientation, bool bPositive, uint32 uiDiameter)
-//{
-
-//}
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// HyScrollBar class
 HyScrollBar::HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d *pParent) :
 	IHyGuiBase(pParent),
 	m_eOrientation(eOrientation),
@@ -160,6 +45,32 @@ HyScrollBar::HyScrollBar(HyOrientation eOrientation, const HyPanelInit &posBtnIn
 	m_pCallbackData(nullptr)
 {
 	Setup(eOrientation, posBtnInit, negBtnInit, barInit, handleInit);
+}
+
+HyScrollBar::HyScrollBar(const HyScrollBar &copyRef) :
+	IHyGuiBase(copyRef),
+	m_eOrientation(copyRef.m_eOrientation),
+	m_fDiameter(copyRef.m_fDiameter),
+	m_bIsDragging(false),
+	m_ptDragPos(copyRef.m_ptDragPos),
+	m_BarPanel(copyRef.m_BarPanel, this),
+	m_HandlePanel(copyRef.m_HandlePanel, this),
+	m_PosBtn(copyRef.m_PosBtn),
+	m_NegBtn(copyRef.m_NegBtn),
+	m_fLineScrollAmt(copyRef.m_fLineScrollAmt),
+	m_bIsValidMetrics(copyRef.m_bIsValidMetrics),
+	m_AnimScrollPos(*this, 0),
+	m_fpCallback(nullptr),
+	m_pCallbackData(nullptr)
+{
+	ChildAppend(m_PosBtn);
+	ChildAppend(m_NegBtn);
+
+	Setup(copyRef.GetOrientation(),
+		  copyRef.m_PosBtn.panel.ClonePanelInit(),
+		  copyRef.m_NegBtn.panel.ClonePanelInit(),
+		  copyRef.m_BarPanel.ClonePanelInit(),
+		  copyRef.m_HandlePanel.ClonePanelInit());
 }
 
 /*virtual*/ HyScrollBar::~HyScrollBar()
@@ -327,6 +238,15 @@ void HyScrollBar::OffsetSlider(float fPixels, bool bOffsetClientContentPixels)
 void HyScrollBar::ScrollTo(float fPos)
 {
 	m_AnimScrollPos.Set(fPos);
+}
+
+/*virtual*/ IHyNode2d *HyScrollBar::OnClone(uint32 uiCloneFlags) /*override*/
+{
+	HyScrollBar *pClonedScrollBar = HY_NEW HyScrollBar(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedScrollBar->Load();
+	
+	return pClonedScrollBar;
 }
 
 /*virtual*/ void HyScrollBar::OnUpdate() /*override*/

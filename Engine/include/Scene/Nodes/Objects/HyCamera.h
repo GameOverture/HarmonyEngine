@@ -42,8 +42,11 @@ public:
 	void ProjectToWorld(const glm::vec2 &ptCameraCoordinate, glm::vec2 &ptWorldPosOut) const; // 'ptCameraCoordinate' is relative to the bottom left of the camera's viewport in the window. If the camera is using 100% of the window, then 'ptCameraCoordinate' is essentially the window coordinates
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 	virtual void Update() override;
+
+private:
+	using IHyNode2d::Clone; // Hide inherited functionality that shouldn't exist for cameras
 };
 
 class HyCamera3d final : public IHyCamera<IHyNode3d>
@@ -61,7 +64,10 @@ public:
 	virtual void SetZoom(const float fZoom) override;
 
 protected:
-	virtual IHyNode3d *OnClone() override;
+	virtual IHyNode3d *OnClone(uint32 uiCloneFlags) override;
+
+private:
+	using IHyNode3d::Clone; // Hide inherited functionality that shouldn't exist for cameras
 };
 
 #endif /* HyCamera_h__ */

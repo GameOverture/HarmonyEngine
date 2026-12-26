@@ -54,10 +54,9 @@ HyRackMeter::HyRackMeter(const HyRackMeter &copyRef) :
 	m_dTotalDistance(copyRef.m_dTotalDistance),
 	m_dPrevDistance(copyRef.m_dPrevDistance),
 	m_fThresholdDist(copyRef.m_fThresholdDist),
-	m_SpinText(this)
+	m_SpinText(copyRef.m_SpinText)
 {
-	m_SpinText.m_SpinText_Shown = copyRef.m_SpinText.m_SpinText_Shown;
-	m_SpinText.m_SpinText_Padded = copyRef.m_SpinText.m_SpinText_Padded;
+	SetAssembleNeeded();
 }
 
 /*virtual*/ HyRackMeter::~HyRackMeter()
@@ -204,9 +203,13 @@ void HyRackMeter::SetDenomination(uint32 uiDenom)
 	m_SpinText.m_SpinText_Padded.SetLayerColor(uiStateIndex, uiLayerIndex, topColor, botColor);
 }
 
-/*virtual*/ IHyNode2d *HyRackMeter::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyRackMeter::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyRackMeter(*this);
+	HyRackMeter *pClonedRackMeter = HY_NEW HyRackMeter(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedRackMeter->Load();
+
+	return pClonedRackMeter;
 }
 
 /*virtual*/ void HyRackMeter::Update() /*override*/

@@ -516,9 +516,13 @@ void HyLabel::GuiOverrideTextNodeData(HyJsonObj itemDataObj, bool bUseGuiOverrid
 }
 #endif
 
-/*virtual*/ IHyNode2d *HyLabel::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyLabel::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyLabel(*this);
+	HyLabel *pClonedLabel = HY_NEW HyLabel(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedLabel->Load();
+
+	return pClonedLabel;
 }
 
 /*virtual*/ void HyLabel::OnAssemble() /*override*/

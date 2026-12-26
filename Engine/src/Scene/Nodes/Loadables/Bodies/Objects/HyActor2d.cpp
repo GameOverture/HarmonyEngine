@@ -80,7 +80,7 @@ void HyActor2d::Jump()
 	m_uiEntityAttribs |= ACTORATTRIB_IsAirborne;
 }
 
-/*virtual*/ IHyNode2d *HyActor2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyActor2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
 	return HY_NEW HyActor2d(*this);
 }

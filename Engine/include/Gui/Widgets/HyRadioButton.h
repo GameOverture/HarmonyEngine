@@ -34,7 +34,7 @@ public:
 	void SetCheckedChangedCallback(std::function<void(HyRadioButton *)> fpCallback);
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void OnSetup() override;
 	virtual void OnAssemble() override;

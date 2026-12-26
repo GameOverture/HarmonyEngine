@@ -87,9 +87,13 @@ void HyRichLabel::ForEachDrawable(std::function<void(IHyDrawable2d *)> fpForEach
 		fpForEachDrawable(m_DrawableList[i]);
 }
 
-/*virtual*/ IHyNode2d *HyRichLabel::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyRichLabel::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyRichLabel(*this);
+	HyRichLabel *pClonedRichLabel = HY_NEW HyRichLabel(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedRichLabel->Load();
+
+	return pClonedRichLabel;
 }
 
 /*virtual*/ void HyRichLabel::OnAssemble() /*override*/

@@ -62,7 +62,7 @@ public:
 
 public:
 	HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyEntity2d *pParent = nullptr);
-	HyGui(const HyGui &copyRef) = delete; // TODO: I guess implement matching layout hierarchy?
+	HyGui(const HyGui &copyRef);
 	HyGui(HyGui &&donor) noexcept = delete;
 	virtual ~HyGui();
 
@@ -98,7 +98,8 @@ public:
 
 	HyLayoutHandle InsertLayout(HyOrientation eNewLayoutType, HyLayoutHandle hInsertInto = HY_UNUSED_HANDLE);
 	glm::ivec2 GetLayoutSize(HyLayoutHandle hLayout = HY_UNUSED_HANDLE);
-	HyOrientation GetLayoutOrientation(HyLayoutHandle hLayout = HY_UNUSED_HANDLE);
+	HyOrientation GetLayoutOrientation(HyLayoutHandle hLayout = HY_UNUSED_HANDLE) const;
+	int32 GetLayoutWidgetSpacing(HyLayoutHandle hLayout = HY_UNUSED_HANDLE) const;
 	bool SetLayoutOrientation(HyOrientation eNewLayoutType, HyLayoutHandle hAffectedLayout = HY_UNUSED_HANDLE);
 	bool IsLayoutReverseOrder(HyLayoutHandle hLayout = HY_UNUSED_HANDLE) const;
 	bool SetLayoutReverseOrder(bool bReverse, HyLayoutHandle hAffectedLayout = HY_UNUSED_HANDLE);
@@ -122,7 +123,7 @@ public:
 	void CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera, HySpacerHandle hSpacer);
 
 protected:
-	//virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void OnUpdate() override final;
 	virtual glm::ivec2 OnCalcPreferredSize() override;

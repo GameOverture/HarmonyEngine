@@ -105,9 +105,13 @@ void HySprite2d::SetAnimCallback(uint32 uiStateIndex, std::function<void(HySprit
 		m_AnimCallbackList[uiStateIndex] = fpAnimFinishedCallBack;
 }
 
-/*virtual*/ IHyNode2d *HySprite2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HySprite2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HySprite2d(*this);
+	HySprite2d *pClonedSprite = HY_NEW HySprite2d(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedSprite->Load();
+
+	return pClonedSprite;
 }
 
 /*virtual*/ void HySprite2d::OnInvokeCallback(uint32 uiStateIndex) /*override*/

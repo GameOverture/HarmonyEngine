@@ -43,7 +43,7 @@ public:
 	void SetAnimCallback(uint32 uiStateIndex, std::function<void(HySprite2d *)> fpAnimFinishedCallBack = HySprite2d::NullAnimCallback);
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void OnInvokeCallback(uint32 uiStateIndex) override;
 	virtual void OnDataAcquired() override;

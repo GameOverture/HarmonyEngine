@@ -68,9 +68,13 @@ void HyRadioButton::SetCheckedChangedCallback(std::function<void(HyRadioButton *
 	m_fpOnCheckedChanged = fpCallback;
 }
 
-/*virtual*/ IHyNode2d *HyRadioButton::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyRadioButton::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyRadioButton(*this);
+	HyRadioButton *pClonedRadioButton = HY_NEW HyRadioButton(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedRadioButton->Load();
+
+	return pClonedRadioButton;
 }
 
 /*virtual*/ void HyRadioButton::OnSetup() /*override*/

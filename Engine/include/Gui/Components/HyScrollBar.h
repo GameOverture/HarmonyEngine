@@ -18,42 +18,6 @@ typedef std::function<void(HyScrollBar *pSelf, float fNewPosition, float fTotalR
 
 class HyScrollBar : public IHyGuiBase
 {
-	//class PageControl : public HyEntity2d
-	//{
-	//	uint32					m_uiDiameter;
-
-	//	bool					m_bIsDragging;
-	//	glm::vec2				m_ptDragPos;
-
-	//public:
-	//	PageControl(HyOrientation eOrientation, uint32 uiLength, uint32 uiDiameter, HyEntity2d *pParent);
-	//	virtual ~PageControl();
-
-	//	uint32 GetDiameter() const;
-	//	void SetDiameter(uint32 uiDiameter);
-
-	//	void SetMetrics(HyOrientation eOrientation, uint32 uiLength, uint32 uiDiameter, float fSliderPercent);
-	//	void SetSliderPos(HyOrientation eOrientation, float fAnimScrollPos, float fClientTotalSize, float fClientShownSize);
-	//	void SetColor(HyColor color);
-
-	//protected:
-	//	virtual void OnUpdate() override;
-	//	virtual void OnMouseDown() override;
-	//	virtual void OnMouseClicked() override;
-	//};
-	//class Button : public HyButton
-	//{
-	//	//HyPrimitive2d			m_Panel;
-	//	//HyPrimitive2d			m_Decal;
-
-	//public:
-	//	Button(HyOrientation eOrientation, bool bPositive, uint32 uiDiameter, HyEntity2d *pParent);
-	//	virtual ~Button();
-
-	//	void SetColor(HyColor color);
-	//	void SetMetrics(HyOrientation eOrientation, bool bPositive, uint32 uiDiameter);
-	//};
-
 	HyOrientation				m_eOrientation;
 
 	float						m_fDiameter;
@@ -62,7 +26,6 @@ class HyScrollBar : public IHyGuiBase
 
 	HyPanel						m_BarPanel;
 	HyPanel						m_HandlePanel;
-	//PageControl					m_PageControl;
 	HyButton					m_PosBtn;
 	HyButton					m_NegBtn;
 	float						m_fLineScrollAmt;
@@ -80,7 +43,7 @@ class HyScrollBar : public IHyGuiBase
 public:
 	HyScrollBar(HyOrientation eOrientation, float fDiameter, HyEntity2d *pParent);
 	HyScrollBar(HyOrientation eOrientation, const HyPanelInit &posBtnInit, const HyPanelInit &negBtnInit, const HyPanelInit &barInit, const HyPanelInit &handleInit, HyEntity2d *pParent);
-	HyScrollBar(const HyScrollBar &copyRef) = delete;
+	HyScrollBar(const HyScrollBar &copyRef);
 	HyScrollBar(HyScrollBar &&donor) noexcept = delete;
 	virtual ~HyScrollBar();
 
@@ -111,6 +74,8 @@ public:
 	void ScrollTo(float fPos);
 
 protected:
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
+
 	virtual void OnUpdate() override;
 	virtual void OnAssemble() override;
 

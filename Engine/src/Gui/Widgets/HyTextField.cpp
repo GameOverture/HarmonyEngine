@@ -248,9 +248,13 @@ void HyTextField::Submit()
 		m_fpOnSubmit(this);
 }
 
-/*virtual*/ IHyNode2d *HyTextField::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyTextField::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyTextField(*this);
+	HyTextField *pClonedTextField = HY_NEW HyTextField(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedTextField->Load();
+
+	return pClonedTextField;
 }
 
 /*virtual*/ void HyTextField::OnUiTextInput(std::string sNewUtf8Text) /*override*/

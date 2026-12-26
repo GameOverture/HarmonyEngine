@@ -494,7 +494,7 @@ void HyPrimitive2d::RemoveAllLayers()
 	return true;
 }
 
-/*virtual*/ IHyNode2d *HyPrimitive2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyPrimitive2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
 	return HY_NEW HyPrimitive2d(*this);
 }

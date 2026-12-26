@@ -235,7 +235,11 @@ public:
 protected:
 	virtual IHyNode2d *OnClone() override
 	{
-		return HY_NEW HyEntityWrapper2d<NODE2D>(*this);
+		HyEntityWrapper2d<NODE2D> *pClonedEnt = HY_NEW HyEntityWrapper2d<NODE2D>(*this);
+		if(IsLoaded())
+			pClonedEnt->Load();
+		
+		return pClonedEnt;
 	}
 };
 

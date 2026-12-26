@@ -636,7 +636,7 @@ void HyEntity2d::Assemble()
 	m_uiEntityAttribs &= ~ENTITYATTRIB_AssembleNeeded;
 }
 
-/*virtual*/ IHyNode2d *HyEntity2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyEntity2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
 	return HY_NEW HyEntity2d(*this);
 }

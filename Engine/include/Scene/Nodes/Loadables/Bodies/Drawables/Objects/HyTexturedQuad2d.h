@@ -56,7 +56,7 @@ public:
 	virtual bool IsLoadDataValid() override;
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void OnDataAcquired() override;
 	virtual void OnLoaded() override;

@@ -223,9 +223,13 @@ void HySlider::SetValueChangedCallback(std::function<void(HySlider *)> fpCallbac
 	m_fpOnValueChanged = fpCallback;
 }
 
-/*virtual*/ IHyNode2d *HySlider::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HySlider::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HySlider(*this);
+	HySlider *pClonedSlider = HY_NEW HySlider(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedSlider->Load();
+
+	return pClonedSlider;
 }
 
 /*virtual*/ void HySlider::Update() /*override*/

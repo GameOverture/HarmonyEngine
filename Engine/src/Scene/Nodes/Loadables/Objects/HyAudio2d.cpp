@@ -76,7 +76,11 @@ void HyAudio2d::Init(std::string sFilePath, bool bIsStreaming, int32 iInstanceLi
 	IHyLoadable2d::Init(HyNodePath(hAudioHandle.first, hAudioHandle.second), pParent);
 }
 
-/*virtual*/ IHyNode2d *HyAudio2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyAudio2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyAudio2d(*this);
+	HyAudio2d *pClonedAudio = HY_NEW HyAudio2d(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedAudio->Load();
+
+	return pClonedAudio;
 }

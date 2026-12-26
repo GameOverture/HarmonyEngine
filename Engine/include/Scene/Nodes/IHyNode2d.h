@@ -42,7 +42,7 @@ public:
 	IHyNode2d &operator=(const IHyNode2d &rhs);
 	IHyNode2d &operator=(IHyNode2d &&donor) = delete;
 
-	IHyNode2d *Clone(HyCloneProcess eProcess);
+	IHyNode2d *Clone(uint32 uiCloneFlags = HYCLONE_Default);
 
 	void ParentDetach();
 	HyEntity2d *ParentGet() const;
@@ -51,7 +51,7 @@ public:
 	const glm::mat4 &GetSceneTransform(float fExtrapolatePercent);
 
 protected:
-	virtual IHyNode2d *OnClone() = 0;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) = 0;
 };
 
 #endif /* IHyNode2d_h__ */

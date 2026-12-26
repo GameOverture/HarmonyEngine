@@ -72,7 +72,7 @@ public:
 	void SetValueChangedCallback(std::function<void(HySlider *)> fpCallback);
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void Update() override;
 	virtual void OnAssemble() override;

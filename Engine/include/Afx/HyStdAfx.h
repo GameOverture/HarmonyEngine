@@ -387,13 +387,15 @@ enum HyOrientation
 };
 static_assert(HYORIENT_Horizontal == 0 && HYORIENT_Vertical == 1 && HYNUM_ORIENTATIONS == 2, "HyOrientation enum order matters (glm::ivec2 [] dimension values) ");
 
-enum HyCloneProcess
+enum HyCloneFlag
 {
-	HYCLONE_Detached = 0,		// No parent
-	HYCLONE_InsertIntoParent,
-	HYCLONE_InsertAfterInParent,
-	HYCLONE_AppendIntoParent,
-	HYCLONE_PrependIntoParent
+	HYCLONE_Default			= 0,		// No parent, Load() if original IsLoaded()
+	
+	HYCLONE_Parent			= 1 << 0,	// Clone will be inserted after the original node of the parent
+	HYCLONE_ParentAdfix		= 1 << 1,	// Clone will be appended (or prepended) as a child of the parent
+	HYCLONE_ParentBefore	= 1 << 2,	// Clone will be inserted before the original node of the parent, or prepended if `HYCLONE_ParentAdfix` is also set
+
+	HYCLONE_PreventLoading	= 1 << 3	// Clone will not load regardless of the original's loaded state
 };
 
 enum HyThreadPriority

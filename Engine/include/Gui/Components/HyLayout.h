@@ -70,12 +70,14 @@ public:
 	void SetDebugBox(HyPrimitive2d &debugBox, HyCamera2d *pCamera);
 
 protected:
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override { return nullptr; }
 	virtual glm::ivec2 OnCalcPreferredSize() override;
 	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;
 
 	glm::ivec2 DistributeSizeOffsets(HyOrientation eOrientation, HyOrientation eInverseOrien, glm::ivec2 vCurSize, glm::ivec2 vTargetSize, bool bPriorityItemsOnly);
 
 private:
+	using IHyNode2d::Clone;
 	using HyEntity2d::ChildAppend;
 	using HyEntity2d::ChildInsert;
 	using IHyGuiBase::SetMinSize;			// Min Size is dictated by the margins and items within the layout

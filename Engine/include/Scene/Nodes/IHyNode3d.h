@@ -41,7 +41,7 @@ public:
 	IHyNode3d &operator=(const IHyNode3d &rhs);
 	IHyNode3d &operator=(IHyNode3d &&donor) = delete;
 
-	IHyNode3d *Clone(HyCloneProcess eProcess);
+	IHyNode3d *Clone(uint32 uiCloneFlags);
 
 	void ParentDetach();
 	HyEntity3d *ParentGet() const;
@@ -50,7 +50,7 @@ public:
 	const glm::mat4 &GetSceneTransform(float fExtrapolatePercent);
 
 protected:
-	virtual IHyNode3d *OnClone() = 0;
+	virtual IHyNode3d *OnClone(uint32 uiCloneFlags) = 0;
 };
 
 #endif /* IHyNode3d_h__ */

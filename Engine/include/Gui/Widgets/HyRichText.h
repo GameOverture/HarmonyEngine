@@ -44,7 +44,7 @@ public:
 	void ForEachDrawable(std::function<void(IHyDrawable2d *)> fpForEachDrawable);
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void OnAssemble() override;
 

@@ -39,7 +39,7 @@ public:
 #endif
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 #ifdef HY_USE_TEXT_DEBUG_BOXES
 	virtual void OnSetDebugBox() override;

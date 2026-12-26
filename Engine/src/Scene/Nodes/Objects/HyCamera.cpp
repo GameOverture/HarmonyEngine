@@ -83,9 +83,9 @@ void HyCamera2d::ProjectToWorld(const glm::vec2 &ptCameraCoordinate, glm::vec2 &
 	ptWorldPosOut = ptLowerBound + (ptCameraCoordinate * scale.Get());
 }
 
-/*virtual*/ IHyNode2d *HyCamera2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyCamera2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return nullptr;//m_pWindowPtr->CreateCamera2d();
+	return nullptr;
 }
 
 /*virtual*/ void HyCamera2d::Update() /*override*/
@@ -116,7 +116,7 @@ HyCamera3d::~HyCamera3d()
 	scale.SetZ(1.0f / fZoom);
 }
 
-/*virtual*/ IHyNode3d *HyCamera3d::OnClone() /*override*/
+/*virtual*/ IHyNode3d *HyCamera3d::OnClone(uint32 uiCloneFlags) /*override*/
 {
 	return nullptr;
 }

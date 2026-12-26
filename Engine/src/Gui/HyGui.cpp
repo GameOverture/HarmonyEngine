@@ -41,6 +41,32 @@ HyGui::HyGui(HyOrientation eRootLayoutDirection, const HyPanelInit &initRef, HyE
 	EnableScrollBars(m_bUseVertBar, m_bUseHorzBar);
 }
 
+HyGui::HyGui(const HyGui &copyRef) :
+	IHyGuiBase(copyRef),
+	m_bInputAllowed(copyRef.m_bInputAllowed),
+	m_iDefaultWidgetSpacing(copyRef.m_iDefaultWidgetSpacing),
+	panel(copyRef.panel, this),
+	m_RootLayout(copyRef.GetLayoutOrientation(), copyRef.GetLayoutWidgetSpacing(), this),
+	m_eContainerState(copyRef.m_eContainerState),
+	m_fElapsedTime(copyRef.m_fElapsedTime),
+	m_bUseVertBar(copyRef.m_bUseVertBar),
+	m_bUseHorzBar(copyRef.m_bUseHorzBar),
+	m_VertBar(copyRef.m_VertBar),
+	m_HorzBar(copyRef.m_HorzBar)
+{
+	ChildAppend(m_VertBar);
+	ChildAppend(m_HorzBar);
+
+	// TODO:
+	// 
+	// Mimic copyRef's layout and spacer hierarchy by using class API: InsertLayout() and InsertSpacer()
+	// First look through copyRef.m_RootLayout and count how many
+	//for(auto iter : copyRef.m_SubLayoutMap)
+	//{
+	//	
+	//}
+}
+
 /*virtual*/ HyGui::~HyGui()
 {
 	ClearItems();
@@ -429,7 +455,7 @@ glm::ivec2 HyGui::GetLayoutSize(HyLayoutHandle hLayout /*= HY_UNUSED_HANDLE*/)
 	return glm::ivec2(0, 0);
 }
 
-HyOrientation HyGui::GetLayoutOrientation(HyLayoutHandle hLayout /*= HY_UNUSED_HANDLE*/)
+HyOrientation HyGui::GetLayoutOrientation(HyLayoutHandle hLayout /*= HY_UNUSED_HANDLE*/) const
 {
 	if(hLayout == HY_UNUSED_HANDLE)
 		return m_RootLayout.GetLayoutType();
@@ -438,6 +464,17 @@ HyOrientation HyGui::GetLayoutOrientation(HyLayoutHandle hLayout /*= HY_UNUSED_H
 		return m_SubLayoutMap.at(hLayout)->GetLayoutType();
 
 	return HYORIENT_Null;
+}
+
+int32 HyGui::GetLayoutWidgetSpacing(HyLayoutHandle hLayout /*= HY_UNUSED_HANDLE*/) const
+{
+	if(hLayout == HY_UNUSED_HANDLE)
+		return m_RootLayout.GetWidgetSpacing();
+
+	if(m_SubLayoutMap.find(hLayout) != m_SubLayoutMap.end())
+		return m_SubLayoutMap.at(hLayout)->GetWidgetSpacing();
+	
+	return -1;
 }
 
 bool HyGui::SetLayoutOrientation(HyOrientation eNewLayoutType, HyLayoutHandle hAffectedLayout /*= HY_UNUSED_HANDLE*/)
@@ -660,10 +697,10 @@ void HyGui::CalculateSpacerDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCame
 	m_SubSpacerMap[hSpacer]->SetDebugPrim(debugPrim, pCamera);
 }
 
-///*virtual*/ IHyNode2d *HyGui::OnClone() /*override*/
-//{
-//	return HY_NEW HyGui(*this);
-//}
+/*virtual*/ IHyNode2d *HyGui::OnClone(uint32 uiCloneFlags) /*override*/
+{
+	return HY_NEW HyGui(*this);
+}
 
 /*virtual*/ void HyGui::OnUpdate() /*override final*/
 {

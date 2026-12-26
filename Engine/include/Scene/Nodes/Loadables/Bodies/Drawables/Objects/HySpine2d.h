@@ -101,7 +101,7 @@ public:
 	void SetAnimRate(float fPlayRate);	// Scales each frame duration by 'fPlayRate'. The default value of '1.0f' will play the animation as presented in the Editor. Negative 'fPlayRate' is invalid and is clamped to 0.0f
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void SetDirty(uint32 uiDirtyFlags) override;
 	virtual void OnUpdateUniforms(float fExtrapolatePercent) override;

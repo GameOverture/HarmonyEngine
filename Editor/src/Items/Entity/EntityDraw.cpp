@@ -783,7 +783,7 @@ void EntityDraw::FlushRootEntity()
 {
 	DeleteClones();
 	for(IDrawExItem *pItem : m_ItemList)
-		m_PreserveCloneList.push_back(pItem->GetHyNode()->Clone(HYCLONE_Detached));
+		m_PreserveCloneList.push_back(pItem->GetHyNode()->Clone(HYCLONE_Default));
 
 	for(auto pItem : m_ItemList)
 	{

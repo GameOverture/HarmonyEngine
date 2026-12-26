@@ -200,9 +200,13 @@ void HyTexturedQuad2d::SetTextureOffset(glm::vec2 vTileOffset)
 	return pData && pData->GetAtlas() != nullptr;
 }
 
-/*virtual*/ IHyNode2d *HyTexturedQuad2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyTexturedQuad2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyTexturedQuad2d(*this);
+	HyTexturedQuad2d *pClonedTexturedQuad = HY_NEW HyTexturedQuad2d(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedTexturedQuad->Load();
+	
+	return pClonedTexturedQuad;
 }
 
 /*virtual*/ void HyTexturedQuad2d::OnDataAcquired() /*override*/

@@ -122,9 +122,13 @@ bool HyTileMapBatch::WriteTileMapTexel(glm::ivec2 ptChunkCellCoord, uint16_t uiT
 	return true;
 }
 
-/*virtual*/ IHyNode2d *HyTileMapBatch::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyTileMapBatch::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyTileMapBatch(*this);
+	HyTileMapBatch *pClonedTileMapBatch = HY_NEW HyTileMapBatch(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedTileMapBatch->Load();
+
+	return pClonedTileMapBatch;
 }
 
 /*virtual*/ bool HyTileMapBatch::OnIsValidToRender() /*override*/

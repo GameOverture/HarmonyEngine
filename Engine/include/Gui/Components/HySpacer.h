@@ -42,8 +42,12 @@ public:
 	void SetDebugPrim(HyPrimitive2d &debugPrim, HyCamera2d *pCamera);
 
 protected:
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override { return nullptr; }
 	virtual glm::ivec2 OnCalcPreferredSize() override;
 	virtual glm::ivec2 OnResize(uint32 uiNewWidth, uint32 uiNewHeight) override;
+
+private:
+	using IHyNode2d::Clone;
 };
 
 #endif /* HySpacer_h__ */

@@ -261,9 +261,13 @@ void HySpine2d::SetAnimRate(float fPlayRate)
 #endif
 }
 
-/*virtual*/ IHyNode2d *HySpine2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HySpine2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HySpine2d(*this);
+	HySpine2d *pClonedSpine = HY_NEW HySpine2d(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedSpine->Load();
+
+	return pClonedSpine;
 }
 
 /*virtual*/ void HySpine2d::SetDirty(uint32 uiDirtyFlags) /*override*/

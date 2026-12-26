@@ -52,7 +52,7 @@ public:
 	void Jump();
 	
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void Update() override;
 };

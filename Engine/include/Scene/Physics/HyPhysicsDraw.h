@@ -42,6 +42,9 @@ public:
 	void DrawString(b2Vec2 p, const char *s, b2HexColor color);
 
 	void EndFrame();
+
+protected:
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override { return HyEntity2d::OnClone(uiCloneFlags); }
 };
 
 #endif /* HyPhysicsDraw_h__ */

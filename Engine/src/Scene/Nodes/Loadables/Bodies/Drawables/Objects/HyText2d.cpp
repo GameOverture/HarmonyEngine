@@ -66,9 +66,13 @@ HyText2d &HyText2d::operator=(const HyText2d &rhs)
 	shapeOut.SetAsBox(HyRect(fHalfWidth, fHalfHeight, ptCenter, 0.0f));
 }
 
-/*virtual*/ IHyNode2d *HyText2d::OnClone() /*override*/
+/*virtual*/ IHyNode2d *HyText2d::OnClone(uint32 uiCloneFlags) /*override*/
 {
-	return HY_NEW HyText2d(*this);
+	HyText2d *pClonedText = HY_NEW HyText2d(*this);
+	if((uiCloneFlags & HYCLONE_PreventLoading) == 0 && IsLoaded())
+		pClonedText->Load();
+	
+	return pClonedText;
 }
 
 #ifdef HY_USE_TEXT_DEBUG_BOXES

@@ -131,7 +131,7 @@ public:
 #endif
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void OnSetup() { }				// Optional override. This may call SetAssembleNeeded() as its dirty flag will already be set
 	virtual void OnAssemble() override;

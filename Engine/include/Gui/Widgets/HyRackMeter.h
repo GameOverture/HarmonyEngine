@@ -50,6 +50,13 @@ protected:
 		SpinText(HyEntity2d *pParent) :
 			HyEntity2d(pParent)
 		{ }
+		SpinText(const SpinText &copyRef) :
+			HyEntity2d(copyRef),
+			m_SpinText_Shown(copyRef.m_SpinText_Shown),
+			m_SpinText_Padded(copyRef.m_SpinText_Padded)
+		{
+
+		}
 		virtual ~SpinText()
 		{ }
 
@@ -64,6 +71,9 @@ protected:
 			m_SpinText_Padded.Init(textNodePath, this);
 			m_SpinText_Padded.SetAlignment(HYALIGN_Center);
 		}
+
+	protected:
+		virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override { return nullptr; }
 	};
 	SpinText 				m_SpinText;
 
@@ -100,7 +110,7 @@ public:
 	virtual void SetTextLayerColor(uint32 uiStateIndex, uint32 uiLayerIndex, HyColor topColor, HyColor botColor) override;
 
 protected:
-	virtual IHyNode2d *OnClone() override;
+	virtual IHyNode2d *OnClone(uint32 uiCloneFlags) override;
 
 	virtual void Update() override;
 	virtual void OnAssemble() override;

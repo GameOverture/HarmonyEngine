@@ -78,31 +78,28 @@ IHyNode2d &IHyNode2d::operator=(const IHyNode2d &rhs)
 	return *this;
 }
 
-IHyNode2d *IHyNode2d::Clone(HyCloneProcess eProcess)
+IHyNode2d *IHyNode2d::Clone(uint32 uiCloneFlags /*= HYCLONE_Default*/)
 {
-	IHyNode2d *pNewClone = OnClone();
+	IHyNode2d *pNewClone = OnClone(uiCloneFlags);
 
-	switch(eProcess)
+	if(m_pParent && (uiCloneFlags & HYCLONE_Parent) != 0)
 	{
-	case HYCLONE_Detached:
-		break;
-	case HYCLONE_InsertIntoParent:
-		if(m_pParent)
-			m_pParent->ChildInsert(*this, *pNewClone);
-		break;
-	case HYCLONE_InsertAfterInParent:
-		if(m_pParent)
-			m_pParent->ChildInsertAfter(*this, *pNewClone);
-		break;
-	case HYCLONE_AppendIntoParent:
-		if(m_pParent)
-			m_pParent->ChildAppend(*pNewClone);
-		break;
-	case HYCLONE_PrependIntoParent:
-		if(m_pParent)
-			m_pParent->ChildPrepend(*pNewClone);
-		break;
+		if((uiCloneFlags & HYCLONE_ParentAdfix) != 0)
+		{
+			if((uiCloneFlags & HYCLONE_ParentBefore) != 0)
+				m_pParent->ChildPrepend(*pNewClone);
+			else
+				m_pParent->ChildAppend(*pNewClone);
+		}
+		else
+		{
+			if((uiCloneFlags & HYCLONE_ParentBefore) != 0)
+				m_pParent->ChildInsert(*this, *pNewClone);
+			else
+				m_pParent->ChildInsertAfter(*this, *pNewClone);
+		}
 	}
+
 	return pNewClone;
 }
 
