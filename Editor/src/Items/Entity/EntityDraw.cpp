@@ -25,13 +25,7 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFile
 	m_EditModeWindowOutline(this),
 	m_CursorFill(QPixmap(":/icons22x22/paint-bucket-fill.png"), 1, 20),
 	m_CursorEyeDrop(QPixmap(":/icons22x22/color-picker.png"), 1, 21),
-	m_CursorEraser(QPixmap(":/icons22x22/draw-eraser.png"), 1, 20),
-	m_bSubTimelinePaused(false),
-	m_iSubTimelineStartFrame(0),
-	m_iSubTimelineRemainingFrames(0),
-	m_bSubTimelineDirty(false),
-	m_iSubElapsedTimelineFrames(0),
-	m_iSubRemainingTimelineFrames(0)
+	m_CursorEraser(QPixmap(":/icons22x22/draw-eraser.png"), 1, 20)
 {
 	m_EditModeWindowOutline.UseWindowCoordinates();
 	m_EditModeWindowOutline.SetTint(HyGlobal::GetEditorColor(EDITORCOLOR_EditMode));
@@ -43,6 +37,7 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFile
 /*virtual*/ EntityDraw::~EntityDraw()
 {
 	DeleteClones();
+	delete m_pRootEntity;
 }
 
 /*virtual*/ void EntityDraw::OnUndoStackIndexChanged(int iIndex) /*override*/
@@ -478,15 +473,25 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 		if(eItemType == ITEM_SubEntity)
 		{
 			// NOTE: Must use the source EntityTreeItemData pointers as keys into `keyFramesMapRef`
-			EntityModel *pSourceSubEntityModel = static_cast<EntityModel *>(static_cast<EntityDraw *>(pEntDrawItem->GetHyNode())->GetProjItemData()->GetModel());
-			EntityTreeItemData *pSourceSubEntTreeItemData = pSourceSubEntityModel->GetTreeModel().GetRootTreeItemData();
+			EntityModel *pSourceSubEntityModel = nullptr;
+			QUuid sourceEntUuid = pEntityTreeItemData->GetReferencedItemUuid();
+			TreeModelItemData *pFoundSourceEntity = pEntityTreeItemData->GetEntityModel().GetItem().GetProject().FindItemData(sourceEntUuid);
+			if(pFoundSourceEntity && pFoundSourceEntity->IsProjectItemData())
+				pSourceSubEntityModel = static_cast<EntityModel *>(static_cast<ProjectItemData *>(pFoundSourceEntity)->GetModel());
 
-			// NOTE: `subEntMapRef` uses the "fake" sub-entity EntityTreeItemData pointer as the key (which comes from the root, and takes precendence)
-			const auto &subEntMapRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(GetState()))->GetDopeSheetScene().GetKeyFramesMap()[pEntityTreeItemData];
-			keyFramesMapRef[pSourceSubEntTreeItemData] = subEntMapRef;
-			keyFramesMapRef[pSourceSubEntTreeItemData][-1] = pEntityModel->GetCtorKeyFramesMap()[pEntityTreeItemData];
+			if(pSourceSubEntityModel)
+			{
+				EntityTreeItemData *pSourceSubEntTreeItemData = pSourceSubEntityModel->GetTreeModel().GetRootTreeItemData();
 
-			static_cast<EntityDraw *>(pEntDrawItem->GetHyNode())->SetExtrapolatedDrawProperties(iDESTINATION_FRAME, keyFramesMapRef);
+				// NOTE: `subEntMapRef` uses the "fake" sub-entity EntityTreeItemData pointer as the key (which comes from the root, and takes precendence)
+				const auto &subEntMapRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(GetState()))->GetDopeSheetScene().GetKeyFramesMap()[pEntityTreeItemData];
+				keyFramesMapRef[pSourceSubEntTreeItemData] = subEntMapRef;
+				keyFramesMapRef[pSourceSubEntTreeItemData][-1] = pEntityModel->GetCtorKeyFramesMap()[pEntityTreeItemData];
+
+				pEntDrawItem->GetSubEntityDraw()->SetExtrapolatedDrawProperties(iDESTINATION_FRAME, keyFramesMapRef);
+			}
+			else
+				HyGuiLog("EntityDraw::SetExtrapolatedDrawProperties() - Sub-entity source not found", LOGTYPE_Error);
 		}
 		else
 		{
@@ -630,55 +635,6 @@ void EntityDraw::MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject
 	}
 }
 
-bool EntityDraw::IsSubTimelinePaused() const
-{
-	return m_bSubTimelinePaused;
-}
-
-int EntityDraw::GetSubTimelineFrame() const
-{
-	return m_iSubTimelineStartFrame;
-}
-
-bool EntityDraw::SubTimelineEvent(int iMainTimelineFrame, QJsonObject timelineObj)
-{
-	int iPrevState = GetState(); // If the state is changing, we need to extrapolate the children on the current state's timeline up to this point
-
-	// Extrapolate the children on the current state timeline, up until this event was invoked on `iMainTimelineFrame`
-	bool bStateUpdated = timelineObj.contains("State") && SetState(timelineObj["State"].toInt());
-	bool bPausedUpdated = timelineObj.contains("Paused");
-	bool bFrameUpdated = timelineObj.contains("Frame");
-	if(bStateUpdated || bPausedUpdated || bFrameUpdated)
-	{
-		int iNumFramesPassed = iMainTimelineFrame - m_iSubElapsedTimelineFrames;
-
-		if(m_bSubTimelinePaused == false) // Checking if we were paused prior, NOT if we just got paused
-		{
-			// TODO:
-			//ExtrapolateChildProperties(iNumFramesPassed, iPrevState);
-		}
-
-		iNumFramesPassed += 1; // This frame has been processed, so add 1 when offsetting frame counters below
-
-		m_iSubElapsedTimelineFrames += iNumFramesPassed;
-		m_iSubRemainingTimelineFrames -= iNumFramesPassed;
-		m_iSubTimelineRemainingFrames -= iNumFramesPassed;
-	}
-
-	// After extrapolating children up until this point, now update the timeline properties, which will be re-merged
-	// NOTE: If the state was set, it has already been done above when initializing `bStateUpdated`
-	if(bPausedUpdated)
-		m_bSubTimelinePaused = timelineObj["Paused"].toBool();
-
-	if(bFrameUpdated) // If both state and frame are updated, the specified frame will take precedence (runtime invokes setframe after setstate)
-		m_iSubTimelineStartFrame = timelineObj["Frame"].toInt();
-	else if(bStateUpdated)
-		m_iSubTimelineStartFrame = 0;
-
-	m_bSubTimelineDirty = bStateUpdated || bPausedUpdated || bFrameUpdated;
-	return m_bSubTimelineDirty;
-}
-
 EntityDrawItem *EntityDraw::FindDrawItem(EntityTreeItemData *pEntTreeItemData)
 {
 	for(IDrawExItem *pDrawItem : m_ItemList)
@@ -701,6 +657,20 @@ void EntityDraw::FlushRootEntity()
 {
 	EntityModel *pEntModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
 
+	// NOTE: To account for SubEntity reusing EntityDraw for its rendering, `m_pRootEntity` may be detached and reparented from `this`
+	//       Preserve whatever the current parent is and sibling order and re-attach the flushed root entity the same way
+	HyEntity2d *pParent = this;
+	IHyNode2d *pNextSibling = nullptr;
+	std::vector<IHyNode2d *> childList;
+	if(m_pRootEntity)
+	{
+		pParent = m_pRootEntity->ParentGet() == nullptr ? this : m_pRootEntity->ParentGet();
+		pNextSibling = m_pRootEntity->FindNextSibling();
+
+		for(int iChildIndex = 0; iChildIndex < m_pRootEntity->ChildCount(); ++iChildIndex)
+			childList.push_back(m_pRootEntity->ChildGet(iChildIndex));
+	}
+
 	delete m_pRootEntity;
 	m_pRootEntity = nullptr;
 
@@ -708,12 +678,22 @@ void EntityDraw::FlushRootEntity()
 	{
 	case ENTBASECLASS_HyEntity2d:
 	case ENTBASECLASS_Custom:
-		m_pRootEntity = new HyEntity2d(this);
+		m_pRootEntity = new HyEntity2d();
+
+		if(pNextSibling)
+			pParent->ChildInsert(*pNextSibling, *m_pRootEntity);
+		else
+			pParent->ChildAppend(*m_pRootEntity);
 		break;
 	
 	case ENTBASECLASS_HyActor2d:
-		m_pRootEntity = new HyActor2d(this);
+		m_pRootEntity = new HyActor2d();
 		static_cast<HyActor2d *>(m_pRootEntity)->DisableSimulation();
+
+		if(pNextSibling)
+			pParent->ChildInsert(*pNextSibling, *m_pRootEntity);
+		else
+			pParent->ChildAppend(*m_pRootEntity);
 		break;
 	
 	case ENTBASECLASS_HyGui: {
@@ -745,7 +725,13 @@ void EntityDraw::FlushRootEntity()
 					panelInit = DlgSetUiPanel::DeserializePanelInit(panelObj, nodeUuid);
 
 					if(nodeUuid.isNull())
-						m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit, this);
+					{
+						m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit);
+						if(pNextSibling)
+							pParent->ChildInsert(*pNextSibling, *m_pRootEntity);
+						else
+							pParent->ChildAppend(*m_pRootEntity);	
+					}
 					else
 					{
 						TreeModelItemData *pNodeItemData = pEntModel->GetItem().GetProject().FindItemData(nodeUuid);
@@ -759,9 +745,14 @@ void EntityDraw::FlushRootEntity()
 							if(itemDataDoc.ParseInsitu(src.data()).HasParseError())
 								HyGuiLog("ExtrapolateProperties() - failed to parse HyPanel node file data", LOGTYPE_Error);
 
-							m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit, this);
+							m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit);
 							HyType eNodeType = HyGlobal::ConvertItemType(pNodeItemData->GetType());
 							static_cast<HyGui *>(m_pRootEntity)->panel.GuiOverridePanelNodeData(panelInit.m_eNodeType, itemDataDoc.GetObject(), true, m_pRootEntity);
+
+							if(pNextSibling)
+								pParent->ChildInsert(*pNextSibling, *m_pRootEntity);
+							else
+								pParent->ChildAppend(*m_pRootEntity);
 						}
 					}
 				}
@@ -769,21 +760,33 @@ void EntityDraw::FlushRootEntity()
 		}
 		
 		if(m_pRootEntity == nullptr)
-			m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit, this);
+		{
+			m_pRootEntity = new HyGui(eRootGuiOrientation, panelInit);
+			if(pNextSibling)
+				pParent->ChildInsert(*pNextSibling, *m_pRootEntity);
+			else
+				pParent->ChildAppend(*m_pRootEntity);
+		}
 		break; }
 
 	default:
 		HyGuiLog("EntityDraw::FlushRootEntity - Unsupported base class type!", LOGTYPE_Error);
 		break;
 	}
-}
 
+	for(IHyNode2d *pChild : childList)
+		m_pRootEntity->ChildAppend(*pChild);
+}
 
 /*virtual*/ void EntityDraw::OnApplyJsonMeta(QJsonObject &itemMetaObj) /*override*/
 {
 	DeleteClones();
 	for(IDrawExItem *pItem : m_ItemList)
-		m_PreserveCloneList.push_back(pItem->GetHyNode()->Clone(HYCLONE_Default));
+	{
+		IHyNode2d *pClonedItem = pItem->GetHyNode()->Clone(HYCLONE_Default);
+		pClonedItem->SetVisible(false);
+		m_PreserveCloneList.push_back(pClonedItem);
+	}
 
 	for(auto pItem : m_ItemList)
 	{
@@ -995,6 +998,9 @@ void EntityDraw::FlushRootEntity()
 	QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
 	SetExtrapolatedDrawProperties(entityDopeSheetSceneRef.GetCurrentFrame(), frameMap);
 
+	// Recalculate child order after sub-entity children have been reattached without clearing explicit overrides.
+	m_pRootEntity->SetChildrenDisplayOrder(false);
+
 	// Based on mode and `m_SelectedItemList`, show/hide transform and shape edit ctrls
 	for(IDrawExItem *pItem : m_ItemList)
 		static_cast<EntityDrawItem *>(pItem)->HideTransformCtrl();
@@ -1043,10 +1049,7 @@ void EntityDraw::FlushRootEntity()
 	{
 		EntityDrawItem *pEntDrawItem = static_cast<EntityDrawItem *>(pDrawItem);
 
-		if(pEntDrawItem->GetEntityTreeItemData()->GetType() == ITEM_SubEntity)
-			newTransformList.push_back(static_cast<EntityDraw *>(pEntDrawItem->GetHyNode())->GetRootEntity()->GetSceneTransform(0.0f));
-		else
-			newTransformList.push_back(pEntDrawItem->GetHyNode()->GetSceneTransform(0.0f));
+		newTransformList.push_back(pEntDrawItem->GetHyNode()->GetSceneTransform(0.0f));
 
 		EntityTreeItemData *pTreeItemData = static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().FindTreeItemData(static_cast<EntityDrawItem *>(pDrawItem)->GetEntityTreeItemData()->GetThisUuid());
 		treeItemDataList.push_back(pTreeItemData);

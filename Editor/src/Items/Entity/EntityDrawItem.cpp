@@ -47,11 +47,29 @@ EntityTreeItemData *EntityDrawItem::GetEntityTreeItemData() const
 
 /*virtual*/ IHyBody2d *EntityDrawItem::GetHyNode() /*override*/
 {
+	if(m_pChild == nullptr)
+		return nullptr;
+
+	if(m_pEntityTreeItemData->GetType() == ITEM_SubEntity)
+		return static_cast<EntityDraw *>(m_pChild)->GetRootEntity();
+
 	return m_pChild;
+}
+
+EntityDraw *EntityDrawItem::GetSubEntityDraw()
+{
+	if(m_pEntityTreeItemData->GetType() != ITEM_SubEntity)
+		HyGuiLog("EntityDrawItem::GetSubEntityDraw() - not a sub-entity item", LOGTYPE_Error);
+
+	return static_cast<EntityDraw *>(m_pChild);
 }
 
 void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 {
+	IHyBody2d *pOldHyNode = GetHyNode();
+	HyEntity2d *pOldParent = pOldHyNode ? pOldHyNode->ParentGet() : nullptr;
+	IHyNode2d *pNextSibling = pOldHyNode && pOldParent == pParent ? pOldHyNode->FindNextSibling() : nullptr;
+
 	// Delete the old cached nodes (if they existed)
 	if(m_pChild != m_pEditView)
 		delete m_pEditView;
@@ -130,8 +148,8 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 		if(m_pEntityTreeItemData->GetType() == ITEM_SubEntity)
 		{
 			m_pChild = new EntityDraw(pReferencedProjItemData, nullptr);
-			pParent->ChildAppend(*m_pChild);
 			static_cast<EntityDraw *>(m_pChild)->ApplyJsonData();
+			pParent->ChildAppend(*static_cast<EntityDraw *>(m_pChild)->GetRootEntity());
 		}
 		else
 		{
@@ -253,7 +271,12 @@ void EntityDrawItem::FlushHyNode(HyEntity2d *pParent)
 		HyGuiLog("EntityDrawItem ctor - m_pEditView has no model for item type: " % HyGlobal::ItemName(m_pEntityTreeItemData->GetType(), false), LOGTYPE_Error);
 
 	if(m_pChild)
+	{
 		m_pChild->Load();
+		IHyBody2d *pHyNode = GetHyNode();
+		if(pNextSibling && pHyNode && pNextSibling->ParentGet() == pParent)
+			pParent->ChildInsert(*pNextSibling, *pHyNode);
+	}
 	else
 		HyGuiLog("EntityDrawItem ctor - m_pChild remained null for item type: " % HyGlobal::ItemName(m_pEntityTreeItemData->GetType(), false), LOGTYPE_Error);
 }
@@ -360,9 +383,9 @@ QJsonValue EntityDrawItem::ExtractPropertyData(QString sCategory, QString sPrope
 		if(sPropertyName == "State")
 			return QJsonValue(static_cast<qint64>(pThisHyNode->GetState()));
 		if(sPropertyName == "Pause")
-			return QJsonValue(static_cast<EntityDraw *>(pThisHyNode)->IsSubTimelinePaused());
+			return QJsonValue(GetEntityTreeItemData()->GetPreviewComponent().m_bSubTimelinePaused);
 		if(sPropertyName == "Frame")
-			return QJsonValue(static_cast<EntityDraw *>(pThisHyNode)->GetSubTimelineFrame());
+			return QJsonValue(GetEntityTreeItemData()->GetPreviewComponent().m_iSubTimelineFrame);
 	}
 	else if(sCategory == "Common")
 	{
@@ -1271,10 +1294,49 @@ void ExtrapolateProperties(Project &projectRef,
 		}
 
 		// Lastly, if this is a sub-entity, determine if the timeline is changing based on properties this frame
-		if(eItemType == ITEM_SubEntity &&
-			propsObj.contains("Timeline") &&
-			static_cast<EntityDraw *>(pThisHyNode)->SubTimelineEvent(iFrame, propsObj["Timeline"].toObject()))
-		{
+		if(eItemType == ITEM_SubEntity && propsObj.contains("Timeline"))
+		{		
+			QJsonObject timelineObj = propsObj["Timeline"].toObject();
+			bool bStateUpdated = timelineObj.contains("State") && previewComponentRef.m_iSubTimelineState != timelineObj["State"].toInt();
+			bool bPausedUpdated = timelineObj.contains("Paused");
+			bool bFrameUpdated = timelineObj.contains("Frame");
+			previewComponentRef.m_bSubTimelineDirty = bStateUpdated || bPausedUpdated || bFrameUpdated;
+
+			// If the state is changing, we need to extrapolate the children on the current state's timeline up to this point
+			if(bStateUpdated)
+			{
+				// Extrapolate the children on the current state timeline, up until this event was invoked on `iMainTimelineFrame`
+			}
+
+			//if(bStateUpdated || bPausedUpdated || bFrameUpdated)
+			//{
+			//	int iNumFramesPassed = iFrame - previewComponentRef.m_iSubElapsedTimelineFrames;
+
+			//	if(previewComponentRef.m_bSubTimelinePaused == false) // Checking if we were paused prior, NOT if we just got paused
+			//	{
+			//		// TODO:
+			//		//ExtrapolateChildProperties(iNumFramesPassed, iPrevState);
+			//	}
+
+			//	iNumFramesPassed += 1; // This frame has been processed, so add 1 when offsetting frame counters below
+
+			//	previewComponentRef.m_iSubElapsedTimelineFrames += iNumFramesPassed;
+			//	previewComponentRef.m_iSubRemainingTimelineFrames -= iNumFramesPassed;
+			//	previewComponentRef.m_iSubTimelineRemainingFrames -= iNumFramesPassed;
+			//}
+
+			//// After extrapolating children up until this point, now update the timeline properties, which will be re-merged
+			//// NOTE: If the state was set, it has already been done above when initializing `bStateUpdated`
+			//if(bPausedUpdated)
+			//	previewComponentRef.m_bSubTimelinePaused = timelineObj["Paused"].toBool();
+
+			//if(bFrameUpdated) // If both state and frame are updated, the specified frame will take precedence (runtime invokes setframe after setstate)
+			//	previewComponentRef.m_iSubTimelineFrame = timelineObj["Frame"].toInt();
+			//else if(bStateUpdated)
+			//	previewComponentRef.m_iSubTimelineFrame = 0;
+
+			
+
 			return; // This indicates we need to re-extrapolate, from this point on but with a newly merged sub-entity's timeline
 		}
 	} // For Loop - keyFrameMapRef.keys()

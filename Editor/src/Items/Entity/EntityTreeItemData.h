@@ -156,6 +156,15 @@ struct TweenInfo
 struct EntityPreviewComponent
 {
 	bool											m_bReallocateDrawItem = false;	// This is set when the draw item needs any of its default values set that doesn't have a corresponding key frame (like when deleting a keyframe)
+	
+	// SubEntity
+	int												m_iSubTimelineState = 0;
+	bool											m_bSubTimelinePaused = false;
+	int												m_iSubTimelineFrame = 0;
+	int												m_iSubTimelineRemainingFrames = 0;
+	bool											m_bSubTimelineDirty = false;			// If a timeline property has been modified, this indicates we need to re-extrapolate the properties with new inputs
+	int												m_iSubElapsedTimelineFrames = 0;
+	int												m_iSubRemainingTimelineFrames = 0;
 
 	// Sprite Special Case:
 	// To determine the sprite's animation frame that should be presented, whenever a property that might affect

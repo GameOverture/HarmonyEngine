@@ -33,6 +33,7 @@ public:
 	EntityDraw &GetEntityDraw();
 	EntityTreeItemData *GetEntityTreeItemData() const;
 	virtual IHyBody2d *GetHyNode() override;
+	EntityDraw *GetSubEntityDraw();
 	void FlushHyNode(HyEntity2d *pParent);
 
 	virtual bool IsSelectable() const override;

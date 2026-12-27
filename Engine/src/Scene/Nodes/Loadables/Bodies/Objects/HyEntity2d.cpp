@@ -432,6 +432,17 @@ std::vector<IHyNode2d *> HyEntity2d::FindChildren(std::function<bool(IHyNode2d *
 	return foundList;
 }
 
+IHyNode2d *HyEntity2d::FindNextChildSibling(const IHyNode2d *pChild) const
+{
+	for(uint32 i = 0; i < m_ChildList.size(); ++i)
+	{
+		if(m_ChildList[i] == pChild && i + 1 < m_ChildList.size())
+			return m_ChildList[i + 1];
+	}
+
+	return nullptr;
+}
+
 void HyEntity2d::FixtureAppend(IHyFixture2d &fixtureRef)
 {
 	if(this == fixtureRef.ParentGet())

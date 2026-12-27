@@ -47,6 +47,8 @@ public:
 	void ParentDetach();
 	HyEntity2d *ParentGet() const;
 
+	IHyNode2d *FindNextSibling() const;
+
 	void GetLocalTransform(glm::mat4 &mtxOut, float fExtrapolatePercent) const;
 	const glm::mat4 &GetSceneTransform(float fExtrapolatePercent);
 

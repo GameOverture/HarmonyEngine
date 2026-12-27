@@ -116,6 +116,14 @@ HyEntity2d *IHyNode2d::ParentGet() const
 	return m_pParent;
 }
 
+IHyNode2d *IHyNode2d::FindNextSibling() const
+{
+	if(m_pParent == nullptr)
+		return nullptr;
+
+	return m_pParent->FindNextChildSibling(this);
+}
+
 void IHyNode2d::GetLocalTransform(glm::mat4 &mtxOut, float fExtrapolatePercent) const
 {
 	mtxOut = glm::mat4(1.0f);

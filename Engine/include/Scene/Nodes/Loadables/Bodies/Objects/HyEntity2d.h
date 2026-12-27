@@ -105,6 +105,7 @@ public:
 	virtual IHyNode2d *ChildGet(uint32 uiIndex);
 	void ForEachChild(std::function<void(IHyNode2d *)> func);
 	std::vector<IHyNode2d *> FindChildren(std::function<bool(IHyNode2d *)> func);
+	IHyNode2d *FindNextChildSibling(const IHyNode2d *pChild) const;
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// FIXTURES
