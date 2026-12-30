@@ -556,6 +556,26 @@ EntityTreeItemData *EntityTreeModel::FindTreeItemData(QUuid uuid) const
 		if(pCurItem == nullptr)
 			continue;
 
+
+		if(pCurItem->GetType() == ITEM_SubEntity)
+		{
+			// Dig recursively
+			QStack<TreeModelItem *> itemStack;
+			itemStack.push(pThisEntity->GetChild(i));
+			
+			while(itemStack.empty() == false)
+			{
+				TreeModelItem *pCurTreeItem = itemStack.pop();
+				EntityTreeItemData *pCurTreeItemData = pCurTreeItem->data(0).value<EntityTreeItemData *>();
+				if(pCurTreeItemData == nullptr)
+					continue;
+				if(pCurTreeItemData->GetThisUuid() == uuid)
+					return pCurTreeItemData;
+				for(int j = 0; j < pCurTreeItem->GetNumChildren(); ++j)
+					itemStack.push(pCurTreeItem->GetChild(j));
+			}
+		}
+
 		if(pCurItem->GetEntType() == ENTTYPE_ArrayFolder || pCurItem->GetType() == ITEM_PrimNode)
 		{
 			TreeModelItem *pArrayFolder = pThisEntity->GetChild(i);
@@ -921,6 +941,9 @@ EntityTreeItemData *EntityTreeModel::Cmd_AllocChildTreeItem(ProjectItemData *pPr
 	EntityTreeItemData *pNewItem = new EntityTreeItemData(m_ModelRef, ENTDECLTYPE_Static, sCodeName, eItemType, ENTTYPE_Item, pProjItem->GetUuid(), QUuid::createUuid());
 	InsertTreeItem(m_ModelRef.GetItem().GetProject(), pNewItem, GetRootTreeItem(), iRow);
 
+	if(eItemType == ITEM_SubEntity)
+		AllocateSubEntityChildTreeItems(pNewItem, QJsonObject());
+
 	return pNewItem;
 }
 
@@ -1015,6 +1038,11 @@ EntityTreeItemData *EntityTreeModel::Cmd_AllocExistingTreeItem(QJsonObject descO
 			static_cast<VectorModel *>(pNewItem->GetEditModel())->InitPrimTreeItemData(pNewItem, 0);
 
 		InsertTreeItem(m_ModelRef.GetItem().GetProject(), pNewItem, pParentTreeItem, iRow);
+
+		if(eItemType == ITEM_SubEntity)
+		{
+			AllocateSubEntityChildTreeItems(pNewItem, descObj["subEntChildUuidMap"].toObject());
+		}
 	}
 
 	return pNewItem;
@@ -1437,6 +1465,96 @@ QString EntityTreeModel::GenerateCodeName(QString sDesiredName) const
 	} while(!bIsUnique);
 
 	return sDesiredName;
+}
+
+void EntityTreeModel::AllocateSubEntityChildTreeItems(EntityTreeItemData *pSubEntityTreeItemData, QJsonObject subEntChildUuidMapObj)
+{
+	QUuid sourceEntUuid = pSubEntityTreeItemData->GetReferencedItemUuid();
+	TreeModelItemData *pFoundItem = m_ModelRef.GetItem().GetProject().FindItemData(sourceEntUuid);
+	if(pFoundItem == nullptr || pFoundItem->IsProjectItemData() == false)
+	{
+		HyGuiLog("EntityTreeModel::AllocateSubEntityChildTreeItems - could not find source entity for sub-entity tree item", LOGTYPE_Error);
+		return;
+	}
+	ProjectItemData *pSourceSubEntityItemData = static_cast<ProjectItemData *>(pFoundItem);
+	EntityModel *pSourceSubEntModel = static_cast<EntityModel *>(pSourceSubEntityItemData->GetModel());
+	if(pSourceSubEntModel == nullptr)
+	{
+		HyGuiLog("EntityTreeModel::AllocateSubEntityChildTreeItems - Model was not loaded for sub-entity tree item", LOGTYPE_Error);
+		return;
+	}
+
+	QModelIndex subEntIndex = FindIndex<EntityTreeItemData *>(pSubEntityTreeItemData, 0);
+	QList<TreeModelItemData *> subEntTreeItemDataList = GetItemsRecursively(subEntIndex);
+	subEntTreeItemDataList.removeIf([&](TreeModelItemData *pItemData)
+		{
+			return (pItemData == pSubEntityTreeItemData);
+		});
+
+	// Now (re)allocate all the children recursively using `pSourceSubEntModel`
+	std::function<void(TreeModelItem *, TreeModelItem *)> fpAllocSubEntChildren =
+		[&](TreeModelItem *pSourceParentItem, TreeModelItem *pInsertParentItem)
+		{
+			for(int i = 0; i < pSourceParentItem->GetNumChildren(); ++i)
+			{
+				EntityTreeItemData *pSourceChildItemData = pSourceParentItem->GetChild(i)->data(0).value<EntityTreeItemData *>();
+				if(pSourceChildItemData == nullptr)
+					continue;
+
+				QJsonObject subEntChildObj;
+				pSourceChildItemData->InsertJsonInfo_Desc(subEntChildObj);
+				subEntChildObj["declarationType"] = ENTITYITEMDECLARATIONTYPE_STRINGS[ENTDECLTYPE_Referenced];
+				subEntChildObj["itemUUID"] = pSourceChildItemData->GetThisUuid().toString(QUuid::WithoutBraces);
+				for(QString sKey : subEntChildUuidMapObj.keys())
+				{
+					QJsonObject subEntChildDescObj = subEntChildUuidMapObj[sKey].toObject();
+					if(QUuid(subEntChildDescObj["itemUUID"].toString()) == pSourceChildItemData->GetThisUuid())
+					{
+						subEntChildObj["UUID"] = sKey;
+						break;
+					}
+				}
+				if(subEntChildObj.contains("UUID") == false)
+					subEntChildObj["UUID"] = QUuid::createUuid().toString(QUuid::WithoutBraces);
+
+				EntityTreeItemData *pChildItemData = FindTreeItemData(QUuid(subEntChildObj["UUID"].toString()));
+				if(pChildItemData == nullptr)
+				{
+					// Create a new EntityTreeItemData for this child and insert it into the sub-entity tree
+					pChildItemData = new EntityTreeItemData(m_ModelRef, subEntChildObj, pSourceChildItemData->GetEntType());
+					InsertTreeItem(m_ModelRef.GetItem().GetProject(), pChildItemData, pInsertParentItem, -1);
+				}
+				else
+				{
+					subEntTreeItemDataList.removeOne(pChildItemData); // Remove this child from the list of items to be deleted
+				}
+
+				for(QString sKey : subEntChildUuidMapObj.keys())
+				{
+					if(QUuid(sKey) == QUuid(subEntChildObj["UUID"].toString()))
+					{
+						QJsonObject ctorObj = subEntChildUuidMapObj[sKey].toObject()["ctor"].toObject();
+						m_ModelRef.GetCtorKeyFramesMap()[pChildItemData] = ctorObj;
+					}
+				}
+				
+				// Recursively allocate children of this child
+				fpAllocSubEntChildren(pSourceParentItem->GetChild(i), GetItem(FindIndex<EntityTreeItemData *>(pChildItemData, 0)));
+			}
+		};
+	fpAllocSubEntChildren(pSourceSubEntModel->GetTreeModel().GetRootTreeItem(), GetItem(subEntIndex));
+
+	// Remove any remaining items in subEntTreeItemDataList that were not reallocated
+	for(TreeModelItemData *pItemDataToRemove : subEntTreeItemDataList)
+	{
+		// TODO: Check for children and remove stale descendants in a safe postorder so Cmd_RemoveTreeItem is called on all of them
+		QList<EntityTreeItemData *> removeList;
+		
+		TreeModelItem *pTreeItem = GetItem(FindIndex<EntityTreeItemData *>(static_cast<EntityTreeItemData *>(pItemDataToRemove), 0));
+
+		EntityTreeItemData *pEntTreeItemData = static_cast<EntityTreeItemData *>(pItemDataToRemove);
+		m_ModelRef.Cmd_RemoveTreeItem(pEntTreeItemData);
+	}
 }
 
 bool EntityTreeModel::FindOrCreateArrayFolder(TreeModelItem *&pParentTreeItemOut, QString sCodeName, ItemType eItemType, int iRowToCreateAt)

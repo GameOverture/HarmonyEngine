@@ -296,6 +296,28 @@ void EntityTreeItemData::InsertJsonInfo_Desc(QJsonObject &childObjRef)
 		childObjRef.insert("ctor", m_EntityModelRef.GetCtorKeyFramesMap()[this]);
 	else
 		childObjRef.insert("ctor", QJsonObject());
+
+	if(m_eTYPE == ITEM_SubEntity)
+	{
+		QJsonObject subEntChildrenUuidMapObj;
+		QModelIndex subEntityIndex = GetEntityModel().GetTreeModel().FindIndex<EntityTreeItemData *>(this, 0);
+		QList<TreeModelItemData *> recursiveItemList = GetEntityModel().GetTreeModel().GetItemsRecursively(subEntityIndex);
+		for(int i = 0; i < recursiveItemList.size(); ++i)
+		{
+			if(this == recursiveItemList[i])
+				continue;
+
+			EntityTreeItemData *pChildItemData = static_cast<EntityTreeItemData *>(recursiveItemList[i]);
+
+			QJsonObject referencedItemObj;
+			referencedItemObj.insert("itemUUID", pChildItemData->GetReferencedItemUuid().toString(QUuid::WithoutBraces));
+			referencedItemObj.insert("ctor", GetEntityModel().GetCtorKeyFramesMap()[pChildItemData]);
+
+			subEntChildrenUuidMapObj.insert(pChildItemData->GetThisUuid().toString(QUuid::WithoutBraces), referencedItemObj);
+		}
+
+		childObjRef.insert("subEntChildUuidMap", subEntChildrenUuidMapObj);
+	}
 }
 
 // NOTE: The listed 5 functions below share logic that process all item properties. Any updates should reflect to all of them

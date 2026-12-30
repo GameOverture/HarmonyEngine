@@ -274,7 +274,8 @@ void EntityDopeSheetScene::SetCurrentFrame(int iFrameIndex)
 	if(pDraw)
 	{
 		QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
-		static_cast<EntityDraw *>(pDraw)->SetExtrapolatedDrawProperties(GetCurrentFrame(), frameMap);
+		EntityPreviewComponent &previewCompRef = static_cast<EntityModel &>(m_pEntStateData->GetModel()).GetTreeModel().GetRootTreeItemData()->GetPreviewComponent();
+		static_cast<EntityDraw *>(pDraw)->SetExtrapolatedDrawProperties(GetCurrentFrame(), frameMap, GetStateData()->GetIndex(), previewCompRef);
 	}
 }
 
@@ -871,6 +872,12 @@ QMap<int, QMap<EntityTreeItemData *, QJsonObject>> EntityDopeSheetScene::GetKeyF
 
 void EntityDopeSheetScene::SetKeyFrameProperties(EntityTreeItemData *pItemData, int iFrameIndex, QJsonObject propsObj)
 {
+	if(pItemData == nullptr)
+	{
+		HyGuiLog("EntityDopeSheetScene::SetKeyFrameProperties() - pItemData is nullptr", LOGTYPE_Error);
+		return;
+	}
+
 	QJsonObject curPropsObj;
 	if(iFrameIndex < 0)
 		curPropsObj = static_cast<EntityModel &>(m_pEntStateData->GetModel()).GetCtorKeyFramesMap()[pItemData];
@@ -918,6 +925,12 @@ void EntityDopeSheetScene::SetKeyFrameProperties(EntityTreeItemData *pItemData, 
 
 QJsonValue EntityDopeSheetScene::SetKeyFrameProperty(EntityTreeItemData *pItemData, int iFrameIndex, QString sCategoryName, QString sPropName, QJsonValue jsonValue, bool bRefreshGfxItems)
 {
+	if(pItemData == nullptr)
+	{
+		HyGuiLog("EntityDopeSheetScene::SetKeyFrameProperty() - pItemData is nullptr", LOGTYPE_Error);
+		return QJsonValue();
+	}
+
 	bool bIsKeyFrameOverwritten = true;
 	QJsonValue overwrittenValueOut;
 

@@ -30,8 +30,8 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFile
 	m_EditModeWindowOutline.UseWindowCoordinates();
 	m_EditModeWindowOutline.SetTint(HyGlobal::GetEditorColor(EDITORCOLOR_EditMode));
 	m_EditModeWindowOutline.SetVisible(false);
-
-	FlushRootEntity();
+	
+	FlushRootEntity(static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().GetRootTreeItemData()->GetPreviewComponent());
 }
 
 /*virtual*/ EntityDraw::~EntityDraw()
@@ -444,13 +444,13 @@ EntityDrawItem *EntityDraw::GetCurEditItem() const
 	return nullptr;
 }
 
-void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef)
+void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, int32 iEntityState, EntityPreviewComponent &entPreviewCompRef)
 {
 	EntityModel *pEntityModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
 	EntityTreeItemData *pRootTreeItemData = pEntityModel->GetTreeModel().GetRootTreeItemData();
-	MergeKeyFrames(keyFramesMapRef, pRootTreeItemData, pEntityModel);
+	MergeKeyFrames(keyFramesMapRef, pRootTreeItemData, pEntityModel, iEntityState);
 
-	FlushRootEntity();
+	FlushRootEntity(entPreviewCompRef);
 	ExtrapolateProperties(m_pProjItem->GetProject(),
 						  m_pRootEntity,
 						  pRootTreeItemData,
@@ -459,7 +459,7 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 						  -1,
 						  iDESTINATION_FRAME,
 						  keyFramesMapRef[pRootTreeItemData],
-						  pRootTreeItemData->GetPreviewComponent());
+						  entPreviewCompRef);
 
 	// Set the extrapolated properties for all the children items
 	for(IDrawExItem *pDrawItem : m_ItemList)
@@ -484,18 +484,43 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 				EntityTreeItemData *pSourceSubEntTreeItemData = pSourceSubEntityModel->GetTreeModel().GetRootTreeItemData();
 
 				// NOTE: `subEntMapRef` uses the "fake" sub-entity EntityTreeItemData pointer as the key (which comes from the root, and takes precendence)
-				const auto &subEntMapRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(GetState()))->GetDopeSheetScene().GetKeyFramesMap()[pEntityTreeItemData];
+				const auto &subEntMapRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(iEntityState))->GetDopeSheetScene().GetKeyFramesMap()[pEntityTreeItemData];
 				keyFramesMapRef[pSourceSubEntTreeItemData] = subEntMapRef;
 				keyFramesMapRef[pSourceSubEntTreeItemData][-1] = pEntityModel->GetCtorKeyFramesMap()[pEntityTreeItemData];
 
-				pEntDrawItem->GetSubEntityDraw()->SetExtrapolatedDrawProperties(iDESTINATION_FRAME, keyFramesMapRef);
+				// Also override child items of the sub-entity
+				QJsonObject subEntDescObj;
+				pEntityTreeItemData->InsertJsonInfo_Desc(subEntDescObj);
+				if(subEntDescObj.contains("subEntChildUuidMap"))
+				{
+					QJsonObject subEntChildUuidMapObj = subEntDescObj["subEntChildUuidMap"].toObject();
+					for(const QString &sChildUuid : subEntChildUuidMapObj.keys())
+					{
+						QUuid childUuid = QUuid(sChildUuid);
+						EntityTreeItemData *pSubEntChildTreeItemData = pEntityModel->GetTreeModel().FindTreeItemData(childUuid);
+
+						QJsonObject subEntChildDescObj = subEntChildUuidMapObj[sChildUuid].toObject();
+						EntityTreeItemData *pSourceSubEntChildTreeItemData = pSourceSubEntityModel->GetTreeModel().FindTreeItemData(QUuid(subEntChildDescObj["itemUUID"].toString()));
+						if(pSourceSubEntChildTreeItemData)
+						{
+							if(pSubEntChildTreeItemData)
+							{
+								const auto &subEntChildMapRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(iEntityState))->GetDopeSheetScene().GetKeyFramesMap()[pSubEntChildTreeItemData];
+								keyFramesMapRef[pSourceSubEntChildTreeItemData] = subEntChildMapRef;
+								keyFramesMapRef[pSourceSubEntChildTreeItemData][-1] = pEntityModel->GetCtorKeyFramesMap()[pSubEntChildTreeItemData];
+							}
+						}
+					}
+				}
+
+				pEntDrawItem->GetSubEntityDraw()->SetExtrapolatedDrawProperties(iDESTINATION_FRAME, keyFramesMapRef, pEntityTreeItemData->GetPreviewComponent().m_iSubTimelineState, pEntityTreeItemData->GetPreviewComponent());
 			}
 			else
 				HyGuiLog("EntityDraw::SetExtrapolatedDrawProperties() - Sub-entity source not found", LOGTYPE_Error);
 		}
 		else
 		{
-			MergeKeyFrames(keyFramesMapRef, pEntityTreeItemData, pEntityModel);
+			MergeKeyFrames(keyFramesMapRef, pEntityTreeItemData, pEntityModel, iEntityState);
 
 			// FlushHyNode (and clearing edit model) makes properties that aren't keyed on the timeline until later show the proper default values
 			pEntDrawItem->FlushHyNode(m_pRootEntity);
@@ -571,11 +596,11 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 	RefreshTransforms();
 }
 
-void EntityDraw::MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, EntityTreeItemData *pEntTreeItemData, EntityModel *pEntityModel)
+void EntityDraw::MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, EntityTreeItemData *pEntTreeItemData, EntityModel *pEntityModel, int32 iEntityState)
 {
 	if(keyFramesMapRef.contains(pEntTreeItemData) == false)
 		keyFramesMapRef[pEntTreeItemData] = QMap<int, QJsonObject>();
-	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(GetState()))->GetDopeSheetScene();
+	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(pEntityModel->GetStateData(iEntityState))->GetDopeSheetScene();
 
 	QMap<int, QJsonObject> &destFrameMapRef = keyFramesMapRef[pEntTreeItemData];
 	const QMap<int, QJsonObject> &srcFrameMapRef = entityDopeSheetSceneRef.GetKeyFramesMap()[pEntTreeItemData];
@@ -653,7 +678,7 @@ void EntityDraw::DeleteClones()
 	m_PreserveCloneList.clear();
 }
 
-void EntityDraw::FlushRootEntity()
+void EntityDraw::FlushRootEntity(EntityPreviewComponent &entPreviewCompRef)
 {
 	EntityModel *pEntModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
 
@@ -795,7 +820,8 @@ void EntityDraw::FlushRootEntity()
 			static_cast<IHyBody2d *>(pItem->GetHyNode())->ResetDisplayOrder();
 	}
 
-	FlushRootEntity(); // This is required here for when switching base classes, and m_pRootEntity is still pointing at the old entity
+	EntityPreviewComponent &entPreviewCompRef = static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().GetRootTreeItemData()->GetPreviewComponent();
+	FlushRootEntity(entPreviewCompRef); // This is required here for when switching base classes, and m_pRootEntity is still pointing at the old entity
 
 	QList<IDrawExItem *> staleItemList(m_ItemList);
 	m_ItemList.clear();
@@ -996,7 +1022,8 @@ void EntityDraw::FlushRootEntity()
 	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(m_pProjItem->GetModel()->GetStateData(GetState()))->GetDopeSheetScene();
 
 	QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
-	SetExtrapolatedDrawProperties(entityDopeSheetSceneRef.GetCurrentFrame(), frameMap);
+	EntityPreviewComponent &previewCompRef = static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().GetRootTreeItemData()->GetPreviewComponent();
+	SetExtrapolatedDrawProperties(entityDopeSheetSceneRef.GetCurrentFrame(), frameMap, GetState(), previewCompRef);
 
 	// Recalculate child order after sub-entity children have been reattached without clearing explicit overrides.
 	m_pRootEntity->SetChildrenDisplayOrder(false);

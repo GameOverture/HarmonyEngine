@@ -216,6 +216,11 @@ EntityTreeItemData *EntityModel::Cmd_CreateTileMap(int iRow)
 EntityTreeItemData *EntityModel::Cmd_AddExistingItem(QJsonObject descObj, EntityItemType eEntType, int iRow)
 {
 	EntityTreeItemData *pTreeItemData = m_TreeModel.Cmd_AllocExistingTreeItem(descObj, eEntType, iRow);
+	if(pTreeItemData == nullptr)
+	{
+		HyGuiLog("EntityModel::Cmd_AddExistingItem could not insert an existing item: " % descObj["codeName"].toString(), LOGTYPE_Error);
+		return nullptr;
+	}
 
 	QUuid uuidToRegister(descObj["itemUUID"].toString());
 	if(uuidToRegister.isNull() == false)
@@ -1033,17 +1038,70 @@ QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, Entit
 			if(pPrimNode->GetEntType() == ENTTYPE_ArrayItem)
 				iArrayIndex = pPrimNode->GetArrayIndex();
 		}
+		
+		if(pItemData->GetDeclarationType() == ENTDECLTYPE_Referenced)
+		{
+			// First find the sub-entity that contains pItemData
+			EntityTreeItemData *pSubEntity = pItemData;
+			do
+			{
+				EntityItemDeclarationType eDeclType = ENTDECLTYPE_Unknown;
+				QJsonObject itemDescObj;
+				pSubEntity->InsertJsonInfo_Desc(itemDescObj);
+				TreeModelItemData *pFoundItemData = GetItem().GetProject().FindItemData(QUuid(itemDescObj["itemUUID"].toString()));
+				int iArrayIndex = -1;
+				if(pFoundItemData)
+				{
+					eDeclType = static_cast<EntityTreeItemData *>(pFoundItemData)->GetDeclarationType();
+					iArrayIndex = static_cast<EntityTreeItemData *>(pFoundItemData)->GetArrayIndex();
+				}
 
-		if(iArrayIndex >= 0)
-			sCodeName = pItemData->GetCodeName() % "[" % QString::number(iArrayIndex) % "]";
+				QString sSyntaxCodeName = pSubEntity->GetCodeName();
+				if(sSyntaxCodeName.startsWith("m_"))
+					sSyntaxCodeName.remove(0, 2);
+
+				if(iArrayIndex >= 0)
+				{
+					if(eDeclType == ENTDECLTYPE_Static)
+						sCodeName.prepend("Get" + sSyntaxCodeName + "(" + QString::number(iArrayIndex) + ").");
+					else
+						sCodeName.prepend("Get" + sSyntaxCodeName + "(" + QString::number(iArrayIndex) + ")->");
+				}
+				else
+				{
+					if(eDeclType == ENTDECLTYPE_Static)
+						sCodeName.prepend("Get" + sSyntaxCodeName + "().");
+					else
+						sCodeName.prepend("Get" + sSyntaxCodeName + "()->");
+				}
+
+				QModelIndex index = GetTreeModel().FindIndex<EntityTreeItemData *>(pSubEntity, 0);
+				pSubEntity = GetTreeModel().data(index.parent(), Qt::UserRole).value<EntityTreeItemData *>();
+				if(pSubEntity == nullptr)
+					HyGuiLog("EntityModel::GenerateSrc_SetProperties() - Could not find parent of referenced item: " % pItemData->GetCodeName(), LOGTYPE_Error);
+			}
+			while(pSubEntity && pSubEntity->GetDeclarationType() == ENTDECLTYPE_Referenced);
+			if(pSubEntity == nullptr)
+				return sSrc;
+
+			if(pSubEntity->GetDeclarationType() == ENTDECLTYPE_Static)
+				sCodeName.prepend(pSubEntity->GetCodeName() + ".");
+			else
+				sCodeName.prepend(pSubEntity->GetCodeName() + "->");
+		}
 		else
-			sCodeName = pItemData->GetCodeName();
+		{
+			if(iArrayIndex >= 0)
+				sCodeName = pItemData->GetCodeName() % "[" % QString::number(iArrayIndex) % "]";
+			else
+				sCodeName = pItemData->GetCodeName();
+		}
 
 		if(pItemData->GetType() == ITEM_PointFixture)
 			sCodeName += " = ";
 		else
 		{
-			if(pItemData->GetDeclarationType() == ENTDECLTYPE_Static)
+			if(pItemData->GetDeclarationType() == ENTDECLTYPE_Static || pItemData->GetDeclarationType() == ENTDECLTYPE_Referenced)
 				sCodeName += ".";
 			else
 				sCodeName += "->";
@@ -1057,14 +1115,15 @@ QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, Entit
 		{
 			QJsonObject timelineObj = propObj["Timeline"].toObject();
 
+			// NOTE: Invoke in this order: Pause, SetState, SetFrame
 			if(timelineObj.contains("Pause"))
 				sSrc += sCodeName + "SetTimelinePause(" + (timelineObj["Pause"].toBool() ? "true" : "false") + ");" + sNewLine;
 
-			if(timelineObj.contains("Frame"))
-				sSrc += sCodeName + "SetTimelineFrame(" + QString::number(timelineObj["Frame"].toInt()) + ");" + sNewLine;
-
 			if(timelineObj.contains("State"))
 				sSrc += sCodeName + "SetState(" + QString::number(timelineObj["State"].toInt()) + ");" + sNewLine;
+
+			if(timelineObj.contains("Frame"))
+				sSrc += sCodeName + "SetTimelineFrame(" + QString::number(timelineObj["Frame"].toInt()) + ");" + sNewLine;
 		}
 		else if(sCategoryName == "Common")
 		{

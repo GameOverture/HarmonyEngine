@@ -53,14 +53,14 @@ public:
 	EntityDrawItem *GetCurEditItem() const;
 
 	// Pass an valid/empty QMap for `keyFramesMapRef` when invoking this function from the root entity. It will be used and populated with the proper (sub-entity overriding) keyframes internally.
-	void SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef);
-	void MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, EntityTreeItemData *pEntItemData, EntityModel *pEntityModel);
+	void SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, int32 iEntityState, EntityPreviewComponent &entPreviewCompRef);
+	void MergeKeyFrames(QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, EntityTreeItemData *pEntItemData, EntityModel *pEntityModel, int32 iEntityState);
 
 	EntityDrawItem *FindDrawItem(EntityTreeItemData *pEntTreeItemData);
 
 protected:
 	void DeleteClones();
-	void FlushRootEntity();
+	void FlushRootEntity(EntityPreviewComponent &entPreviewCompRef);
 
 	virtual void OnApplyJsonMeta(QJsonObject &itemMetaObj) override;
 	virtual void OnResizeRenderer() override;

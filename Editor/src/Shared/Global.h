@@ -479,10 +479,11 @@ enum EntityItemDeclarationType
 	ENTDECLTYPE_Static = 0,
 	ENTDECLTYPE_Dynamic,
 	ENTDECLTYPE_DynamicLeaked,
+	ENTDECLTYPE_Referenced,		// Used for sub-entity children
 
 	NUM_ENTDECLTYPES
 };
-const QString ENTITYITEMDECLARATIONTYPE_STRINGS[NUM_ENTDECLTYPES] = { "Static", "Dynamic", "DynamicLeaked" };
+const QString ENTITYITEMDECLARATIONTYPE_STRINGS[NUM_ENTDECLTYPES] = { "Static", "Dynamic", "DynamicLeaked", "Referenced" };
 
 enum EntityBaseClassType
 {

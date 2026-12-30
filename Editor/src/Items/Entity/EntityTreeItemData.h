@@ -197,6 +197,17 @@ struct EntityPreviewComponent
 	QUuid											m_CurrentWidgetPanelNodeUuid;		// Only used when this draw item is a UI widget and its panel is a project node type
 	QUuid											m_CurrentWidgetTextNodeUuid;		// Only used when this draw item is a UI widget
 	QUuid											m_CurrentWidgetBarPanelNodeUuid;	// Only used when this draw item is a UI BarMeter Widget, and its bar panel uses a project node
+
+	void ResetSubTimeline()
+	{
+		m_iSubTimelineState = 0;
+		m_bSubTimelinePaused = false;
+		m_iSubTimelineFrame = 0;
+		m_iSubTimelineRemainingFrames = 0;
+		m_bSubTimelineDirty = false;
+		m_iSubElapsedTimelineFrames = 0;
+		m_iSubRemainingTimelineFrames = 0;
+	}
 };
 
 enum EntityItemType

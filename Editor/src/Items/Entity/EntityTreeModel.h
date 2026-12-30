@@ -150,6 +150,7 @@ public:
 	QString GenerateCodeName(QString sDesiredName) const;
 
 protected:
+	void AllocateSubEntityChildTreeItems(EntityTreeItemData *pSubEntityTreeItemData, QJsonObject subEntChildUuidMapObj);
 	bool FindOrCreateArrayFolder(TreeModelItem *&pParentTreeItemOut, QString sCodeName, ItemType eItemType, int iRowToCreateAt); // 'pParentTreeItemOut' must point to either Root or BvFolder, it will be reassigned to the ArrayFolder that is either found (return true), or newly created (return false)
 };
 

@@ -1298,8 +1298,8 @@ void ExtrapolateProperties(Project &projectRef,
 		{		
 			QJsonObject timelineObj = propsObj["Timeline"].toObject();
 			bool bStateUpdated = timelineObj.contains("State") && previewComponentRef.m_iSubTimelineState != timelineObj["State"].toInt();
-			bool bPausedUpdated = timelineObj.contains("Paused");
-			bool bFrameUpdated = timelineObj.contains("Frame");
+			bool bPausedUpdated = timelineObj.contains("Pause") && previewComponentRef.m_bSubTimelinePaused != timelineObj["Pause"].toBool();
+			bool bFrameUpdated = timelineObj.contains("Frame") && previewComponentRef.m_iSubTimelineFrame != timelineObj["Frame"].toInt();
 			previewComponentRef.m_bSubTimelineDirty = bStateUpdated || bPausedUpdated || bFrameUpdated;
 
 			// If the state is changing, we need to extrapolate the children on the current state's timeline up to this point
@@ -1336,8 +1336,8 @@ void ExtrapolateProperties(Project &projectRef,
 			//	previewComponentRef.m_iSubTimelineFrame = 0;
 
 			
-
-			return; // This indicates we need to re-extrapolate, from this point on but with a newly merged sub-entity's timeline
+			if(previewComponentRef.m_bSubTimelineDirty)
+				return; // This indicates we need to re-extrapolate, from this point on but with a newly merged sub-entity's timeline
 		}
 	} // For Loop - keyFrameMapRef.keys()
 
