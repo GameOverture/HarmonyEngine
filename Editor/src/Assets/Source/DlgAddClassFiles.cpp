@@ -13,7 +13,7 @@
 
 #include <QPushButton>
 
-DlgAddClassFiles::DlgAddClassFiles(QStringList sEditorEntityList, QWidget *pParent /*= nullptr*/) :
+DlgAddClassFiles::DlgAddClassFiles(SourceManager &sourceManRef, QWidget *pParent /*= nullptr*/) :
 	QDialog(pParent, Qt::WindowSystemMenuHint | Qt::WindowTitleHint),
 	ui(new Ui::DlgAddClassFiles)
 {
@@ -26,8 +26,15 @@ DlgAddClassFiles::DlgAddClassFiles(QStringList sEditorEntityList, QWidget *pPare
 
 	ui->lblError->setStyleSheet("QLabel { background-color : red; color : black; }");
 
-	for(QString sEditorEntity : sEditorEntityList)
-		ui->editorEntitiesList->addItem(sEditorEntity);
+	QMap<QString, SourceManager::ImportClassInfo> entityMap = sourceManRef.GetEditorEntityMap();
+	for(QString sKey : entityMap.keys())
+	{
+		QListWidgetItem *pNewItem = new QListWidgetItem(sKey);
+		pNewItem->setData(DATA_BaseClass, entityMap[sKey].m_sBaseClass);
+		pNewItem->setData(DATA_IsEntity, entityMap[sKey].m_bIsEntity);
+		pNewItem->setData(DATA_IsEntityAnimStates, entityMap[sKey].m_bIsEntityAnimStates);
+		ui->editorEntitiesList->addItem(pNewItem);
+	}
 
 	ErrorCheck();
 }
@@ -62,7 +69,22 @@ QString DlgAddClassFiles::GetBaseClassName() const
 
 bool DlgAddClassFiles::IsEntityBaseClass() const
 {
-	return ui->chkHyEntityBaseClass->isChecked();
+	if(ui->radBaseSpecify->isChecked())
+		return ui->chkHyEntityBaseClass->isChecked();
+
+	return true;
+}
+
+bool DlgAddClassFiles::IsEntityAnimStates() const
+{
+	if(ui->radBaseSpecify->isChecked())
+		return false;
+
+	auto selectedItems = ui->editorEntitiesList->selectedItems();
+	if(selectedItems.size() > 0)
+		return selectedItems[0]->data(DATA_IsEntityAnimStates).toBool();
+
+	return false;
 }
 
 void DlgAddClassFiles::on_txtClassName_textChanged(const QString &arg1)

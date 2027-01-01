@@ -78,14 +78,18 @@ QList<TreeModelItemData *> ITreeModel::GetItemsRecursively(const QModelIndex &in
 	QList<TreeModelItemData *> returnList;
 
 	QStack<TreeModelItem *> treeItemStack;
-	treeItemStack.push(static_cast<TreeModelItem *>(indexRef.internalPointer()));
-	while(!treeItemStack.isEmpty())
+	TreeModelItem *pStartingItem = static_cast<TreeModelItem *>(indexRef.internalPointer());
+	if(pStartingItem)
 	{
-		TreeModelItem *pItem = treeItemStack.pop();
-		returnList.push_back(pItem->data(0).value<TreeModelItemData *>());
+		treeItemStack.push(pStartingItem);
+		while(!treeItemStack.isEmpty())
+		{
+			TreeModelItem *pItem = treeItemStack.pop();
+			returnList.push_back(pItem->data(0).value<TreeModelItemData *>());
 
-		for(int i = 0; i < pItem->GetNumChildren(); ++i)
-			treeItemStack.push(pItem->GetChild(i));
+			for(int i = 0; i < pItem->GetNumChildren(); ++i)
+				treeItemStack.push(pItem->GetChild(i));
+		}
 	}
 
 	return returnList;

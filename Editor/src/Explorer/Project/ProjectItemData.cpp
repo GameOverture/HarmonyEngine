@@ -396,8 +396,8 @@ void ProjectItemData::on_undoStack_indexChanged(int iIndex)
 	if(m_pDraw == nullptr || m_pWidget == nullptr)
 		return;
 	
-	m_pDraw->OnUndoStackIndexChanged(iIndex);
 	m_pDraw->ApplyJsonData();
+	m_pDraw->OnUndoStackIndexChanged(iIndex);
 
 	m_pWidget->UpdateActions();
 }

@@ -22,9 +22,25 @@ class SourceManager : public IManagerModel
 
 	friend class SourceImportThread;
 	friend class Project;
+	friend class DlgAddClassFiles;
 
 	TreeModelItemData *							m_pEntityFolderItem;
-	QStringList									m_ImportBaseClassList;
+
+	struct ImportClassInfo
+	{
+		QString									m_sBaseClass;
+		bool									m_bIsEntity;
+		bool									m_bIsEntityAnimStates;
+
+		ImportClassInfo() : m_bIsEntity(false), m_bIsEntityAnimStates(false)
+		{}
+		ImportClassInfo(QString sBaseClass, bool bIsEntity, bool bIsEntityAnimStates) :
+			m_sBaseClass(sBaseClass),
+			m_bIsEntity(bIsEntity),
+			m_bIsEntityAnimStates(bIsEntityAnimStates)
+		{}
+	};
+	QList<ImportClassInfo>						m_ImportClassList; // Passed to SourceImportThread to allocate the SourceFile asset data
 
 public:
 	SourceManager(Project &projRef);
@@ -32,7 +48,7 @@ public:
 
 	bool GenerateEntitySrcFiles(EntityModel &entityModelRef);
 	void DeleteEntitySrcFiles(EntityModel &entityModelRef);
-	QStringList GetEditorEntityList() const;
+	QMap<QString, ImportClassInfo> GetEditorEntityMap() const;
 	
 	virtual QString OnBankInfo(uint uiBankIndex) override;
 	virtual bool OnBankSettingsDlg(uint uiBankIndex) override;
@@ -42,7 +58,7 @@ public:
 
 protected:
 	quint32 ComputeFileChecksum(QString sFilterPath, QString sFileName) const;
-	QString GenerateSrcFile(TemplateFileType eTemplate, QModelIndex destIndex, QString sClassName, QString sFileName, QString sBaseClass, bool bEntityBaseClass, EntityModel *pEntityModel);
+	QString GenerateSrcFile(TemplateFileType eTemplate, QModelIndex destIndex, QString sClassName, QString sFileName, QString sBaseClass, EntityModel *pEntityModel);
 	void GatherSourceFiles(QStringList &srcFilePathListOut, QList<quint32> &checksumListOut) const;
 	QString CleanEmscriptenCcall(QString sUserValue) const;
 

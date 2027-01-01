@@ -100,6 +100,14 @@ void EntityModel::CacheCustomBaseClassName(QString sCustomBaseClass)
 	m_sCustomBaseClass = sCustomBaseClass;
 }
 
+QString EntityModel::GetBaseClassCodeName() const
+{
+	if(m_eBaseClass == ENTBASECLASS_Custom)
+		return m_sCustomBaseClass;
+	else
+		return ENTITYBASECLASSTYPE_STRINGS[m_eBaseClass];
+}
+
 EntityTreeItemData *EntityModel::GetFusedItem() const
 {
 	return m_TreeModel.GetAllFusedItemData()[m_eBaseClass];
@@ -708,11 +716,11 @@ QString EntityModel::GenerateSrc_MemberInitializerList() const
 	switch(m_eBaseClass)
 	{
 	case ENTBASECLASS_HyEntity2d:
-		sSrc += " :\n\tHyEntity2d(pParent)";
+		sSrc += " :\n\t" + ENTITYBASECLASSTYPE_STRINGS[ENTBASECLASS_HyEntity2d] + "(pParent)";
 		break;
 
 	case ENTBASECLASS_HyActor2d:
-		sSrc += " :\n\tHyActor2d(pParent)";
+		sSrc += " :\n\t" + ENTITYBASECLASSTYPE_STRINGS[ENTBASECLASS_HyActor2d] + "(pParent)";
 		break;
 
 	case ENTBASECLASS_HyGui: {
@@ -729,9 +737,9 @@ QString EntityModel::GenerateSrc_MemberInitializerList() const
 		// Check ctor for root layout's "Panel/Setup" to be applied in member initalizer list
 		QJsonObject panelInitObj = static_cast<const EntityStateData *>(GetStateData(0))->GetDopeSheetScene().GetKeyFrameProperty(m_TreeModel.GetRootTreeItemData(), -1, "Panel", "Setup").toObject();
 		if(eOrient == HYORIENT_Horizontal)
-			sSrc += " :\n\tHyGui(HYORIENT_Horizontal, " + DeserializePanelInitAsRuntimeCode(panelInitObj) + ")";
+			sSrc += " :\n\t" + ENTITYBASECLASSTYPE_STRINGS[ENTBASECLASS_HyGui] + "(HYORIENT_Horizontal, " + DeserializePanelInitAsRuntimeCode(panelInitObj) + ")";
 		else
-			sSrc += " :\n\tHyGui(HYORIENT_Vertical, " + DeserializePanelInitAsRuntimeCode(panelInitObj) + ")";
+			sSrc += " :\n\t" + ENTITYBASECLASSTYPE_STRINGS[ENTBASECLASS_HyGui] + "(HYORIENT_Vertical, " + DeserializePanelInitAsRuntimeCode(panelInitObj) + ")";
 		break; }
 
 	case ENTBASECLASS_Custom:
@@ -781,7 +789,6 @@ QString EntityModel::GenerateSrc_MemberInitializerList() const
 		case ITEM_PrimNode:
 		case ITEM_ShapeFixture:
 		case ITEM_ChainFixture:
-		case ITEM_SubEntity:
 		case ITEM_UiLabel:
 		case ITEM_UiRichLabel:
 		case ITEM_UiButton:
@@ -793,6 +800,28 @@ QString EntityModel::GenerateSrc_MemberInitializerList() const
 		case ITEM_UiComboBox:
 		case ITEM_UiSlider:
 			sInitialization = "(this)";
+			break;
+
+		case ITEM_SubEntity:
+			if(pReferencedItemData && pReferencedItemData->IsProjectItemData() && static_cast<EntityModel *>(static_cast<ProjectItemData *>(pReferencedItemData)->GetModel())->IsAnimStatesEnabled())
+			{
+				// Look for the starting state by checking the ctor properties - NOTE: it's being applied in the member initializer list
+				int iStartingState = 0;
+				if(m_CtorKeyFramesMap.contains(pItem))
+				{
+					QJsonObject ctorObj = m_CtorKeyFramesMap[pItem];
+					if(ctorObj.contains("Timeline"))
+					{
+						QJsonObject timelineObj = ctorObj["Timeline"].toObject();
+						if(timelineObj.contains("State"))
+							iStartingState = timelineObj["State"].toInt();
+					}
+				}
+
+				sInitialization = "(" + QString::number(iStartingState) + ", this)";
+			}
+			else
+				sInitialization = "(this)";
 			break;
 
 		case ITEM_Audio:
@@ -881,7 +910,7 @@ QString EntityModel::GenerateSrc_Ctor() const
 	// CALL IN THIS ORDER:
 	// 1: Standard Properties
 	for(auto iter = m_CtorKeyFramesMap.begin(); iter != m_CtorKeyFramesMap.end(); ++iter)
-		sSrc += GenerateSrc_SetProperties(bVertListDeclared, iter.key(), iter.value(), "\n\t");
+		sSrc += GenerateSrc_SetProperties(true, bVertListDeclared, iter.key(), iter.value(), "\n\t");
 
 	if(m_bEnableAnimStates)
 	{
@@ -912,10 +941,10 @@ QString EntityModel::GenerateSrc_Ctor() const
 			}
 
 			if(bStateExplicitlySet == false)
-				sSrc += "SetState(0);";
+				sSrc += "SetState(iDefaultStateIndex);";
 		}
 		else
-			sSrc += "SetState(0);";
+			sSrc += "SetState(iDefaultStateIndex);";
 
 		sSrc += sTimeLineFrameSrc;
 	}
@@ -969,7 +998,7 @@ QString EntityModel::GenerateSrc_SetStateImpl() const
 			if(propertiesMapByFrame.contains(iFrameIndex))
 			{
 				for(QMap<EntityTreeItemData *, QJsonObject>::const_iterator iter = propertiesMapByFrame[iFrameIndex].begin(); iter != propertiesMapByFrame[iFrameIndex].end(); ++iter)
-					sSrc += GenerateSrc_SetProperties(bVertListDeclared, iter.key(), iter.value(), "\n\t\t\t\t");
+					sSrc += GenerateSrc_SetProperties(false, bVertListDeclared, iter.key(), iter.value(), "\n\t\t\t\t");
 			}
 
 			// 2: Callbacks
@@ -1022,7 +1051,7 @@ QString EntityModel::GenerateSrc_SetStateImpl() const
 //             - EntityModel::GenerateSrc_SetProperties
 //             - EntityDrawItem::ExtractPropertyData
 //             - ExtrapolateProperties
-QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, EntityTreeItemData *pItemData, QJsonObject propObj, QString sNewLine) const
+QString EntityModel::GenerateSrc_SetProperties(bool bIsCtor, bool &bVertListDeclaredRef, EntityTreeItemData *pItemData, QJsonObject propObj, QString sNewLine) const
 {
 	QString sSrc;
 
@@ -1108,24 +1137,23 @@ QString EntityModel::GenerateSrc_SetProperties(bool &bVertListDeclaredRef, Entit
 		}
 	}
 
+
+	// Handle "Timeline" properties first before other properties. NOTE: Any root entity "Timeline" properties are handled last
+	if(propObj.contains("Timeline") && pItemData->GetEntType() != ENTTYPE_Root)
+	{
+		QJsonObject timelineObj = propObj["Timeline"].toObject();
+		// NOTE: Invoke in this order: Pause, SetState, SetFrame
+		if(timelineObj.contains("Pause"))
+			sSrc += sCodeName + "SetTimelinePause(" + (timelineObj["Pause"].toBool() ? "true" : "false") + ");" + sNewLine;
+		if(bIsCtor == false && timelineObj.contains("State"))
+			sSrc += sCodeName + "SetState(" + QString::number(timelineObj["State"].toInt()) + ");" + sNewLine;
+		if(timelineObj.contains("Frame"))
+			sSrc += sCodeName + "SetTimelineFrame(" + QString::number(timelineObj["Frame"].toInt()) + ");" + sNewLine;
+	}
+
 	for(QString sCategoryName : propObj.keys())
 	{
-		// NOTE: Only do sub-entity "Timeline" properties. The root "Timeline" is handled last
-		if(sCategoryName == "Timeline" && pItemData->GetEntType() != ENTTYPE_Root)
-		{
-			QJsonObject timelineObj = propObj["Timeline"].toObject();
-
-			// NOTE: Invoke in this order: Pause, SetState, SetFrame
-			if(timelineObj.contains("Pause"))
-				sSrc += sCodeName + "SetTimelinePause(" + (timelineObj["Pause"].toBool() ? "true" : "false") + ");" + sNewLine;
-
-			if(timelineObj.contains("State"))
-				sSrc += sCodeName + "SetState(" + QString::number(timelineObj["State"].toInt()) + ");" + sNewLine;
-
-			if(timelineObj.contains("Frame"))
-				sSrc += sCodeName + "SetTimelineFrame(" + QString::number(timelineObj["Frame"].toInt()) + ");" + sNewLine;
-		}
-		else if(sCategoryName == "Common")
+		if(sCategoryName == "Common")
 		{
 			QJsonObject commonObj = propObj["Common"].toObject();
 

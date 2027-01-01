@@ -647,7 +647,7 @@ bool Project::PasteAssets(QJsonArray &assetArrayRef, AssetManagerType eAssetType
 	QVector<QUuid>					correspondingUuidList;
 
 	if(eAssetType == ASSETMAN_Source)
-		static_cast<SourceManager *>(pManager)->m_ImportBaseClassList.clear();
+		static_cast<SourceManager *>(pManager)->m_ImportClassList.clear();
 
 	for(int i = 0; i < assetArrayRef.size(); ++i)
 	{
@@ -666,7 +666,7 @@ bool Project::PasteAssets(QJsonArray &assetArrayRef, AssetManagerType eAssetType
 			correspondingUuidList.push_back(QUuid(assetObj["assetUUID"].toString())); // The UUID has already been re-created for this imported asset if moving to another project (so it doesn't conflict with its old project)
 
 			if(eAssetType == ASSETMAN_Source)
-				static_cast<SourceManager *>(pManager)->m_ImportBaseClassList.push_back(assetObj["baseClass"].toString());
+				static_cast<SourceManager *>(pManager)->m_ImportClassList.push_back(SourceManager::ImportClassInfo(assetObj["baseClass"].toString(), assetObj["isEntity"].toBool(), assetObj["isEntityAnimStates"].toBool()));
 		}
 	}
 

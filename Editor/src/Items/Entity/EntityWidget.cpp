@@ -159,9 +159,13 @@ EntityWidget::~EntityWidget()
 
 /*virtual*/ void EntityWidget::OnUpdateActions() /*override*/
 {
+	// NOTE: This will re-extrapolate everything because SetAnimStatesEnabled will call ->
+	//													 OnToggleSetConstructor which will call ->
+	//													 EntityDopeSheetScene::SetCurrentFrame
+	//
+	// EntityDopeSheetScene::SetCurrentFrame is the primary way to re-extrapolate
 	bool bIsAnimStatesEnabled = static_cast<EntityModel *>(m_ItemRef.GetModel())->IsAnimStatesEnabled();
-	if(bIsAnimStatesEnabled != MainWindow::GetAuxWidget(AUXTAB_DopeSheet)->isVisible())
-		SetAnimStatesEnabled(bIsAnimStatesEnabled);
+	SetAnimStatesEnabled(bIsAnimStatesEnabled);
 
 	ui->cmbBaseClass->setCurrentIndex(static_cast<EntityModel *>(m_ItemRef.GetModel())->GetBaseClassType());
 

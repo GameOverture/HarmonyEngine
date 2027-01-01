@@ -437,7 +437,9 @@ enum TemplateFileType
 	TEMPLATE_Pch,
 	TEMPLATE_MainClassCpp,
 	TEMPLATE_MainClassH,
-	TEMPLATE_ClassCpp,
+	TEMPLATE_BasicClassCpp,
+	TEMPLATE_StdEntClassCpp,
+	TEMPLATE_AnimEntClassCpp,
 	TEMPLATE_ClassH,
 
 	TEMPLATE_StdEntityCpp,

@@ -1,5 +1,5 @@
 /********************************************************************************
-** Auto generated class by Harmony Engine - Editor Tool
+** Auto generated class by Harmony Engine - HyEditor
 **
 ** WARNING! All changes made in this file will be lost when resaving the entity!
 ********************************************************************************/

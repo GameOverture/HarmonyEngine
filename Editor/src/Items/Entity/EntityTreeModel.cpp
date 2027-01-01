@@ -1545,13 +1545,12 @@ void EntityTreeModel::AllocateSubEntityChildTreeItems(EntityTreeItemData *pSubEn
 	fpAllocSubEntChildren(pSourceSubEntModel->GetTreeModel().GetRootTreeItem(), GetItem(subEntIndex));
 
 	// Remove any remaining items in subEntTreeItemDataList that were not reallocated
-	for(TreeModelItemData *pItemDataToRemove : subEntTreeItemDataList)
+	// Check for children and remove stale descendants in a safe postorder (descendants first, so loop backwards) so Cmd_RemoveTreeItem is called on all of them
+	for(int i = subEntTreeItemDataList.size() - 1; i >= 0; --i)
 	{
-		// TODO: Check for children and remove stale descendants in a safe postorder so Cmd_RemoveTreeItem is called on all of them
-		QList<EntityTreeItemData *> removeList;
-		
-		TreeModelItem *pTreeItem = GetItem(FindIndex<EntityTreeItemData *>(static_cast<EntityTreeItemData *>(pItemDataToRemove), 0));
-
+		TreeModelItemData *pItemDataToRemove = subEntTreeItemDataList[i];
+		if(pItemDataToRemove == nullptr)
+			continue;
 		EntityTreeItemData *pEntTreeItemData = static_cast<EntityTreeItemData *>(pItemDataToRemove);
 		m_ModelRef.Cmd_RemoveTreeItem(pEntTreeItemData);
 	}

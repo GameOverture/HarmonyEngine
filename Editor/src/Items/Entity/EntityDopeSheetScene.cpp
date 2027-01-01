@@ -273,9 +273,11 @@ void EntityDopeSheetScene::SetCurrentFrame(int iFrameIndex)
 	IDraw *pDraw = m_pEntStateData->GetModel().GetItem().GetDraw();
 	if(pDraw)
 	{
+		static_cast<EntityDraw *>(pDraw)->ResetSubTimelines();
+
 		QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
 		EntityPreviewComponent &previewCompRef = static_cast<EntityModel &>(m_pEntStateData->GetModel()).GetTreeModel().GetRootTreeItemData()->GetPreviewComponent();
-		static_cast<EntityDraw *>(pDraw)->SetExtrapolatedDrawProperties(GetCurrentFrame(), frameMap, GetStateData()->GetIndex(), previewCompRef);
+		static_cast<EntityDraw *>(pDraw)->SetExtrapolatedDrawProperties(-1, GetCurrentFrame(), frameMap, GetStateData()->GetIndex(), previewCompRef);
 	}
 }
 

@@ -12,6 +12,7 @@
 
 #include "Global.h"
 #include "Project.h"
+#include "SourceManager.h"
 
 #include <QDialog>
 
@@ -25,8 +26,15 @@ class DlgAddClassFiles : public QDialog
 
 	Ui::DlgAddClassFiles *		ui;
 
+	enum DataRole
+	{
+		DATA_BaseClass = 0,
+		DATA_IsEntity,
+		DATA_IsEntityAnimStates
+	};
+
 public:
-	DlgAddClassFiles(QStringList sEditorEntityList, QWidget *pParent = nullptr);
+	DlgAddClassFiles(SourceManager &sourceManRef, QWidget *pParent = nullptr);
 	virtual ~DlgAddClassFiles();
 
 	QString GetCodeClassName() const;
@@ -34,6 +42,7 @@ public:
 	QString GetCppFileName() const;
 	QString GetBaseClassName() const;
 	bool IsEntityBaseClass() const;
+	bool IsEntityAnimStates() const;
 
 protected Q_SLOTS:
 	void on_txtClassName_textChanged(const QString &arg1);

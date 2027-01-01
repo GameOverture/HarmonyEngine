@@ -158,6 +158,7 @@ struct EntityPreviewComponent
 	bool											m_bReallocateDrawItem = false;	// This is set when the draw item needs any of its default values set that doesn't have a corresponding key frame (like when deleting a keyframe)
 	
 	// SubEntity
+	bool											m_bIsSubTimeLine = false;
 	int												m_iSubTimelineState = 0;
 	bool											m_bSubTimelinePaused = false;
 	int												m_iSubTimelineFrame = 0;

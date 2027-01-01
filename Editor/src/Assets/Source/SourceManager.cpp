@@ -40,7 +40,7 @@ SourceManager::SourceManager(Project &projRef) :
 
 bool SourceManager::GenerateEntitySrcFiles(EntityModel &entityModelRef)
 {
-	m_ImportBaseClassList.clear();
+	m_ImportClassList.clear();
 
 	QString sClassName = entityModelRef.GetItem().GetName(false);
 	QString sBaseClass = HyGlobal::GetEntityBaseClassName(entityModelRef.GetBaseClassType());
@@ -51,25 +51,71 @@ bool SourceManager::GenerateEntitySrcFiles(EntityModel &entityModelRef)
 	QModelIndex entityFolderIndex = FindIndex<TreeModelItemData *>(m_pEntityFolderItem, 0);
 	QStringList sImportList;
 
-
 	TemplateFileType eTemplateTypeH = entityModelRef.IsAnimStatesEnabled() ? TEMPLATE_AnimEntityH : TEMPLATE_StdEntityH;
-	QString sHeaderFile = GenerateSrcFile(eTemplateTypeH, entityFolderIndex, sClassName, "hy_" % sClassName, sBaseClass, true, &entityModelRef);
+	QString sHeaderFile = GenerateSrcFile(eTemplateTypeH, entityFolderIndex, sClassName, "hy_" % sClassName, sBaseClass, &entityModelRef);
 	if(false == DoesAssetExist(ComputeFileChecksum(AssembleFilter(m_pEntityFolderItem, true), QFileInfo(sHeaderFile).fileName())))
 	{
 		sImportList << sHeaderFile;
-		m_ImportBaseClassList << "HyEntity2d";
+		m_ImportClassList << ImportClassInfo("HyEntity2d", true, entityModelRef.IsAnimStatesEnabled());
+	}
+	else
+	{
+		// Find corresponding headerFile asset that goes with this `entityModelRef`, and update with current info
+		QList<IAssetItemData *> &assetListRef = m_BanksModel.GetBank(0)->m_AssetList;
+		bool bFound = false;
+		for(IAssetItemData *pAsset : assetListRef)
+		{
+			if(pAsset->GetType() != ITEM_Header)
+				continue;
+			SourceFile *pSrcFileAsset = static_cast<SourceFile *>(pAsset);
+			if(pSrcFileAsset->GetName() == QString("hy_" % sClassName % pSrcFileAsset->GetMetaFileExt()))
+			{
+				pSrcFileAsset->SetIsEntity(true);
+				pSrcFileAsset->SetIsEntityAnimStates(entityModelRef.IsAnimStatesEnabled());
+				pSrcFileAsset->SetBaseClass(entityModelRef.GetBaseClassCodeName());
+				bFound = true;
+				break;
+			}
+		}
+		if(bFound == false)
+			HyGuiLog("SourceManager::GenerateEntitySrcFiles() - could not find header file asset for entity: " % sClassName, LOGTYPE_Error);
 	}
 
 	TemplateFileType eTemplateTypeCpp = entityModelRef.IsAnimStatesEnabled() ? TEMPLATE_AnimEntityCpp : TEMPLATE_StdEntityCpp;
-	QString sSrcFile = GenerateSrcFile(eTemplateTypeCpp, entityFolderIndex, sClassName, "hy_" % sClassName, sBaseClass, true, &entityModelRef);
+	QString sSrcFile = GenerateSrcFile(eTemplateTypeCpp, entityFolderIndex, sClassName, "hy_" % sClassName, sBaseClass, &entityModelRef);
 	if(false == DoesAssetExist(ComputeFileChecksum(AssembleFilter(m_pEntityFolderItem, true), QFileInfo(sSrcFile).fileName())))
 	{
 		sImportList << sSrcFile;
-		m_ImportBaseClassList << "HyEntity2d";
+		m_ImportClassList << ImportClassInfo("HyEntity2d", true, entityModelRef.IsAnimStatesEnabled());
+	}
+	else
+	{
+		// Find corresponding SourceFile file asset that goes with this `entityModelRef`, and update with current info
+		QList<IAssetItemData *> &assetListRef = m_BanksModel.GetBank(0)->m_AssetList;
+		bool bFound = false;
+		for(IAssetItemData *pAsset : assetListRef)
+		{
+			if(pAsset->GetType() != ITEM_Source)
+				continue;
+			SourceFile *pSrcFileAsset = static_cast<SourceFile *>(pAsset);
+			if(pSrcFileAsset->GetName() == QString("hy_" % sClassName % pSrcFileAsset->GetMetaFileExt()))
+			{
+				pSrcFileAsset->SetIsEntity(true);
+				pSrcFileAsset->SetIsEntityAnimStates(entityModelRef.IsAnimStatesEnabled());
+				pSrcFileAsset->SetBaseClass(entityModelRef.GetBaseClassCodeName());
+				bFound = true;
+				break;
+			}
+		}
+		if(bFound == false)
+			HyGuiLog("SourceManager::GenerateEntitySrcFiles() - could not find source file asset for entity: " % sClassName, LOGTYPE_Error);
 	}
 
 	if(sImportList.empty())
+	{
+		SaveMeta();
 		return true;
+	}
 
 	QVector<TreeModelItemData *> correspondingParentList;
 	QVector<QUuid> correspondingUuidList;
@@ -98,9 +144,9 @@ void SourceManager::DeleteEntitySrcFiles(EntityModel &entityModelRef)
 	RemoveItems(deleteList, QList<TreeModelItemData *>(), false);
 }
 
-QStringList SourceManager::GetEditorEntityList() const
+QMap<QString, SourceManager::ImportClassInfo> SourceManager::GetEditorEntityMap() const
 {
-	QStringList sEntityList;
+	QMap<QString, ImportClassInfo> entityMap;
 	
 	QModelIndex entityFolderIndex = FindIndex<TreeModelItemData *>(m_pEntityFolderItem, 0);
 	QList<TreeModelItemData *> editorEntityList = GetItemsRecursively(entityFolderIndex);
@@ -111,11 +157,14 @@ QStringList SourceManager::GetEditorEntityList() const
 			QString sEntCodeName = QFileInfo(static_cast<SourceFile *>(editorEntityList[i])->GetName()).baseName();
 			if(sEntCodeName.startsWith("hy_"))
 				sEntCodeName = sEntCodeName.mid(3);
-			sEntityList << sEntCodeName;
+
+			entityMap.insert(sEntCodeName, ImportClassInfo(static_cast<SourceFile *>(editorEntityList[i])->GetBaseClass(),
+														   static_cast<SourceFile *>(editorEntityList[i])->IsEntity(),
+														   static_cast<SourceFile *>(editorEntityList[i])->IsEntityAnimStates()));
 		}
 	}
 
-	return sEntityList;
+	return entityMap;
 }
 
 /*virtual*/ QString SourceManager::OnBankInfo(uint uiBankIndex) /*override*/
@@ -152,10 +201,10 @@ QStringList SourceManager::GetEditorEntityList() const
 
 void SourceManager::OnAddClass(TreeModelItemData *pFirstSelected)
 {
-	DlgAddClassFiles *pDlg = new DlgAddClassFiles(GetEditorEntityList());
+	DlgAddClassFiles *pDlg = new DlgAddClassFiles(*this);
 	if(QDialog::Accepted == pDlg->exec())
 	{
-		m_ImportBaseClassList.clear();
+		m_ImportClassList.clear();
 
 		QStringList sImportList;
 		QVector<TreeModelItemData *> correspondingParentList;
@@ -164,15 +213,24 @@ void SourceManager::OnAddClass(TreeModelItemData *pFirstSelected)
 		TreeModelItemData *pParentLocation = FindTreeItemFilter(pFirstSelected, true);
 		QModelIndex indexDestination = FindIndex<TreeModelItemData *>(pParentLocation, 0);
 
-		sImportList << GenerateSrcFile(TEMPLATE_ClassCpp, indexDestination, pDlg->GetCodeClassName(), pDlg->GetCppFileName(), pDlg->GetBaseClassName(), pDlg->IsEntityBaseClass(), nullptr);
-		correspondingParentList << pParentLocation;
-		correspondingUuidList << QUuid::createUuid();
-		m_ImportBaseClassList.push_back(pDlg->GetBaseClassName());
 
-		sImportList << GenerateSrcFile(TEMPLATE_ClassH, indexDestination, pDlg->GetCodeClassName(), pDlg->GetHeaderFileName(), pDlg->GetBaseClassName(), pDlg->IsEntityBaseClass(), nullptr);
+		TemplateFileType eCppTemplate = TEMPLATE_BasicClassCpp;
+		if(pDlg->IsEntityBaseClass())
+		{
+			if(pDlg->IsEntityAnimStates())
+				eCppTemplate = TEMPLATE_AnimEntClassCpp;
+			else
+				eCppTemplate = TEMPLATE_StdEntClassCpp;
+		}
+		sImportList << GenerateSrcFile(eCppTemplate, indexDestination, pDlg->GetCodeClassName(), pDlg->GetCppFileName(), pDlg->GetBaseClassName(), nullptr);
 		correspondingParentList << pParentLocation;
 		correspondingUuidList << QUuid::createUuid();
-		m_ImportBaseClassList.push_back(pDlg->GetBaseClassName());
+		m_ImportClassList.push_back(ImportClassInfo(pDlg->GetBaseClassName(), pDlg->IsEntityBaseClass(), pDlg->IsEntityAnimStates()));
+
+		sImportList << GenerateSrcFile(TEMPLATE_ClassH, indexDestination, pDlg->GetCodeClassName(), pDlg->GetHeaderFileName(), pDlg->GetBaseClassName(), nullptr);
+		correspondingParentList << pParentLocation;
+		correspondingUuidList << QUuid::createUuid();
+		m_ImportClassList.push_back(ImportClassInfo(pDlg->GetBaseClassName(), pDlg->IsEntityBaseClass(), pDlg->IsEntityAnimStates()));
 
 		ImportNewAssets(sImportList,
 			0,
@@ -197,21 +255,23 @@ quint32 SourceManager::ComputeFileChecksum(QString sFilterPath, QString sFileNam
 	return HyGlobal::CRCData(0, reinterpret_cast<const uchar *>(sCleanPath.data()), sCleanPath.size());
 }
 
-QString SourceManager::GenerateSrcFile(TemplateFileType eTemplate, QModelIndex destIndex, QString sClassName, QString sFileName, QString sBaseClass, bool bEntityBaseClass, EntityModel *pEntityModel)
+QString SourceManager::GenerateSrcFile(TemplateFileType eTemplate, QModelIndex destIndex, QString sClassName, QString sFileName, QString sBaseClass, EntityModel *pEntityModel)
 {
 	QString sTemplateFilePath = MainWindow::EngineSrcLocation() % HYGUIPATH_ProjGenDir % "src/";
 	switch(eTemplate)
 	{
-	case TEMPLATE_Main:			sTemplateFilePath += "main.cpp";		break;
-	case TEMPLATE_Pch:			sTemplateFilePath += "pch.h";			break;
-	case TEMPLATE_MainClassCpp:	sTemplateFilePath += "MainClass.cpp";	break;
-	case TEMPLATE_MainClassH:	sTemplateFilePath += "MainClass.h";		break;
-	case TEMPLATE_ClassCpp:		sTemplateFilePath += "Class.cpp";		break;
-	case TEMPLATE_ClassH:		sTemplateFilePath += "Class.h";			break;
-	case TEMPLATE_StdEntityCpp:	sTemplateFilePath += "StdEntity.cpp";	break;
-	case TEMPLATE_StdEntityH:	sTemplateFilePath += "StdEntity.h";		break;
-	case TEMPLATE_AnimEntityCpp:sTemplateFilePath += "AnimEntity.cpp";	break;
-	case TEMPLATE_AnimEntityH:	sTemplateFilePath += "AnimEntity.h";	break;
+	case TEMPLATE_Main:				sTemplateFilePath += "main.cpp";		break;
+	case TEMPLATE_Pch:				sTemplateFilePath += "pch.h";			break;
+	case TEMPLATE_MainClassCpp:		sTemplateFilePath += "MainClass.cpp";	break;
+	case TEMPLATE_MainClassH:		sTemplateFilePath += "MainClass.h";		break;
+	case TEMPLATE_BasicClassCpp:	sTemplateFilePath += "Class.cpp";		break;
+	case TEMPLATE_StdEntClassCpp:	sTemplateFilePath += "Class.cpp";		break;
+	case TEMPLATE_AnimEntClassCpp:	sTemplateFilePath += "Class.cpp";		break;
+	case TEMPLATE_ClassH:			sTemplateFilePath += "Class.h";			break;
+	case TEMPLATE_StdEntityCpp:		sTemplateFilePath += "StdEntity.cpp";	break;
+	case TEMPLATE_StdEntityH:		sTemplateFilePath += "StdEntity.h";		break;
+	case TEMPLATE_AnimEntityCpp:	sTemplateFilePath += "AnimEntity.cpp";	break;
+	case TEMPLATE_AnimEntityH:		sTemplateFilePath += "AnimEntity.h";	break;
 	}
 
 	QFile file(sTemplateFilePath);
@@ -234,60 +294,75 @@ QString SourceManager::GenerateSrcFile(TemplateFileType eTemplate, QModelIndex d
 	sContents.replace("%HY_TITLE%", m_ProjectRef.GetTitle());
 
 	QString sBaseClassDecl;
+	QString sClassExternalDeclares;
 	QString sClassCtorSignature;
 	QString sMemberInitializerList;
 	QString sClassFuncs; // protected class methods
 	if(sBaseClass.isEmpty() == false)
 	{
 		sBaseClassDecl = " : public " + sBaseClass;
-		if(bEntityBaseClass)
+
+		switch(eTemplate)
 		{
-			switch(eTemplate)
+		case TEMPLATE_ClassH:
+			if(sBaseClass == "HyEntity2d" || sBaseClass == "HyEntity3d")
+				sContents.replace("%HY_INCLUDES%", "");
+			else
 			{
-			case TEMPLATE_ClassH:
-				if(sBaseClass == "HyEntity2d" || sBaseClass == "HyEntity3d")
-					sContents.replace("%HY_INCLUDES%", "");
-				else
-				{
-					QString sFileName = sBaseClass;
-					sFileName.replace("hy::", "hy_");
-					sContents.replace("%HY_INCLUDES%", "#include \"" + sFileName + ".h\"\n");
-				}
-				sClassCtorSignature = "HyEntity2d *pParent = nullptr";
-				sClassFuncs = "virtual void OnUpdate() override;";
-				break;
-
-			case TEMPLATE_ClassCpp:
-				sClassCtorSignature = "HyEntity2d *pParent /*= nullptr*/";
-				sMemberInitializerList = " :\n\t" + sBaseClass + "(pParent)";
-				sClassFuncs = "/*virtual*/ void " + sClassName + "::OnUpdate() /*override*/\n{\n}";
-				break;
-
-			case TEMPLATE_StdEntityH:
-			case TEMPLATE_AnimEntityH:
-				if(pEntityModel == nullptr)
-					HyGuiLog("SourceManager::GenerateSrcFile() is TEMPLATE_EntityH and was passed a nullptr 'pEntityModel'", LOGTYPE_Error);
-				sContents.replace("%HY_INCLUDES%", pEntityModel->GenerateSrc_FileIncludes());
-				sContents.replace("%HY_STATEENUMS%", pEntityModel->GenerateSrc_StateEnums());
-				sClassCtorSignature = "HyEntity2d *pParent = nullptr";
-				sContents.replace("%HY_MEMBERVARIABLES%", pEntityModel->GenerateSrc_MemberVariables());
-				sContents.replace("%HY_ACCESSORDECL%", pEntityModel->GenerateSrc_AccessorDecl());
-				sContents.replace("%HY_CALLBACKSDECL%", pEntityModel->GenerateSrc_CallbacksDecl());
-				break;
-
-			case TEMPLATE_StdEntityCpp:
-			case TEMPLATE_AnimEntityCpp:
-				if(pEntityModel == nullptr)
-					HyGuiLog("SourceManager::GenerateSrcFile() is TEMPLATE_EntityCpp and was passed a nullptr 'pEntityModel'", LOGTYPE_Error);
-				sClassCtorSignature = "HyEntity2d *pParent /*= nullptr*/";
-				sMemberInitializerList = pEntityModel->GenerateSrc_MemberInitializerList();
-				sContents.replace("%HY_CTORIMPL%", pEntityModel->GenerateSrc_Ctor());
-				sContents.replace("%HY_NUMSTATES%", QString::number(pEntityModel->GetNumStates()));
-				sContents.replace("%HY_SETSTATEIMPL%", pEntityModel->GenerateSrc_SetStateImpl());
-				sContents.replace("%HY_ACCESSORDEFINITION%", pEntityModel->GenerateSrc_AccessorDefinition(sClassName));
-				sContents.replace("%HY_TIMELINEADVANCEIMPL%", pEntityModel->GenerateSrc_TimelineAdvance());
-				break;
+				QString sFileName = sBaseClass;
+				sFileName.replace("hy::", "hy_");
+				sContents.replace("%HY_INCLUDES%", "#include \"" + sFileName + ".h\"\n");
 			}
+			sClassCtorSignature = "HyEntity2d *pParent = nullptr";
+			sClassFuncs = "virtual void OnUpdate() override;";
+			break;
+
+		case TEMPLATE_BasicClassCpp:
+			break;
+
+		case TEMPLATE_StdEntClassCpp:
+		case TEMPLATE_AnimEntClassCpp:
+			sClassCtorSignature = "HyEntity2d *pParent /*= nullptr*/";
+			if(eTemplate == TEMPLATE_AnimEntClassCpp)
+			{
+				sClassExternalDeclares = "\n\tconst int32_t iINITIAL_STATE = 0;\n";
+				sMemberInitializerList = " :\n\t" + sBaseClass + "(iINITIAL_STATE, pParent)";
+			}
+			else
+				sMemberInitializerList = " :\n\t" + sBaseClass + "(pParent)";
+			sClassFuncs = "/*virtual*/ void " + sClassName + "::OnUpdate() /*override*/\n{\n}";
+			break;
+
+		case TEMPLATE_StdEntityH:
+		case TEMPLATE_AnimEntityH:
+			if(pEntityModel == nullptr)
+				HyGuiLog("SourceManager::GenerateSrcFile() is TEMPLATE_EntityH and was passed a nullptr 'pEntityModel'", LOGTYPE_Error);
+			sContents.replace("%HY_INCLUDES%", pEntityModel->GenerateSrc_FileIncludes());
+			sContents.replace("%HY_STATEENUMS%", pEntityModel->GenerateSrc_StateEnums());
+			if(eTemplate == TEMPLATE_StdEntityH)
+				sClassCtorSignature = "HyEntity2d *pParent = nullptr";
+			else
+				sClassCtorSignature = "int32_t iDefaultStateIndex, HyEntity2d *pParent = nullptr";
+			sContents.replace("%HY_MEMBERVARIABLES%", pEntityModel->GenerateSrc_MemberVariables());
+			sContents.replace("%HY_ACCESSORDECL%", pEntityModel->GenerateSrc_AccessorDecl());
+			sContents.replace("%HY_CALLBACKSDECL%", pEntityModel->GenerateSrc_CallbacksDecl());
+			break;
+
+		case TEMPLATE_StdEntityCpp:
+		case TEMPLATE_AnimEntityCpp:
+			if(pEntityModel == nullptr)
+				HyGuiLog("SourceManager::GenerateSrcFile() is TEMPLATE_EntityCpp and was passed a nullptr 'pEntityModel'", LOGTYPE_Error);
+			if(eTemplate == TEMPLATE_StdEntityCpp)
+				sClassCtorSignature = "HyEntity2d *pParent /*= nullptr*/";
+			else
+				sClassCtorSignature = "int32_t iDefaultStateIndex, HyEntity2d *pParent /*= nullptr*/";
+			sMemberInitializerList = pEntityModel->GenerateSrc_MemberInitializerList();
+			sContents.replace("%HY_CTORIMPL%", pEntityModel->GenerateSrc_Ctor());
+			sContents.replace("%HY_NUMSTATES%", QString::number(pEntityModel->GetNumStates()));
+			sContents.replace("%HY_SETSTATEIMPL%", pEntityModel->GenerateSrc_SetStateImpl());
+			sContents.replace("%HY_ACCESSORDEFINITION%", pEntityModel->GenerateSrc_AccessorDefinition(sClassName));
+			sContents.replace("%HY_TIMELINEADVANCEIMPL%", pEntityModel->GenerateSrc_TimelineAdvance());
+			break;
 		}
 	}
 
@@ -295,6 +370,7 @@ QString SourceManager::GenerateSrcFile(TemplateFileType eTemplate, QModelIndex d
 	sContents.replace("%HY_BASECLASSDECL%", sBaseClassDecl);
 	sContents.replace("%HY_BASECLASS%", sBaseClass);
 	sContents.replace("%HY_CLASSCTORSIG%", sClassCtorSignature);
+	sContents.replace("%HY_CLASSEXTERNALDECLARES%", sClassExternalDeclares);
 	sContents.replace("%HY_CLASSMEMBERINITIALIZERLIST%", sMemberInitializerList);
 	sContents.replace("%HY_CLASSFUNCS%", sClassFuncs);
 
@@ -397,7 +473,7 @@ QString SourceManager::CleanEmscriptenCcall(QString sUserValue) const
 {
 	if(m_BanksModel.GetBank(0)->m_AssetList.empty())
 	{
-		m_ImportBaseClassList.clear();
+		m_ImportClassList.clear();
 
 		// If asset list is empty try importing (refreshing) everything in m_MetaDir (source) directory.
 		// If this is also empty, then generate a brand new project
@@ -434,7 +510,9 @@ QString SourceManager::CleanEmscriptenCcall(QString sUserValue) const
 							sImportList.push_back(info.filePath());
 							correspondingParentList.push_back(curDir.second);
 							correspondingUuidList.append(QUuid::createUuid());
-							m_ImportBaseClassList.push_back(QString());
+
+							HyGuiLog("SourceManager::OnInit() - Found source file, but has unknown class info: " % info.filePath(), LOGTYPE_Warning);
+							m_ImportClassList.push_back(ImportClassInfo(QString(), false, false));
 							break;
 						}
 					}
@@ -445,25 +523,25 @@ QString SourceManager::CleanEmscriptenCcall(QString sUserValue) const
 		// If nothing exists, generate a brand new project
 		if(sImportList.empty())
 		{
-			sImportList << GenerateSrcFile(TEMPLATE_Main, QModelIndex(), m_ProjectRef.GetName(), "main", QString(), false, nullptr);
+			sImportList << GenerateSrcFile(TEMPLATE_Main, QModelIndex(), m_ProjectRef.GetName(), "main", QString(), nullptr);
 			correspondingParentList << nullptr;
 			correspondingUuidList << QUuid::createUuid();
-			m_ImportBaseClassList.push_back(QString());
+			m_ImportClassList.push_back(ImportClassInfo(QString(), false, false));
 
-			sImportList << GenerateSrcFile(TEMPLATE_Pch, QModelIndex(), m_ProjectRef.GetName(), "pch", QString(), false, nullptr);
+			sImportList << GenerateSrcFile(TEMPLATE_Pch, QModelIndex(), m_ProjectRef.GetName(), "pch", QString(), nullptr);
 			correspondingParentList << nullptr;
 			correspondingUuidList << QUuid::createUuid();
-			m_ImportBaseClassList.push_back(QString());
+			m_ImportClassList.push_back(ImportClassInfo(QString(), false, false));
 
-			sImportList << GenerateSrcFile(TEMPLATE_MainClassCpp, QModelIndex(), m_ProjectRef.GetName(), m_ProjectRef.GetName(), QString(), false, nullptr);
+			sImportList << GenerateSrcFile(TEMPLATE_MainClassCpp, QModelIndex(), m_ProjectRef.GetName(), m_ProjectRef.GetName(), QString(), nullptr);
 			correspondingParentList << nullptr;
 			correspondingUuidList << QUuid::createUuid();
-			m_ImportBaseClassList.push_back(QString());
+			m_ImportClassList.push_back(ImportClassInfo(QString(), false, false));
 
-			sImportList << GenerateSrcFile(TEMPLATE_MainClassH, QModelIndex(), m_ProjectRef.GetName(), m_ProjectRef.GetName(), QString(), false, nullptr);
+			sImportList << GenerateSrcFile(TEMPLATE_MainClassH, QModelIndex(), m_ProjectRef.GetName(), m_ProjectRef.GetName(), QString(), nullptr);
 			correspondingParentList << nullptr;
 			correspondingUuidList << QUuid::createUuid();
-			m_ImportBaseClassList.push_back(QString());
+			m_ImportClassList.push_back(ImportClassInfo(QString(), false, false));
 		}
 		
 		ImportNewAssets(sImportList,
@@ -493,6 +571,8 @@ QString SourceManager::CleanEmscriptenCcall(QString sUserValue) const
 	SourceFile *pNewFile = new SourceFile(*this,
 										  QUuid(metaObj["assetUUID"].toString()),
 										  metaObj["baseClass"].toString(),
+										  metaObj["isEntity"].toBool(),
+										  metaObj["isEntityAnimStates"].toBool(),
 										  JSONOBJ_TOINT(metaObj, "checksum"),
 										  metaObj["name"].toString(),
 										  metaObj["errors"].toInt(0));

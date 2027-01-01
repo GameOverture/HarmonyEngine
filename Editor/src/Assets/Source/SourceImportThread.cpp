@@ -67,10 +67,21 @@ SourceImportThread::SourceImportThread(IManagerModel &managerModelRef, QStringLi
 		}
 
 		QString sBaseClass;
-		if(sourceManagerRef.m_ImportBaseClassList.size() > i)
-			sBaseClass = sourceManagerRef.m_ImportBaseClassList[i];
+		bool bIsEntity = false;
+		bool bIsEntityAnimStates = false;
+		if(sourceManagerRef.m_ImportClassList.size() > i)
+		{
+			sBaseClass = sourceManagerRef.m_ImportClassList[i].m_sBaseClass;
+			bIsEntity = sourceManagerRef.m_ImportClassList[i].m_bIsEntity;
+			bIsEntityAnimStates = sourceManagerRef.m_ImportClassList[i].m_bIsEntityAnimStates;
+		}
 
-		SourceFile *pNewFile = new SourceFile(sourceManagerRef, m_CorrespondingUuidList[i], sBaseClass, sourceManagerRef.ComputeFileChecksum(sNewFilterPath, sNewFileName), sNewFileName, 0);
+		SourceFile *pNewFile = new SourceFile(sourceManagerRef,
+											  m_CorrespondingUuidList[i],
+											  sBaseClass,
+											  bIsEntity,
+											  bIsEntityAnimStates,
+											  sourceManagerRef.ComputeFileChecksum(sNewFilterPath, sNewFileName), sNewFileName, 0);
 		sourceManagerRef.m_ImportedAssetList.append(pNewFile);
 		sourceManagerRef.RegisterAsset(pNewFile);
 

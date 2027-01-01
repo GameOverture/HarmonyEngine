@@ -60,6 +60,7 @@ public:
 	EntityBaseClassType GetBaseClassType() const;
 	QString GetCustomBaseClass() const;
 	void CacheCustomBaseClassName(QString sCustomBaseClass);
+	QString GetBaseClassCodeName() const;
 
 	EntityTreeItemData *GetFusedItem() const;
 	EntityTreeModel &GetTreeModel();
@@ -101,7 +102,7 @@ public:
 	QString GenerateSrc_MemberInitializerList() const;
 	QString GenerateSrc_Ctor() const;
 	QString GenerateSrc_SetStateImpl() const;
-	QString GenerateSrc_SetProperties(bool &bVertListDeclaredRef, EntityTreeItemData *pItemData, QJsonObject propObj, QString sNewLine) const;
+	QString GenerateSrc_SetProperties(bool bIsCtor, bool &bVertListDeclaredRef, EntityTreeItemData *pItemData, QJsonObject propObj, QString sNewLine) const;
 	QString GenerateSrc_TimelineAdvance() const; // Advance runtime by 1 frame on the timeline
 
 	QString DeserializeTextInitAsRuntimeCode(QUuid itemUuid, HyMargins<float> margins) const;

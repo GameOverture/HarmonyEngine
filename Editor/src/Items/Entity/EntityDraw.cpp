@@ -43,6 +43,9 @@ EntityDraw::EntityDraw(ProjectItemData *pProjItem, const FileDataPair *pInitFile
 /*virtual*/ void EntityDraw::OnUndoStackIndexChanged(int iIndex) /*override*/
 {
 	IDrawEx::OnUndoStackIndexChanged(iIndex);
+
+	EntityDopeSheetScene &dopeSheetSceneRef = static_cast<EntityStateData *>(m_pProjItem->GetWidget()->GetCurStateData())->GetDopeSheetScene();
+	dopeSheetSceneRef.SetCurrentFrame(dopeSheetSceneRef.GetCurrentFrame()); // Forces the dope sheet to re-extrapolate
 }
 
 /*virtual*/ void EntityDraw::OnKeyPressEvent(QKeyEvent *pEvent) /*override*/
@@ -444,7 +447,21 @@ EntityDrawItem *EntityDraw::GetCurEditItem() const
 	return nullptr;
 }
 
-void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, int32 iEntityState, EntityPreviewComponent &entPreviewCompRef)
+void EntityDraw::ResetSubTimelines()
+{
+	for(IDrawExItem *pDrawItem : m_ItemList)
+	{
+		EntityDrawItem *pEntDrawItem = static_cast<EntityDrawItem *>(pDrawItem);
+		EntityTreeItemData *pEntityTreeItemData = pEntDrawItem->GetEntityTreeItemData();	
+		if(pEntityTreeItemData->GetType() == ITEM_SubEntity)
+		{
+			pEntityTreeItemData->GetPreviewComponent().ResetSubTimeline();
+			pEntDrawItem->GetSubEntityDraw()->ResetSubTimelines();
+		}
+	}
+}
+
+void EntityDraw::SetExtrapolatedDrawProperties(const int iSTART_FRAME, const int iDESTINATION_FRAME, QMap<EntityTreeItemData *, QMap<int, QJsonObject>> &keyFramesMapRef, int32 iEntityState, EntityPreviewComponent &entPreviewCompRef)
 {
 	EntityModel *pEntityModel = static_cast<EntityModel *>(m_pProjItem->GetModel());
 	EntityTreeItemData *pRootTreeItemData = pEntityModel->GetTreeModel().GetRootTreeItemData();
@@ -456,7 +473,7 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 						  pRootTreeItemData,
 						  false,
 						  ITEM_Entity, // 'ITEM_Entity' indicates this is the root
-						  -1,
+						  iSTART_FRAME,
 						  iDESTINATION_FRAME,
 						  keyFramesMapRef[pRootTreeItemData],
 						  entPreviewCompRef);
@@ -513,7 +530,15 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 					}
 				}
 
-				pEntDrawItem->GetSubEntityDraw()->SetExtrapolatedDrawProperties(iDESTINATION_FRAME, keyFramesMapRef, pEntityTreeItemData->GetPreviewComponent().m_iSubTimelineState, pEntityTreeItemData->GetPreviewComponent());
+				pEntityTreeItemData->GetPreviewComponent().m_bIsSubTimeLine = true;
+
+				int iStartFrame = iSTART_FRAME;
+				int iDestFrame = iDESTINATION_FRAME;
+				pEntDrawItem->GetSubEntityDraw()->SetExtrapolatedDrawProperties(iStartFrame,
+																				iDestFrame,
+																				keyFramesMapRef,
+																				pEntityTreeItemData->GetPreviewComponent().m_iSubTimelineState,
+																				pEntityTreeItemData->GetPreviewComponent());
 			}
 			else
 				HyGuiLog("EntityDraw::SetExtrapolatedDrawProperties() - Sub-entity source not found", LOGTYPE_Error);
@@ -578,7 +603,7 @@ void EntityDraw::SetExtrapolatedDrawProperties(const int iDESTINATION_FRAME, QMa
 								  pEntDrawItem->GetEntityTreeItemData(),
 								  bIsActiveEditModeItem,
 								  eItemType,
-								  -1,
+								  iSTART_FRAME,
 								  iDESTINATION_FRAME,
 								  keyFramesMapRef[pEntityTreeItemData],
 								  pEntityTreeItemData->GetPreviewComponent());
@@ -1014,16 +1039,6 @@ void EntityDraw::FlushRootEntity(EntityPreviewComponent &entPreviewCompRef)
 		delete pStaleItem;
 	}
 	staleItemList.clear();
-
-	// EXTRAPOLATE ALL ITEMS' PROPERTIES TO THE CURRENT STATE AND FRAME IN DOPESHEET
-	IWidget *pWidget = m_pProjItem->GetWidget();
-	if(pWidget)
-		SetState(pWidget->GetCurStateIndex());
-	EntityDopeSheetScene &entityDopeSheetSceneRef = static_cast<EntityStateData *>(m_pProjItem->GetModel()->GetStateData(GetState()))->GetDopeSheetScene();
-
-	QMap<EntityTreeItemData *, QMap<int, QJsonObject>> frameMap;
-	EntityPreviewComponent &previewCompRef = static_cast<EntityModel *>(m_pProjItem->GetModel())->GetTreeModel().GetRootTreeItemData()->GetPreviewComponent();
-	SetExtrapolatedDrawProperties(entityDopeSheetSceneRef.GetCurrentFrame(), frameMap, GetState(), previewCompRef);
 
 	// Recalculate child order after sub-entity children have been reattached without clearing explicit overrides.
 	m_pRootEntity->SetChildrenDisplayOrder(false);
